@@ -13,7 +13,7 @@ import { Icon } from '../components/art/Illustrations';
 import Reward from '../components/Reward';
 import Bit from '../components/art/Bit';
 import { SettingsButton } from '../components/Settings';
-import { runCode } from '../utils/api';
+import { runCode, warmJava, cancelJava } from '../utils/api';
 import { preloadPython, isPythonReady, cancelPython } from '../utils/pyRunner';
 import { buildCheckScript } from '../utils/checkHarness';
 import { splitPages } from '../utils/pages';
@@ -100,18 +100,23 @@ export default function LessonPage() {
 
   // Warm up the in-browser Python as soon as a lesson opens, so the first Run is quick.
   useEffect(() => { preloadPython(); }, []);
+  // Java runs on a server that may be asleep. Wake it as soon as Java is chosen.
+  useEffect(() => { if (language === 'java') warmJava(); }, [language]);
 
   const execute = async (source, opts) => {
     if (isMobile) setTab('terminal');
     setIsRunning(true);
-    setOutput(language === 'python' && !isPythonReady() ? 'Loading Python (first run only)…' : 'Running…');
-    const res = await runCode(source, language, stdin, opts);
+    setOutput(language === 'python' ? (!isPythonReady() ? 'Loading Python (first run only)…' : 'Running…') : 'Compiling and running…');
+    const onStatus = (status) => {
+      if (status === 'waking') setOutput('Starting the Java server. The first run after a quiet spell can take up to a minute…');
+    };
+    const res = await runCode(source, language, stdin, { ...opts, onStatus });
     const text = res.error ? `Error: ${res.error}` : res.output;
     setOutput(text);
     setIsRunning(false);
     return text;
   };
-  const stop = () => { cancelPython(); };
+  const stop = () => { cancelPython(); cancelJava(); };
   const run = () => execute(code);
   const check = async () => {
     if (!project?.checks) return;
@@ -182,7 +187,7 @@ export default function LessonPage() {
       onCodeChange={changeCode}
       onReset={reset}
       onRun={run}
-      onStop={language === 'python' ? stop : undefined}
+      onStop={stop}
       isRunning={isRunning}
       output={output}
       stdin={stdin}

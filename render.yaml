@@ -20,3 +20,11 @@ services:
         value: "2"
       - key: RATE_PER_MIN
         value: "20"
+      # Optional login gate: only signed-in StepCode users may run Java.
+      # Set REQUIRE_LOGIN to 1 and fill in the two Supabase values (the same ones the website uses).
+      - key: REQUIRE_LOGIN
+        value: "0"
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false

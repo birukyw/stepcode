@@ -45,6 +45,27 @@ Login uses **Supabase** (free). It stores each person's email (as a login) and t
 
 Supabase's built-in email sender is rate limited (a few emails per hour). Before inviting many users, add your own SMTP sender under **Authentication > Emails > SMTP Settings**.
 
+## Only let signed-in users run Java (recommended)
+
+The Java runner executes code that people type into the site, so the safest setup is to let **only logged-in StepCode users** use it. Strangers who find the server address then get a `401` and nothing runs.
+
+1. In Render, open the `stepcode-runner` service, **Environment**, and set:
+   - `REQUIRE_LOGIN` = `1`
+   - `SUPABASE_URL` = your Supabase project URL
+   - `SUPABASE_ANON_KEY` = your Supabase publishable (anon) key
+2. Save. Render redeploys the runner.
+3. Check `https://<your-runner>/healthz`. It should show `"loginRequired":true`.
+
+The website sends the visitor's login token with every Java run, and the runner asks Supabase whether the token is real (no secrets are stored on the runner). Without a login the editor shows "Java needs an account. Log in, then press Run again."
+
+## How a Java run works
+
+1. The browser sends the code (and any typed input) to `POST /api/run`.
+2. The runner saves it, compiles it with `javac`, and shows **compile errors on their own** (with `Main.java:5: error: ...` line numbers).
+3. If it compiles, the runner starts the program with a 15 second limit and 128 MB of memory, and sends back everything it printed.
+4. **Stop** in the editor drops the request, and the runner kills the program straight away.
+5. The first run after a quiet spell can take up to a minute (the free server sleeps), so the editor wakes it as soon as you pick Java and shows a message while it starts.
+
 ## Safety notes for the runner
 
 The runner executes code that strangers type into the site. It already has:

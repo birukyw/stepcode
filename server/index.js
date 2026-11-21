@@ -4,6 +4,9 @@
 // SECURITY: this executes code submitted by anyone who can reach it. Run it only inside a
 // disposable container (see server/Dockerfile and render.yaml), keep secrets out of its
 // environment, and keep the limits below. Never expose it on a machine you care about.
+//
+// Optional login gate: set REQUIRE_LOGIN=1 with SUPABASE_URL and SUPABASE_ANON_KEY and only
+// people with a valid StepCode session can run code. Strangers then cannot use the server at all.
 import express from 'express';
 import cors from 'cors';
 import fs from 'fs';
@@ -21,7 +24,11 @@ const ORIGINS = (process.env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim
 const MAX_OUTPUT = 64 * 1024;
 const MAX_CONCURRENT = Number(process.env.MAX_CONCURRENT || 3);
 const RATE_PER_MIN = Number(process.env.RATE_PER_MIN || 30);
-const TIMEOUTS = { python: 8000, java: 20000 };
+const TIMEOUTS = { python: 8000, compile: 20000, java: 15000 };
+
+const REQUIRE_LOGIN = process.env.REQUIRE_LOGIN === '1';
+const SUPABASE_URL = (process.env.SUPABASE_URL || '').replace(/\/$/, '');
+const SUPABASE_KEY = process.env.SUPABASE_ANON_KEY || '';
 
 const app = express();
 app.set('trust proxy', 1);
@@ -36,20 +43,58 @@ app.use(cors({
 }));
 app.use(express.json({ limit: '100kb' }));
 
-// Tiny in-memory rate limiter: RATE_PER_MIN runs per IP per minute.
+// ---- Login gate: ask Supabase whether the bearer token is a real, current session ----
+const tokenCache = new Map(); // token -> { id, until }
+
+async function verifyUser(req) {
+  const header = req.get('authorization') || '';
+  const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+  if (!token) return null;
+  const hit = tokenCache.get(token);
+  if (hit && hit.until > Date.now()) return hit.id;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+      headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!res.ok) return null;
+    const user = await res.json();
+    if (!user || !user.id) return null;
+    tokenCache.set(token, { id: user.id, until: Date.now() + 60 * 1000 });
+    if (tokenCache.size > 2000) {
+      const now = Date.now();
+      for (const [k, v] of tokenCache) if (v.until < now) tokenCache.delete(k);
+    }
+    return user.id;
+  } catch {
+    return null;
+  }
+}
+
+async function gate(req, res, next) {
+  if (!REQUIRE_LOGIN) return next();
+  if (!SUPABASE_URL || !SUPABASE_KEY) return res.status(503).json({ error: 'The login check is not configured on this server.' });
+  const id = await verifyUser(req);
+  if (!id) return res.status(401).json({ error: 'login_required' });
+  req.userId = id;
+  return next();
+}
+
+// Tiny in-memory rate limiter: RATE_PER_MIN runs per user (or per IP) per minute.
 const hits = new Map();
 setInterval(() => hits.clear(), 60 * 1000).unref();
 function rateLimit(req, res, next) {
-  const ip = req.ip || 'unknown';
-  const n = (hits.get(ip) || 0) + 1;
-  hits.set(ip, n);
+  const who = req.userId || req.ip || 'unknown';
+  const n = (hits.get(who) || 0) + 1;
+  hits.set(who, n);
   if (n > RATE_PER_MIN) return res.status(429).json({ error: 'Too many runs. Wait a minute and try again.' });
   return next();
 }
 
 let running = 0;
 
-function run(cmd, args, cwd, timeoutMs, stdin = '') {
+/** Run a command with a clean environment, an output cap, a time limit and an optional abort signal. */
+function run(cmd, args, cwd, timeoutMs, stdin = '', signal = null) {
   return new Promise((resolve) => {
     let out = '';
     let timedOut = false;
@@ -63,6 +108,10 @@ function run(cmd, args, cwd, timeoutMs, stdin = '') {
     child.stderr.on('data', add);
     const killTree = () => { try { process.kill(-child.pid, 'SIGKILL'); } catch { child.kill('SIGKILL'); } };
     const timer = setTimeout(() => { timedOut = true; killTree(); }, timeoutMs);
+    if (signal) {
+      if (signal.aborted) killTree();
+      else signal.addEventListener('abort', killTree, { once: true });
+    }
     child.on('error', (e) => { clearTimeout(timer); resolve({ out: `Could not start ${cmd}: ${e.message}`, code: 1 }); });
     child.on('close', (code) => {
       clearTimeout(timer);
@@ -73,29 +122,62 @@ function run(cmd, args, cwd, timeoutMs, stdin = '') {
   });
 }
 
-app.get('/healthz', (req, res) => res.json({ ok: true, languages: [...LANGUAGES] }));
+/**
+ * Work out the file name and the class to start from a Java source.
+ * A public type forces the file name. Otherwise the file is Main.java.
+ */
+function javaTargets(code) {
+  const pub = code.match(/\bpublic\s+(?:(?:final|abstract|sealed|strictfp)\s+)*(?:class|interface|enum|record)\s+(\w+)/);
+  const names = [...code.matchAll(/\b(?:class|interface|enum|record)\s+(\w+)/g)].map((m) => m[1]);
+  const file = pub ? pub[1] : 'Main';
+  const main = pub ? pub[1] : names.includes('Main') ? 'Main' : names[0] || 'Main';
+  return { file, main };
+}
 
-app.post('/api/run', rateLimit, async (req, res) => {
+// Never show the server's temporary folder to learners.
+const tidy = (text, dir) => text.split(dir + path.sep).join('').split(dir).join('');
+
+app.get('/healthz', (req, res) => res.json({ ok: true, languages: [...LANGUAGES], loginRequired: REQUIRE_LOGIN }));
+app.get('/api/health', (req, res) => res.json({ ok: true, loginRequired: REQUIRE_LOGIN }));
+
+app.post('/api/run', gate, rateLimit, async (req, res) => {
   const { code, language, stdin } = req.body || {};
   if (typeof code !== 'string' || code.length > 50000) return res.status(400).json({ error: 'Missing or oversized code.' });
   if (!LANGUAGES.has(language)) return res.status(400).json({ error: `${language === 'python' ? 'Python runs in your browser, not on the server.' : 'That language is not enabled on this server.'}` });
   if (running >= MAX_CONCURRENT) return res.status(503).json({ error: 'The code runner is busy. Try again in a few seconds.' });
   const input = typeof stdin === 'string' ? stdin.slice(0, 10000) : '';
+
+  // If the browser gives up (the Stop button, a closed tab), kill the work at once.
+  const controller = new AbortController();
+  res.on('close', () => { if (!res.writableEnded) controller.abort(); });
+
   running += 1;
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stepcode-'));
   try {
-    let result;
     if (language === 'python') {
       fs.writeFileSync(path.join(dir, 'main.py'), code);
-      result = await run('python3', ['main.py'], dir, TIMEOUTS.python, input);
-    } else {
-      const cls = (code.match(/public\s+class\s+(\w+)/) || [])[1] || 'Main';
-      fs.writeFileSync(path.join(dir, `${cls}.java`), code);
-      result = await run('java', ['-Xmx128m', '-Xss512k', '-XX:+UseSerialGC', '-XX:TieredStopAtLevel=1', `${cls}.java`], dir, TIMEOUTS.java, input);
+      const result = await run('python3', ['main.py'], dir, TIMEOUTS.python, input, controller.signal);
+      return res.json({ output: result.out || '(no output)', exitCode: result.code });
     }
-    res.json({ output: result.out || '(no output)', exitCode: result.code });
+
+    // Java: compile first, so compile errors are reported on their own, then run the program.
+    const { file, main } = javaTargets(code);
+    fs.writeFileSync(path.join(dir, `${file}.java`), code);
+    const compiled = await run('javac', ['-encoding', 'UTF-8', '-proc:none', '-Xlint:none', '-d', dir, `${file}.java`], dir, TIMEOUTS.compile, '', controller.signal);
+    if (compiled.code !== 0) {
+      return res.json({ output: tidy(compiled.out, dir).trim() || 'Compilation failed.', exitCode: compiled.code, phase: 'compile' });
+    }
+    const result = await run(
+      'java',
+      ['-Xmx128m', '-Xss512k', '-XX:+UseSerialGC', '-XX:TieredStopAtLevel=1', '-Dfile.encoding=UTF-8', '-cp', dir, main],
+      dir,
+      TIMEOUTS.java,
+      input,
+      controller.signal,
+    );
+    return res.json({ output: tidy(result.out, dir) || '(no output)', exitCode: result.code, phase: 'run' });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    return res.status(500).json({ error: err.message });
   } finally {
     running -= 1;
     fs.rm(dir, { recursive: true, force: true }, () => {});
@@ -111,4 +193,4 @@ if (!PROD && fs.existsSync(distPath)) {
 
 const PORT = process.env.PORT || 3001;
 const HOST = process.env.HOST || (PROD ? '0.0.0.0' : '127.0.0.1');
-app.listen(PORT, HOST, () => console.log(`Runner on http://${HOST}:${PORT} (${[...LANGUAGES].join(', ')})`));
+app.listen(PORT, HOST, () => console.log(`Runner on http://${HOST}:${PORT} (${[...LANGUAGES].join(', ')})${REQUIRE_LOGIN ? ', login required' : ''}`));
