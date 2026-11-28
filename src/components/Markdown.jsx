@@ -83,8 +83,9 @@ function parse(src) {
     }
     if (/^\d+\.\s+/.test(line)) {
       const items = [];
+      const start = parseInt(line, 10); // a list that resumes after a code block keeps its numbering
       while (i < lines.length && /^\d+\.\s+/.test(lines[i])) items.push(lines[i++].replace(/^\d+\.\s+/, ''));
-      blocks.push({ type: 'olist', items });
+      blocks.push({ type: 'olist', items, start });
       continue;
     }
     const para = [];
@@ -160,7 +161,7 @@ export default function Markdown({ source, onRunSnippet, nested = false }) {
           case 'list':
             return <ul key={idx}>{b.items.map((t, j) => <li key={j}>{inline(t)}</li>)}</ul>;
           case 'olist':
-            return <ol key={idx}>{b.items.map((t, j) => <li key={j}>{inline(t)}</li>)}</ol>;
+            return <ol key={idx} start={b.start > 1 ? b.start : undefined}>{b.items.map((t, j) => <li key={j}>{inline(t)}</li>)}</ol>;
           case 'table':
             return (
               <div className="article__table" key={idx}>
