@@ -2,9 +2,10 @@ import { COURSES, getCourse, courseOfModule } from './curriculum';
 import { getLessonContent, getModuleContent, getTrackFinal } from '../content/lessons';
 
 // Ordered list of everything a learner can open, so Next/Previous work across lessons, quizzes, projects and finals.
-export function buildSequence(slug) {
+// With a language and no slug, the sequence covers every course in that language (Learn then Speak).
+export function buildSequence(slug, language) {
   const seq = [];
-  const courses = slug ? [getCourse(slug)].filter(Boolean) : COURSES;
+  const courses = slug ? [getCourse(slug)].filter(Boolean) : COURSES.filter((c) => !language || c.language === language);
   courses.flatMap((c) => c.sections).forEach((section) => {
     section.modules.forEach((mod) => {
       mod.lessons.forEach((lesson, index) => {

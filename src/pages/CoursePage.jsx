@@ -1,6 +1,6 @@
 import { useContext, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { getCourse, COURSES, TRACKS } from '../data/curriculum';
+import { getCourse, COURSES, trackIndex } from '../data/curriculum';
 import { getLessonContent, getModuleContent, getTrackFinal } from '../content/lessons';
 import { buildSequence } from '../data/flow';
 import { xpSummary, XP, XP_PER_LEVEL } from '../data/xp';
@@ -46,7 +46,7 @@ export default function CoursePage({ slug = 'python' }) {
   const xp = xpSummary(progress, seq);
   const total = xpSummary(progress, useMemo(() => buildSequence(), []));
   const lessonCount = course.sections.reduce((n, s) => n + s.modules.reduce((m, mod) => m + mod.lessons.length, 0), 0);
-  const other = COURSES.find((c) => c.id !== course.id);
+  const other = COURSES.find((c) => c.id !== course.id && c.language === course.language);
   const streak = getStreak();
   const nextUp = seq.find((e) => !progress[e.key]) || seq[0];
   const moduleCount = course.sections.reduce((n, s) => n + s.modules.length, 0);
@@ -59,7 +59,7 @@ export default function CoursePage({ slug = 'python' }) {
   return (
     <main className="cx cx-coursepage">
       <section className={`cx-course-hero cx-course-hero--${slug}`}>
-        <div className="cx-course-hero__art" aria-hidden="true"><Ambient kind="python" /></div>
+        <div className="cx-course-hero__art" aria-hidden="true"><Ambient kind={course.language === 'java' ? 'java' : 'python'} /></div>
         <div className="cx-course-hero__copy">
           <span className="cx-pill cx-pill--glass">{course.level}</span>
           <h1>{course.title}</h1>
@@ -75,7 +75,7 @@ export default function CoursePage({ slug = 'python' }) {
       <div className="cx-course-main">
         <div className="cx-chapters">
           {course.sections.map((section) => {
-            const sIdx = TRACKS.indexOf(section);
+            const sIdx = trackIndex(section);
             return (
             <section key={section.id} className={`cx-track cx-track--${sIdx}`}>
               <header className="cx-track__head">
@@ -100,7 +100,7 @@ export default function CoursePage({ slug = 'python' }) {
                   const complete = doneCount === items.length;
                   return (
                     <article key={mod.id} className={`cx-chapter ${isOpen ? 'is-open' : ''}`}>
-                      <span className={`cx-chapter__num ${complete ? 'is-done' : ''}`}>{complete ? <Icon name="check" size={18} /> : mod.id.replace('m', '').replace('-', '.')}</span>
+                      <span className={`cx-chapter__num ${complete ? 'is-done' : ''}`}>{complete ? <Icon name="check" size={18} /> : mod.id.replace(/^[a-z]+/, '').replace('-', '.')}</span>
                       <div className="cx-panel">
                         <button type="button" className="cx-panel__head" aria-expanded={isOpen} aria-controls={`panel-${mod.id}`} onClick={() => toggle(mod.id)}>
                           <span className="cx-panel__title">{mod.title}</span>
@@ -142,6 +142,20 @@ export default function CoursePage({ slug = 'python' }) {
               <h3>Finished the foundations?</h3>
               <p>{other.title} continues from here with data structures and algorithms, real software systems and machine learning.</p>
               <Link to={other.path} className="cx-btn cx-btn--sm">Go to {other.title}</Link>
+            </aside>
+          )}
+          {slug === 'java' && (
+            <aside className="cx-next">
+              <h3>Finished the foundations?</h3>
+              <p>{other.title} continues from here with data structures and algorithms, written the Java way.</p>
+              <Link to={other.path} className="cx-btn cx-btn--sm">Go to {other.title}</Link>
+            </aside>
+          )}
+          {slug === 'java-further' && (
+            <aside className="cx-next">
+              <h3>New to Java?</h3>
+              <p>These modules assume you can write classes, methods, loops and use ArrayList and HashMap. If not, start with {other.title}.</p>
+              <Link to={other.path} className="cx-btn cx-btn--sm cx-btn--ghost">Open {other.title}</Link>
             </aside>
           )}
           {slug === 'further' && (

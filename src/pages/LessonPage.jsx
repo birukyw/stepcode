@@ -2,7 +2,7 @@ import { useState, useContext, useEffect, useMemo, useCallback } from 'react';
 import { useParams, useNavigate, useLocation, useMatch, Link } from 'react-router-dom';
 import Split from 'react-split';
 import { AppContext } from '../App';
-import { getModule, courseOfModule } from '../data/curriculum';
+import { getModule, courseOfModule, courseLanguage } from '../data/curriculum';
 import { buildSequence, afterUrl, courseHome } from '../data/flow';
 import { xpSummary, XP, XP_PER_LEVEL } from '../data/xp';
 import { getStreak } from '../utils/activity';
@@ -16,7 +16,9 @@ import { SettingsButton } from '../components/Settings';
 import { runCode, warmJava, cancelJava } from '../utils/api';
 import { preloadPython, isPythonReady, cancelPython } from '../utils/pyRunner';
 import { buildCheckScript } from '../utils/checkHarness';
+import { buildJavaCheckScript } from '../utils/javaCheckHarness';
 import { splitPages } from '../utils/pages';
+import { wrapJava } from '../utils/javaSnippet';
 
 const DEFAULT_STARTER = {
   python: '# Write your code here\nprint("Hello, world!")\n',
@@ -48,7 +50,8 @@ export default function LessonPage() {
   const progressKey = finalDef ? `${params.trackId}-final` : isProject ? `${moduleId}-project` : `${moduleId}-lesson-${idx}`;
   const title = isProject ? project?.title : lesson?.title;
 
-  const seq = useMemo(() => buildSequence(), []);
+  const courseLang = courseLanguage(moduleId);
+  const seq = useMemo(() => buildSequence(null, courseLang), [courseLang]);
   const at = seq.findIndex((e) => e.url === pathname);
   const prev = at > 0 ? seq[at - 1] : null;
   const next = at >= 0 && at < seq.length - 1 ? seq[at + 1] : null;
@@ -57,7 +60,8 @@ export default function LessonPage() {
   const pages = useMemo(() => (content ? splitPages(content.body) : []), [content]);
   const [page, setPage] = useState(0);
 
-  const [language, setLanguage] = useState(() => store.get('stepcode_lang') || 'python');
+  // Each course opens in its own language; a learner's switch is remembered per course language.
+  const [language, setLanguage] = useState(() => store.get(`stepcode_lang_${courseLang}`) || courseLang);
   const [codes, setCodes] = useState({});
   const [stdin, setStdin] = useState('');
   const [output, setOutput] = useState('');
@@ -89,12 +93,13 @@ export default function LessonPage() {
 
   const code = codes[language] || starterFor(language);
   const changeCode = (v) => { setCodes((c) => ({ ...c, [language]: v })); store.set(`stepcode_code_${entryId}_${language}`, v); };
-  const changeLanguage = (l) => { setLanguage(l); store.set('stepcode_lang', l); };
+  const changeLanguage = (l) => { setLanguage(l); store.set(`stepcode_lang_${courseLang}`, l); };
+  useEffect(() => { setLanguage(store.get(`stepcode_lang_${courseLang}`) || courseLang); }, [courseLang]);
   const reset = () => { setCodes((c) => ({ ...c, [language]: '' })); store.set(`stepcode_code_${entryId}_${language}`, ''); setOutput(''); };
   const openSnippet = (text, lang) => {
     const target = lang === 'java' ? 'java' : 'python';
     setLanguage(target);
-    setCodes((c) => ({ ...c, [target]: text }));
+    setCodes((c) => ({ ...c, [target]: target === 'java' ? wrapJava(text) : text }));
     setTab('code');
   };
 
@@ -120,7 +125,15 @@ export default function LessonPage() {
   const run = () => execute(code);
   const check = async () => {
     if (!project?.checks) return;
-    const text = await execute(buildCheckScript(code, project.checks, { interactive: !!project.interactive }), { timeoutMs: 40000 });
+    // Checks are written in the course's language; they can only test code in that language.
+    if (language !== courseLang) {
+      setOutput(`The checks for this project are written in ${courseLang === 'java' ? 'Java' : 'Python'}. Switch the editor to ${courseLang === 'java' ? 'Java' : 'Python'} to check your work.`);
+      return;
+    }
+    const script = courseLang === 'java'
+      ? buildJavaCheckScript(code, project.checks, { interactive: !!project.interactive })
+      : buildCheckScript(code, project.checks, { interactive: !!project.interactive });
+    const text = await execute(script, { timeoutMs: 40000 });
     if (/ALL CHECKS PASSED/.test(text)) award();
   };
 

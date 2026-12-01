@@ -628,7 +628,48 @@ const SECTIONS = [
   }
 ];
 
-export const MODULES = SECTIONS.flatMap((s) => s.modules.map((m) => ({ ...m, sectionId: s.id })));
+
+// ---- Java: a complete course for beginners, then DSA in Java ----
+const jmod = (id, title, lessons) => ({ id, title, lessons: lessons.map((t, i) => ({ id: `${id.replace('-', '.')}.${i + 1}`, title: t })) });
+const JAVA_SECTIONS = [
+  {
+    id: 'phase-java-foundations',
+    title: 'Java Foundations',
+    level: 'Beginner',
+    subtitle: 'Your first programs, decisions, loops, arrays, methods, classes, object-oriented design and collections',
+    modules: [
+      jmod('j1-1', 'First Programs — Talking to the Computer in Java', ['Your First Java Program', 'Printing, Comments & Compile Errors', 'Variables & Primitive Types', 'Arithmetic, Integer Division & Overflow', 'Strings & Characters', 'Reading Input with Scanner']),
+      jmod('j1-2', 'Decisions — Teaching Your Program to Choose', ['Booleans & Comparisons', 'if and else', 'Chains of else if', 'Combining Conditions & Short-Circuiting', 'switch & Switch Expressions']),
+      jmod('j1-3', 'Loops — Doing Things Again and Again', ['while & do-while', 'The for Loop', 'break, continue & Labels', 'Loops Inside Loops', 'Loop Patterns: Counting, Summing & Searching']),
+      jmod('j1-4', 'Arrays & Text — Many Values at Once', ['Arrays: Rows of Boxes', 'Array Algorithms by Hand', 'Two-Dimensional Arrays', 'char, String & StringBuilder', 'The Arrays Toolbox & Sorting']),
+      jmod('j1-5', 'Methods — Naming Your Ideas', ['Writing Your Own Methods', 'Parameters, Return Values & Pass-by-Value', 'Overloading & Scope', 'Recursion & the Call Stack', 'Designing & Testing Methods']),
+      jmod('j1-6', 'Classes & Objects — Building Your Own Types', ['Classes & Objects', 'Constructors & this', 'Encapsulation: private, Getters & Setters', 'static vs Instance', 'toString, equals & hashCode', 'null, NullPointerException & Records']),
+      jmod('j1-7', 'Object-Oriented Design — Families of Types', ['Inheritance', 'Overriding & Polymorphism', 'Abstract Classes & Interfaces', 'Enums', 'Exceptions: When Things Go Wrong', 'Generics: Types That Take Types']),
+      jmod('j1-8', 'Collections — Java\'s Data Structure Library', ['ArrayList & Autoboxing', 'HashMap: Look Things Up by Key', 'HashSet & Choosing a Collection', 'Iterating Safely', 'Sorting with Comparable & Comparator', 'Lambdas & Streams']),
+    ],
+  },
+  {
+    id: 'phase-java-dsa',
+    title: 'DSA in Java',
+    level: 'Intermediate',
+    subtitle: 'Complexity, linked structures, searching and sorting, trees, graphs, recursion and dynamic programming, the Java way',
+    modules: [
+      jmod('j2-1', 'Complexity & Arrays in Java', ['Big-O, Time & Memory in Java', 'Inside ArrayList', 'Two Pointers', 'Sliding Windows', 'Prefix Sums']),
+      jmod('j2-2', 'Linked Structures, Stacks & Queues', ['Linked Lists from Scratch', 'Fast & Slow Pointers', 'Stacks with ArrayDeque', 'Queues & Deques', 'Monotonic Stacks']),
+      jmod('j2-3', 'Searching, Sorting & Hashing', ['Binary Search', 'Sorting Algorithms & Comparators', 'Inside HashMap', 'An LRU Cache with LinkedHashMap', 'Bit Manipulation']),
+      jmod('j2-4', 'Trees & Heaps', ['Binary Trees & Depth-First Search', 'Breadth-First Search & Levels', 'Binary Search Trees & TreeMap', 'Heaps & PriorityQueue', 'Tries']),
+      jmod('j2-5', 'Graphs', ['Representing Graphs', 'Depth-First Search & Components', 'Breadth-First Search & Shortest Paths', 'Topological Sort', 'Dijkstra\'s Algorithm', 'Union-Find & Minimum Spanning Trees']),
+      jmod('j2-6', 'Recursion, Greedy & Dynamic Programming', ['Backtracking', 'Greedy Algorithms', 'Dynamic Programming in 1D', 'Dynamic Programming in 2D', 'Java for Interviews & Contests']),
+    ],
+  },
+];
+const JAVA_FINALS = [
+  { id: 'java-track-1', title: 'The Pocket Bank', tagline: 'A bank system with accounts, transactions, interfaces, exceptions and collections, all tested.' },
+  { id: 'java-track-2', title: 'Route & Autocomplete Engine in Java', tagline: 'Trie autocomplete, Dijkstra shortest paths and an LRU cache, built with Java collections.' },
+];
+JAVA_FINALS.forEach((f, i) => { JAVA_SECTIONS[i].final = f; });
+
+export const MODULES = [...SECTIONS, ...JAVA_SECTIONS].flatMap((s) => s.modules.map((m) => ({ ...m, sectionId: s.id })));
 export const getModule = (id) => MODULES.find((m) => m.id === id);
 export const ALL_LESSONS = MODULES.flatMap((m) => m.lessons.map((l, i) => ({ ...l, moduleId: m.id, index: i })));
 
@@ -650,6 +691,9 @@ const TRACK_META = [
 ];
 TRACK_META.forEach((m, i) => { SECTIONS[i].title = m.title; SECTIONS[i].level = m.level; });
 export const TRACKS = SECTIONS;
+export const JAVA_TRACKS = JAVA_SECTIONS;
+// Colour and icon slot for a track: its position among its own language's tracks.
+export const trackIndex = (section) => { const i = SECTIONS.indexOf(section); return i >= 0 ? i : JAVA_SECTIONS.indexOf(section); };
 
 export const COURSES = [
   {
@@ -661,6 +705,7 @@ export const COURSES = [
     tagline: 'From zero to your first real program',
     description: 'Start with your first print() and finish by building a text adventure engine. Short lessons, a live editor beside every one, and a project at the end of each module.',
     level: 'Beginner',
+    language: 'python',
     sections: [SECTIONS[0]],
   },
   {
@@ -672,9 +717,35 @@ export const COURSES = [
     tagline: 'Further on Python: algorithms, systems and machine learning',
     description: 'For when the basics feel comfortable. Data structures and algorithms, real software systems, and a neural network from scratch, each track ending in a serious project.',
     level: 'Intermediate to advanced',
+    language: 'python',
     sections: SECTIONS.slice(1),
+  },
+  {
+    id: 'learn-java',
+    slug: 'java',
+    path: '/java',
+    title: 'Learn Java',
+    short: 'Learn Java',
+    tagline: 'From your very first line to object-oriented programs',
+    description: 'No experience needed. Write and run real Java beside every lesson: variables, decisions, loops, arrays, methods, classes, object-oriented design and collections, with a project at the end of each module.',
+    level: 'Beginner',
+    language: 'java',
+    sections: [JAVA_SECTIONS[0]],
+  },
+  {
+    id: 'speak-java',
+    slug: 'java-further',
+    path: '/java-further',
+    title: 'Speak Java',
+    short: 'Speak Java',
+    tagline: 'Data structures and algorithms in Java',
+    description: 'For when Java feels comfortable. Complexity, linked structures, searching and sorting, trees, graphs, recursion and dynamic programming, written with the Java collections interviewers expect.',
+    level: 'Intermediate',
+    language: 'java',
+    sections: [JAVA_SECTIONS[1]],
   },
 ];
 export const getCourse = (slug) => COURSES.find((c) => c.slug === slug);
+export const courseLanguage = (moduleId) => courseOfModule(moduleId)?.language || 'python';
 export const courseOfModule = (moduleId) => COURSES.find((c) => c.sections.some((s) => s.modules.some((m) => m.id === moduleId)));
 

@@ -92,6 +92,8 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/python" element={<CoursePage slug="python" />} />
           <Route path="/further" element={<CoursePage slug="further" />} />
+          <Route path="/java" element={<CoursePage slug="java" />} />
+          <Route path="/java-further" element={<CoursePage slug="java-further" />} />
           <Route path="/lesson/:moduleId/:lessonIndex" element={<LessonPage />} />
           <Route path="/project/:moduleId" element={<LessonPage />} />
           <Route path="/final/:trackId" element={<LessonPage />} />

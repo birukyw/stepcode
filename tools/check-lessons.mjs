@@ -21,6 +21,21 @@ function run(code, input = '') {
   return r;
 }
 
+// Java: compile and run exactly like the site's runner (javac then java). Uses java/javac on PATH or ~/.local/bin.
+const { wrapJava } = await import(pathToFileURL(path.resolve('src/utils/javaSnippet.js')).href);
+const JBIN = (n) => (fs.existsSync(path.join(os.homedir(), '.local/bin', n)) ? path.join(os.homedir(), '.local/bin', n) : n);
+function runJava(code, input = '') {
+  const pub = code.match(/\bpublic\s+(?:(?:final|abstract|sealed|strictfp)\s+)*(?:class|interface|enum|record)\s+(\w+)/);
+  const file = pub ? pub[1] : 'Main';
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jchk-'));
+  fs.writeFileSync(path.join(dir, `${file}.java`), code);
+  const c = spawnSync(JBIN('javac'), ['-encoding', 'UTF-8', '-Xlint:none', '-d', dir, `${file}.java`], { cwd: dir, encoding: 'utf8', timeout: 60000 });
+  if (c.status !== 0) { fs.rmSync(dir, { recursive: true, force: true }); return { status: 1, stdout: '', stderr: c.stdout + c.stderr }; }
+  const r = spawnSync(JBIN('java'), ['-Xss512k', '-cp', dir, file], { cwd: dir, input, encoding: 'utf8', timeout: 30000 });
+  fs.rmSync(dir, { recursive: true, force: true });
+  return r;
+}
+
 function blocks(md) {
   const out = [];
   const re = /```(\w*)[ \t]*(\w*)\n([\s\S]*?)```/g;
@@ -37,16 +52,22 @@ for (const modDir of fs.readdirSync(root).filter((d) => fs.statSync(path.join(ro
     const bs = blocks(md);
     let patched = md;
     bs.forEach((b, i) => {
-      if (b.lang !== 'python') return;
-      if (/\binput\(/.test(b.text)) return;
+      if (b.lang !== 'python' && b.lang !== 'java') return;
+      if (b.lang === 'python' && /\binput\(/.test(b.text)) return;
+      if (b.lang === 'java' && /System\.in\b/.test(b.text)) return;
       const next = bs[i + 1];
       const expected = next && next.lang === 'text' && file !== 'project.md' ? next.text : null;
       ran++;
-      const r = run(b.text);
+      const r = b.lang === 'java' ? runJava(wrapJava(b.text)) : run(b.text);
       const label = `${modDir}/${file} block ${i}`;
       if (b.flag === 'error') {
         if (r.status === 0) { failures++; console.log(`FAIL ${label}: expected an error, ran fine`); return; }
-        if (expected) {
+        if (expected && b.lang === 'java') {
+          // compile errors: same first error line; exceptions: same exception class
+          const want = expected.match(/error: .*|Exception in thread "main" [\w.$]+/);
+          const got = (r.stdout + r.stderr).match(/error: .*|Exception in thread "main" [\w.$]+/);
+          if (want && got && want[0] !== got[0]) { failures++; console.log(`FAIL ${label}: error differs\n  want: ${want[0]}\n  got:  ${got[0]}`); }
+        } else if (expected) {
           const want = expected.trim().split('\n').pop();
           const got = r.stderr.trim().split('\n').pop();
           const wantType = want.split(':')[0];
@@ -72,25 +93,32 @@ for (const modDir of fs.readdirSync(root).filter((d) => fs.statSync(path.join(ro
 
 // Project solutions vs their checks
 const { buildCheckScript } = await import(pathToFileURL(path.resolve('src/utils/checkHarness.js')).href);
+const { buildJavaCheckScript } = await import(pathToFileURL(path.resolve('src/utils/javaCheckHarness.js')).href);
 for (const modDir of fs.readdirSync(root).filter((d) => fs.statSync(path.join(root, d)).isDirectory())) {
   const mdPath = path.join(root, modDir, 'project.md');
   if (!fs.existsSync(mdPath)) continue;
   const md = fs.readFileSync(mdPath, 'utf8');
   const tail = md.split('+++ Full solution')[1] || '';
-  const sol = (tail.match(/```python\n([\s\S]*?)```/) || [])[1];
+  const isJava = /```java\n/.test(tail);
+  const sol = (tail.match(isJava ? /```java\n([\s\S]*?)```/ : /```python\n([\s\S]*?)```/) || [])[1];
   const raw = fs.readFileSync(path.join(root, modDir, 'index.js'), 'utf8');
   const checks = (raw.match(/checks: `([\s\S]*?)`,\n  \},/) || [])[1];
   const interactive = /interactive: true/.test(raw);
   if (!sol || !checks) { failures++; console.log(`FAIL ${modDir}: could not find solution or checks`); continue; }
-  const script = buildCheckScript(sol, checks.replace(/\\\\n/g, '\\n'), { interactive });
-  const r = run(script);
+  const unescape = (t) => t.replace(/\\\\n/g, '\\n');
+  const script = isJava ? buildJavaCheckScript(sol, unescape(checks), { interactive }) : buildCheckScript(sol, unescape(checks), { interactive });
+  const r = isJava ? runJava(script) : run(script);
   const passed = /ALL CHECKS PASSED/.test(r.stdout);
   console.log(`${passed ? 'ok  ' : 'FAIL'} ${modDir} project solution vs checks`);
   if (!passed) { failures++; console.log(r.stdout.split('\n').filter((l) => !l.startsWith('PASS')).join('\n'), r.stderr.slice(-400)); }
   // a blank starter must NOT pass
-  const starter = (raw.match(/python: `([\s\S]*?)`,\n      java/) || [])[1];
+  const starter = isJava
+    ? (raw.match(/project: \{[\s\S]*?starter: \{\s*java: `([\s\S]*?)`,\n    \},/) || [])[1]
+    : (raw.match(/python: `([\s\S]*?)`,\n      java/) || [])[1];
   if (starter) {
-    const s = run(buildCheckScript(starter.replace(/\\\$/g, '$'), checks.replace(/\\\\n/g, '\\n'), { interactive }));
+    const s = isJava
+      ? runJava(buildJavaCheckScript(starter.replace(/\\\$/g, '$'), unescape(checks), { interactive }))
+      : run(buildCheckScript(starter.replace(/\\\$/g, '$'), unescape(checks), { interactive }));
     const bad = /ALL CHECKS PASSED/.test(s.stdout);
     console.log(`${bad ? 'FAIL' : 'ok  '} ${modDir} starter does not pass checks`);
     if (bad) failures++;

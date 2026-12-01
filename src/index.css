@@ -1605,3 +1605,8 @@ pre { max-width: 100%; overflow-x: auto; }
 @media (max-width: 380px) {
   .topnav .wordmark { display: inline !important; }
 }
+
+/* Java course heroes reuse the Java photo */
+.cx-course-hero--java .cx-course-hero__art::before,
+.cx-course-hero--java-further .cx-course-hero__art::before { background-image: url('/images/java-card.webp'); background-position: center 40%; }
+.cx-course-hero--java-further .cx-course-hero__art { filter: hue-rotate(-25deg) saturate(1.1); }

@@ -141,16 +141,18 @@ export default function Home() {
 
   const learn = getCourse('python');
   const speak = getCourse('further');
+  const learnJava = getCourse('java');
+  const speakJava = getCourse('java-further');
   const stats = (c) => `${c.sections.reduce((n, t) => n + t.modules.reduce((m, mod) => m + mod.lessons.length, 0), 0)} lessons · ${c.sections.reduce((n, t) => n + t.modules.length, 0)} modules`;
   const matches = (c) => (filter === 'all' || (filter === 'open' ? c.open : !c.open)) && (c.title + c.text).toLowerCase().includes(query.toLowerCase());
   const courses = [
     { id: 'python', open: true, to: learn.path, art: 'python', title: learn.title, text: learn.tagline + '. Variables, loops, functions, data and a real project.', level: learn.level, meta: stats(learn) },
-    { id: 'java', open: false, art: 'java', title: 'Learn Java', text: 'Object-oriented programming, collections and the tools behind large codebases.', level: 'Beginner', meta: 'Coming soon' },
+    { id: 'java', open: true, to: learnJava.path, art: 'java', title: learnJava.title, text: learnJava.tagline + '. Variables, loops, methods, classes and collections, from zero.', level: learnJava.level, meta: stats(learnJava) },
     { id: 'web', open: false, art: 'web', title: 'Web development', text: 'HTML, CSS and JavaScript, from a blank page to a working app.', level: 'Beginner', meta: 'Coming soon' },
   ].filter(matches);
   const extras = [
     { id: 'further', open: true, to: speak.path, art: 'python', title: speak.title, text: speak.tagline + '.', level: speak.level, meta: stats(speak) },
-    { id: 'java-further', open: false, art: 'java', title: 'Speak Java', text: 'Further on Java: concurrency, the JVM and building services.', level: 'Intermediate to advanced', meta: 'Coming soon' },
+    { id: 'java-further', open: true, to: speakJava.path, art: 'java', title: speakJava.title, text: speakJava.tagline + ', with the collections interviewers expect.', level: speakJava.level, meta: stats(speakJava) },
   ].filter(matches);
 
   const renderCard = (c) => {
@@ -194,7 +196,7 @@ export default function Home() {
           <ul className="hero__facts">
             <li><strong>{ALL_LESSONS.length}</strong> lessons</li>
             <li><strong>{MODULES.length}</strong> modules</li>
-            <li><strong>{COURSES.length}</strong> Python courses</li>
+            <li><strong>{COURSES.length}</strong> courses</li>
             <li>No install</li>
           </ul>
         </div>
