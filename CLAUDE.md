@@ -28,8 +28,15 @@ Website on Vercel (`vercel.json`), Java runner on Render (`render.yaml`, `server
 ## Commands
 `npm run dev` (Vite :3000, runner :3001), `npm run build`.
 
+## Java course
+- Two courses in `curriculum.js` (`JAVA_SECTIONS`): Learn Java `/java` (J1, modules j1-1..j1-8, lesson ids like `j1.1.1`) and Speak Java `/java-further` (J2 DSA, j2-1..j2-6). Content in `src/content/lessons/j1-1/` etc., registered in `lessons/index.js`; written for complete beginners.
+- Lessons open in the course language (`courseLanguage`). ```java snippets may be bare statements: `utils/javaSnippet.js` wraps them in `Main`. Blocks reading `System.in` are skipped by the checker; demos use `new Scanner("text")`.
+- Java projects: `checks` are Java statements for `utils/javaCheckHarness.js` (`check(name, () -> cond, hint)`, `out`, `runWithInput(...)`, `close`); the full solution lives in a `+++ Full solution` fold in `project.md`.
+- `node tools/check-lessons.mjs` runs Java too (javac/java from PATH or `~/.local/bin`, where the JDK 21 and Node 22 are installed).
+- Java runs on Render (`stepcode-runner.onrender.com`, login required); `VITE_API_URL` is set in Vercel.
+
 ## Status
-Written: Track 1 (modules 1.1-1.7, final project), Track 2 complete (2.1-2.6, final "Atlas") and Track 3 complete (3.1-3.5, final "Taskforge"). Next: Track 4 (module 4.1, "Teach a Machine").
+Python: Tracks 1-3 complete (Track 4 not started). Java: J1.1 done; next J1.2 (Decisions).
 
 ## UI notes
 - Layout follows Codédex: hero, "Become a ..." typer, tabs, course grid; course page = chapter timeline (double white/grey `.cx-panel`) + sticky progress sidebar; lesson shell = top bar (XP progress), article | IDE, bottom bar with Back/Next.
