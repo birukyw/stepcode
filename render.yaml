@@ -13,18 +13,18 @@ services:
         value: production
       - key: RUNNER_LANGUAGES
         value: java
-      # Your Vercel site(s), comma separated, no trailing slash. Set this in the Render dashboard.
+      # Your Vercel site(s), comma separated, no trailing slash.
       - key: ALLOWED_ORIGINS
-        sync: false
+        value: https://stepcode-blue.vercel.app
       - key: MAX_CONCURRENT
         value: "2"
       - key: RATE_PER_MIN
         value: "20"
-      # Optional login gate: only signed-in StepCode users may run Java.
-      # Set REQUIRE_LOGIN to 1 and fill in the two Supabase values (the same ones the website uses).
+      # Login gate: only signed-in StepCode users may run Java. The Supabase URL and
+      # publishable key are public (the website ships them too); never put the service_role key here.
       - key: REQUIRE_LOGIN
-        value: "0"
+        value: "1"
       - key: SUPABASE_URL
-        sync: false
+        value: https://azeuxtrdacaqcxwcjnno.supabase.co
       - key: SUPABASE_ANON_KEY
-        sync: false
+        value: sb_publishable_JNQfEnRSFoFLZkmvQSRJkA_94usw2Ju
