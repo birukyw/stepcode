@@ -441,7 +441,7 @@ check("weights and costs", () -> bike.getMaxKg() == 20 && van.getMaxKg() == 800 
 check("electric vehicles", () -> bike instanceof Electric b && b.rangeKm() == 40 && evan instanceof Electric e && e.rangeKm() == 250 && evan instanceof Van && !(van instanceof Electric) && !(truck instanceof Electric), "Bike and ElectricVan implement Electric; ElectricVan extends Van");
 check("canCarry", () -> bike.canCarry(20) && !bike.canCarry(20.5) && truck.canCarry(4999), "kg <= maxKg");
 check("tripCost uses the zone", () -> close(van.tripCost(100, Zone.SUBURB), 67.5) && close(truck.tripCost(10, Zone.RURAL), 30.0), "km x costPerKm() x multiplier");
-check("toString", () -> van.toString().equals("V1 (Van)") && evan.toString().equals("E1 (ElectricVan)") && van.getId().equals("V1"), "id + \" (\" + getClass().getSimpleName() + \")\"");
+check("toString", () -> van.toString().equals("V1 (Van)") && evan.toString().equals("E1 (ElectricVan)") && van.getId().equals("V1"), "id + \\" (\\" + getClass().getSimpleName() + \\")\\"");
 Fleet fleet = new Fleet();
 fleet.add(bike);
 fleet.add(van);
@@ -452,7 +452,7 @@ check("cheapest small job is the bike", () -> { try { Quote q = fleet.cheapest(1
 check("range rules out the bike", () -> { try { Quote q = fleet.cheapest(10, 60, Zone.CITY); return q.vehicle() == evan && close(q.cost(), 15.0); } catch (NoVehicleException e) { return false; } }, "skip Electric vehicles whose rangeKm() is below km");
 check("range rules out the electric van", () -> { try { Quote q = fleet.cheapest(500, 300, Zone.RURAL); return q.vehicle() == van && close(q.cost(), 337.5); } catch (NoVehicleException e) { return false; } }, "300 km is beyond 250");
 check("heavy loads need the truck", () -> { try { return fleet.cheapest(2000, 10, Zone.CITY).vehicle() == truck; } catch (NoVehicleException e) { return false; } }, "skip vehicles that cannot carry the weight");
-check("impossible job throws NoVehicleException", () -> { try { fleet.cheapest(6000, 10, Zone.CITY); return false; } catch (NoVehicleException e) { return "no vehicle can carry 6000.0 kg for 10.0 km".equals(e.getMessage()); } }, "throw new NoVehicleException(\"no vehicle can carry \" + kg + \" kg for \" + km + \" km\")");
+check("impossible job throws NoVehicleException", () -> { try { fleet.cheapest(6000, 10, Zone.CITY); return false; } catch (NoVehicleException e) { return "no vehicle can carry 6000.0 kg for 10.0 km".equals(e.getMessage()); } }, "throw new NoVehicleException(\\"no vehicle can carry \\" + kg + \\" kg for \\" + km + \\" km\\")");
 check("bad arguments throw IllegalArgumentException", () -> { int n = 0; try { fleet.cheapest(0, 10, Zone.CITY); } catch (IllegalArgumentException e) { n++; } catch (NoVehicleException e) { } try { fleet.cheapest(5, -1, Zone.CITY); } catch (IllegalArgumentException e) { n++; } catch (NoVehicleException e) { } return n == 2; }, "guard kg and km first");
 Fleet twins = new Fleet();
 Vehicle first = new Van("A");

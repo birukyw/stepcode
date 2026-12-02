@@ -32,11 +32,11 @@ Website on Vercel (`vercel.json`), Java runner on Render (`render.yaml`, `server
 - Two courses in `curriculum.js` (`JAVA_SECTIONS`): Learn Java `/java` (J1, modules j1-1..j1-8, lesson ids like `j1.1.1`) and Speak Java `/java-further` (J2 DSA, j2-1..j2-6). Content in `src/content/lessons/j1-1/` etc., registered in `lessons/index.js`; written for complete beginners.
 - Lessons open in the course language (`courseLanguage`). ```java snippets may be bare statements: `utils/javaSnippet.js` wraps them in `Main`. Blocks reading `System.in` are skipped by the checker; demos use `new Scanner("text")`.
 - Java projects: `checks` are Java statements for `utils/javaCheckHarness.js` (`check(name, () -> cond, hint)`, `out`, `runWithInput(...)`, `close`); the full solution lives in a `+++ Full solution` fold in `project.md`.
-- `node tools/check-lessons.mjs` runs Java too (javac/java from PATH or `~/.local/bin`, where the JDK 21 and Node 22 are installed).
+- `node tools/check-lessons.mjs` runs Java too (javac/java from PATH or `~/.local/bin`, where the JDK 21 and Node 22 are installed). The full run takes >10 min; pass module prefixes to check a subset (`node tools/check-lessons.mjs j1-8 final-j1`). It evaluates `checks`/starters as JS template literals, like the site: inside them write `\\"` and `\\n` for Java's `\"` and `\n`.
 - Java runs on Render (`stepcode-runner.onrender.com`, login required); `VITE_API_URL` is set in Vercel.
 
 ## Status
-Python: Tracks 1-3 complete (Track 4 not started). Java: J1.1-J1.8 done; next the J1 final (The Pocket Bank), only when the user asks. Do not start J2 until told. Java compiles with `-g` (runner and checker) so NullPointerException messages name variables. Project checks may call the learner's static methods directly (`Main.strength(...)`, see j1-5); give such starters compiling stubs. The Java runner uses JDK 17: avoid Java 21-only features (pattern matching in switch, record patterns).
+Python: Tracks 1-3 complete (Track 4 not started). Java: Learn Java (J1.1-J1.8 + final The Pocket Bank, `final-j1`, registered as `java-track-1`) complete. Do not start J2 (Speak Java) until the user says so. Java compiles with `-g` (runner and checker) so NullPointerException messages name variables. Project checks may call the learner's static methods directly (`Main.strength(...)`, see j1-5); give such starters compiling stubs. The Java runner uses JDK 17: avoid Java 21-only features (pattern matching in switch, record patterns).
 
 ## UI notes
 - Layout follows Codédex: hero, "Become a ..." typer, tabs, course grid; course page = chapter timeline (double white/grey `.cx-panel`) + sticky progress sidebar; lesson shell = top bar (XP progress), article | IDE, bottom bar with Back/Next.

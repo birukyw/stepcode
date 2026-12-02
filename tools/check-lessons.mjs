@@ -1,7 +1,8 @@
 // Verifies lesson code samples: each ```python block is run and, if followed by a ```text block,
 // its output must match. "error" blocks must fail with the same error type.
 // Also runs each project's full solution through its checks.
-// Usage: node tools/check-lessons.mjs
+// Usage: node tools/check-lessons.mjs [--fix] [module-prefix ...]
+// With prefixes (e.g. `j1-` or `final-j1`), only module folders starting with one of them are checked.
 import fs from 'fs';
 import path from 'path';
 import os from 'os';
@@ -10,6 +11,8 @@ import { pathToFileURL } from 'url';
 
 const root = path.resolve('src/content/lessons');
 const FIX = process.argv.includes('--fix');
+const ONLY = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+const wanted = (d) => !ONLY.length || ONLY.some((p) => d.startsWith(p));
 let failures = 0;
 let ran = 0;
 
@@ -46,7 +49,7 @@ function blocks(md) {
 
 const norm = (s) => s.split('\n').map((l) => l.replace(/\s+$/, '')).join('\n').trim();
 
-for (const modDir of fs.readdirSync(root).filter((d) => fs.statSync(path.join(root, d)).isDirectory())) {
+for (const modDir of fs.readdirSync(root).filter((d) => wanted(d) && fs.statSync(path.join(root, d)).isDirectory())) {
   for (const file of fs.readdirSync(path.join(root, modDir)).filter((f) => f.endsWith('.md'))) {
     const md = fs.readFileSync(path.join(root, modDir, file), 'utf8');
     const bs = blocks(md);
@@ -94,7 +97,7 @@ for (const modDir of fs.readdirSync(root).filter((d) => fs.statSync(path.join(ro
 // Project solutions vs their checks
 const { buildCheckScript } = await import(pathToFileURL(path.resolve('src/utils/checkHarness.js')).href);
 const { buildJavaCheckScript } = await import(pathToFileURL(path.resolve('src/utils/javaCheckHarness.js')).href);
-for (const modDir of fs.readdirSync(root).filter((d) => fs.statSync(path.join(root, d)).isDirectory())) {
+for (const modDir of fs.readdirSync(root).filter((d) => wanted(d) && fs.statSync(path.join(root, d)).isDirectory())) {
   const mdPath = path.join(root, modDir, 'project.md');
   if (!fs.existsSync(mdPath)) continue;
   const md = fs.readFileSync(mdPath, 'utf8');
@@ -105,7 +108,15 @@ for (const modDir of fs.readdirSync(root).filter((d) => fs.statSync(path.join(ro
   const checks = (raw.match(/checks: `([\s\S]*?)`,\n  \},/) || [])[1];
   const interactive = /interactive: true/.test(raw);
   if (!sol || !checks) { failures++; console.log(`FAIL ${modDir}: could not find solution or checks`); continue; }
-  const unescape = (t) => t.replace(/\\\\n/g, '\\n');
+  // Evaluate the template literal exactly as the site's JavaScript does, so escapes match what learners get.
+  const unescape = (t) => {
+    try {
+      return Function('return `' + t + '`')();
+    } catch {
+      // the regex grabbed more than one template literal (some starters are built by helper calls): use the text as is
+      return t.replace(/\\\$/g, '$').replace(/\\\\n/g, '\\n');
+    }
+  };
   const script = isJava ? buildJavaCheckScript(sol, unescape(checks), { interactive }) : buildCheckScript(sol, unescape(checks), { interactive });
   const r = isJava ? runJava(script) : run(script);
   const passed = /ALL CHECKS PASSED/.test(r.stdout);
@@ -117,8 +128,8 @@ for (const modDir of fs.readdirSync(root).filter((d) => fs.statSync(path.join(ro
     : (raw.match(/python: `([\s\S]*?)`,\n      java/) || [])[1];
   if (starter) {
     const s = isJava
-      ? runJava(buildJavaCheckScript(starter.replace(/\\\$/g, '$'), unescape(checks), { interactive }))
-      : run(buildCheckScript(starter.replace(/\\\$/g, '$'), unescape(checks), { interactive }));
+      ? runJava(buildJavaCheckScript(unescape(starter), unescape(checks), { interactive }))
+      : run(buildCheckScript(unescape(starter), unescape(checks), { interactive }));
     const bad = /ALL CHECKS PASSED/.test(s.stdout);
     console.log(`${bad ? 'FAIL' : 'ok  '} ${modDir} starter does not pass checks`);
     if (bad) failures++;

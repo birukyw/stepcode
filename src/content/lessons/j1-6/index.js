@@ -351,7 +351,7 @@ check("Book rejects a blank isbn", () -> { try { new Book("  ", "t", "a"); retur
 Member ada = new Member("Ada");
 Member bo = new Member("Bo");
 check("members get consecutive ids", () -> bo.getId() == ada.getId() + 1 && ada.getId() >= 1, "a private static counter, incremented in the constructor");
-check("Member getters and toString", () -> ada.getName().equals("Ada") && ada.toString().equals("#" + ada.getId() + " Ada"), "toString returns \"#\" + id + \" \" + name");
+check("Member getters and toString", () -> ada.getName().equals("Ada") && ada.toString().equals("#" + ada.getId() + " Ada"), "toString returns \\"#\\" + id + \\" \\" + name");
 check("Member rejects a null name", () -> { try { new Member(null); return false; } catch (NullPointerException e) { return true; } }, "Objects.requireNonNull(name, ...)");
 Library lib = new Library();
 boolean added1 = lib.addBook(new Book("A1", "Dune", "Herbert"));
@@ -362,7 +362,7 @@ check("findByIsbn", () -> lib.findByIsbn("B2") != null && lib.findByIsbn("B2").t
 boolean b1 = lib.borrow("A1", ada);
 check("borrow a book", () -> b1 && lib.status("A1").equals("borrowed by Ada") && lib.available() == 1 && ada.getBorrowedCount() == 1, "store the member in borrowers[i] and call recordBorrow()");
 check("borrow fails when out or unknown", () -> !lib.borrow("A1", bo) && !lib.borrow("NOPE", bo) && bo.getBorrowedCount() == 0, "guard clauses before changing anything");
-check("status of an available or unknown book", () -> lib.status("B2").equals("available") && lib.status("XX").equals("unknown"), "\"available\", \"borrowed by NAME\" or \"unknown\"");
+check("status of an available or unknown book", () -> lib.status("B2").equals("available") && lib.status("XX").equals("unknown"), "\\"available\\", \\"borrowed by NAME\\" or \\"unknown\\"");
 boolean back = lib.giveBack("A1");
 check("giveBack", () -> back && lib.status("A1").equals("available") && ada.getBorrowedCount() == 0 && lib.available() == 2 && !lib.giveBack("A1") && !lib.giveBack("NOPE"), "clear borrowers[i] and call recordReturn(); false if the book is not out");
 Library big = new Library();
