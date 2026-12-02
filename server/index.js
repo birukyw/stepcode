@@ -222,7 +222,7 @@ app.post('/api/run', gate, rateLimit, async (req, res) => {
     fs.writeFileSync(path.join(dir, `${file}.java`), code);
     const t0 = Date.now();
     const compiled = (await helperCompile(dir, `${file}.java`, TIMEOUTS.compile))
-      || await run('javac', ['-encoding', 'UTF-8', '-proc:none', '-Xlint:none', '-d', dir, `${file}.java`], dir, TIMEOUTS.compile, '', controller.signal);
+      || await run('javac', ['-encoding', 'UTF-8', '-g', '-proc:none', '-Xlint:none', '-d', dir, `${file}.java`], dir, TIMEOUTS.compile, '', controller.signal);
     const compileMs = Date.now() - t0;
     if (compiled.code !== 0) {
       return res.json({ output: tidy(compiled.out, dir).trim() || 'Compilation failed.', exitCode: compiled.code, phase: 'compile', compileMs });

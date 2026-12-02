@@ -7,6 +7,8 @@
 // Protocol (one request per line on stdin):  <output dir>\t<source file>
 // Reply (one line on stdout):                DONE <exit code> <base64 of the compiler's output>
 // No learner code runs here: annotation processing is off (-proc:none), so compiling is safe.
+// -g keeps local variable names, so a NullPointerException names the variable ("name" is null)
+// instead of "<local1>".
 import javax.tools.JavaCompiler;
 import javax.tools.ToolProvider;
 import java.io.BufferedReader;
@@ -39,7 +41,7 @@ public class CompileHelper {
             int code;
             try {
                 code = compiler.run(null, out, out,
-                        "-encoding", "UTF-8", "-proc:none", "-Xlint:none", "-d", parts[0], parts[1]);
+                        "-encoding", "UTF-8", "-g", "-proc:none", "-Xlint:none", "-d", parts[0], parts[1]);
             } catch (Throwable t) {
                 out.println("Compiler crashed: " + t);
                 code = 2;

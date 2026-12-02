@@ -29,7 +29,7 @@ function runJava(code, input = '') {
   const file = pub ? pub[1] : 'Main';
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jchk-'));
   fs.writeFileSync(path.join(dir, `${file}.java`), code);
-  const c = spawnSync(JBIN('javac'), ['-encoding', 'UTF-8', '-Xlint:none', '-d', dir, `${file}.java`], { cwd: dir, encoding: 'utf8', timeout: 60000 });
+  const c = spawnSync(JBIN('javac'), ['-encoding', 'UTF-8', '-g', '-Xlint:none', '-d', dir, `${file}.java`], { cwd: dir, encoding: 'utf8', timeout: 60000 });
   if (c.status !== 0) { fs.rmSync(dir, { recursive: true, force: true }); return { status: 1, stdout: '', stderr: c.stdout + c.stderr }; }
   const r = spawnSync(JBIN('java'), ['-Xss512k', '-cp', dir, file], { cwd: dir, input, encoding: 'utf8', timeout: 30000 });
   fs.rmSync(dir, { recursive: true, force: true });
