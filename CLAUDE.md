@@ -36,7 +36,7 @@ Website on Vercel (`vercel.json`), Java runner on Render (`render.yaml`, `server
 - Java runs on Render (`stepcode-runner.onrender.com`, login required); `VITE_API_URL` is set in Vercel.
 
 ## Status
-Python: Tracks 1-3 complete (Track 4 not started). Java: J1.1 done; next J1.2 (Decisions).
+Python: Tracks 1-3 complete (Track 4 not started). Java: J1.1-J1.2 done; next J1.3 (Loops). The Java runner uses JDK 17: avoid Java 21-only features (pattern matching in switch, record patterns).
 
 ## UI notes
 - Layout follows Codédex: hero, "Become a ..." typer, tabs, course grid; course page = chapter timeline (double white/grey `.cx-panel`) + sticky progress sidebar; lesson shell = top bar (XP progress), article | IDE, bottom bar with Back/Next.
