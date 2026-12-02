@@ -122,6 +122,63 @@ function run(cmd, args, cwd, timeoutMs, stdin = '', signal = null) {
   });
 }
 
+// ---- A long-running compiler (server/CompileHelper.java) so each run skips javac's start-up ----
+// Falls back to spawning javac if the helper is missing or keeps failing.
+const HELPER_DIR = path.join(__dirname, 'helper');
+const helper = { proc: null, ready: false, buf: '', waiting: null, queue: Promise.resolve(), failures: 0 };
+
+function startHelper() {
+  if (!LANGUAGES.has('java') || helper.failures > 3) return;
+  const compiled = fs.existsSync(path.join(HELPER_DIR, 'CompileHelper.class'));
+  const args = ['-Xmx160m', '-XX:+UseSerialGC', '-XX:TieredStopAtLevel=1',
+    ...(compiled ? ['-cp', HELPER_DIR, 'CompileHelper'] : [path.join(__dirname, 'CompileHelper.java')])];
+  const proc = spawn('java', args, { cwd: os.tmpdir(), env: { PATH: process.env.PATH, LANG: 'C.UTF-8' }, stdio: ['pipe', 'pipe', 'ignore'] });
+  helper.proc = proc;
+  helper.ready = false;
+  helper.buf = '';
+  proc.stdout.on('data', (d) => {
+    helper.buf += d.toString();
+    let nl;
+    while ((nl = helper.buf.indexOf('\n')) >= 0) {
+      const line = helper.buf.slice(0, nl).trim();
+      helper.buf = helper.buf.slice(nl + 1);
+      if (line === 'READY') { helper.ready = true; helper.failures = 0; console.log('Compile helper ready'); }
+      else if (line.startsWith('DONE ') && helper.waiting) {
+        const [, code, b64 = ''] = line.split(' ');
+        const done = helper.waiting;
+        helper.waiting = null;
+        done({ code: Number(code), out: Buffer.from(b64, 'base64').toString('utf8') });
+      }
+    }
+  });
+  proc.on('error', () => {});
+  proc.on('close', () => {
+    if (helper.proc !== proc) return;
+    helper.proc = null;
+    helper.ready = false;
+    if (helper.waiting) { const w = helper.waiting; helper.waiting = null; w(null); }
+    helper.failures += 1;
+    setTimeout(startHelper, 1000);       // restart, unless it keeps dying
+  });
+}
+
+/** Compile with the helper. Resolves { code, out }, or null when the helper is unavailable (caller falls back). */
+function helperCompile(dir, file, timeoutMs) {
+  const job = helper.queue.then(() => new Promise((resolve) => {
+    if (!helper.ready || !helper.proc) return resolve(null);
+    const timer = setTimeout(() => {
+      // too slow: kill it (it restarts) and report a timeout
+      helper.waiting = null;
+      try { helper.proc.kill('SIGKILL'); } catch { /* already gone */ }
+      resolve({ code: 1, out: `[Stopped: compiling took longer than ${timeoutMs / 1000}s]` });
+    }, timeoutMs);
+    helper.waiting = (res) => { clearTimeout(timer); resolve(res); };
+    helper.proc.stdin.write(`${dir}\t${path.join(dir, file)}\n`);
+  }));
+  helper.queue = job.catch(() => {});
+  return job;
+}
+
 /**
  * Work out the file name and the class to start from a Java source.
  * A public type forces the file name. Otherwise the file is Main.java.
@@ -137,7 +194,7 @@ function javaTargets(code) {
 // Never show the server's temporary folder to learners.
 const tidy = (text, dir) => text.split(dir + path.sep).join('').split(dir).join('');
 
-app.get('/healthz', (req, res) => res.json({ ok: true, languages: [...LANGUAGES], loginRequired: REQUIRE_LOGIN }));
+app.get('/healthz', (req, res) => res.json({ ok: true, languages: [...LANGUAGES], loginRequired: REQUIRE_LOGIN, compilerWarm: helper.ready }));
 app.get('/api/health', (req, res) => res.json({ ok: true, loginRequired: REQUIRE_LOGIN }));
 
 app.post('/api/run', gate, rateLimit, async (req, res) => {
@@ -163,9 +220,12 @@ app.post('/api/run', gate, rateLimit, async (req, res) => {
     // Java: compile first, so compile errors are reported on their own, then run the program.
     const { file, main } = javaTargets(code);
     fs.writeFileSync(path.join(dir, `${file}.java`), code);
-    const compiled = await run('javac', ['-encoding', 'UTF-8', '-proc:none', '-Xlint:none', '-d', dir, `${file}.java`], dir, TIMEOUTS.compile, '', controller.signal);
+    const t0 = Date.now();
+    const compiled = (await helperCompile(dir, `${file}.java`, TIMEOUTS.compile))
+      || await run('javac', ['-encoding', 'UTF-8', '-proc:none', '-Xlint:none', '-d', dir, `${file}.java`], dir, TIMEOUTS.compile, '', controller.signal);
+    const compileMs = Date.now() - t0;
     if (compiled.code !== 0) {
-      return res.json({ output: tidy(compiled.out, dir).trim() || 'Compilation failed.', exitCode: compiled.code, phase: 'compile' });
+      return res.json({ output: tidy(compiled.out, dir).trim() || 'Compilation failed.', exitCode: compiled.code, phase: 'compile', compileMs });
     }
     const result = await run(
       'java',
@@ -175,7 +235,7 @@ app.post('/api/run', gate, rateLimit, async (req, res) => {
       input,
       controller.signal,
     );
-    return res.json({ output: tidy(result.out, dir) || '(no output)', exitCode: result.code, phase: 'run' });
+    return res.json({ output: tidy(result.out, dir) || '(no output)', exitCode: result.code, phase: 'run', compileMs, runMs: Date.now() - t0 - compileMs });
   } catch (err) {
     return res.status(500).json({ error: err.message });
   } finally {
@@ -193,4 +253,5 @@ if (!PROD && fs.existsSync(distPath)) {
 
 const PORT = process.env.PORT || 3001;
 const HOST = process.env.HOST || (PROD ? '0.0.0.0' : '127.0.0.1');
+startHelper();
 app.listen(PORT, HOST, () => console.log(`Runner on http://${HOST}:${PORT} (${[...LANGUAGES].join(', ')})${REQUIRE_LOGIN ? ', login required' : ''}`));
