@@ -9,6 +9,8 @@ import { recordActivity } from './utils/activity';
 import LessonPage from './pages/LessonPage';
 import QuizPage from './pages/QuizPage';
 import Login from './pages/Login';
+import ProPage from './pages/ProPage';
+import ProGate from './components/ProGate';
 import { useAuth } from './components/AuthProvider';
 import { readLocal, writeLocal, clearLocal, mergeData, loadCloud, saveCloud } from './utils/cloudSync';
 
@@ -94,10 +96,11 @@ export default function App() {
           <Route path="/further" element={<CoursePage slug="further" />} />
           <Route path="/java" element={<CoursePage slug="java" />} />
           <Route path="/java-further" element={<CoursePage slug="java-further" />} />
-          <Route path="/lesson/:moduleId/:lessonIndex" element={<LessonPage />} />
-          <Route path="/project/:moduleId" element={<LessonPage />} />
-          <Route path="/final/:trackId" element={<LessonPage />} />
-          <Route path="/quiz/:moduleId" element={<QuizPage />} />
+          <Route path="/lesson/:moduleId/:lessonIndex" element={<ProGate kind="lesson"><LessonPage /></ProGate>} />
+          <Route path="/project/:moduleId" element={<ProGate kind="project"><LessonPage /></ProGate>} />
+          <Route path="/final/:trackId" element={<ProGate kind="final"><LessonPage /></ProGate>} />
+          <Route path="/quiz/:moduleId" element={<ProGate kind="quiz"><QuizPage /></ProGate>} />
+          <Route path="/pro" element={<ProPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
         <Companion />

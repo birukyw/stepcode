@@ -1,11 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { supabase, authConfigured } from '../utils/supabase';
+import { isProUser } from '../data/plans';
 
 const AuthContext = createContext({
   configured: false, user: null, loading: false, recovering: false,
   signIn: async () => ({ error: 'Accounts are not set up.' }),
   signUp: async () => ({ error: 'Accounts are not set up.' }),
   signOut: async () => {}, sendReset: async () => ({}), updatePassword: async () => ({}),
+  isPro: false, refreshAccess: async () => false,
 });
 
 export const useAuth = () => useContext(AuthContext);
@@ -76,9 +78,22 @@ export function AuthProvider({ children }) {
     return { error: friendly(error) };
   }, []);
 
+  // Pro is set from the Supabase dashboard (app_metadata). A signed-in session only learns about it when its
+  // token is refreshed, so the unlock screen offers a button that refreshes it right away.
+  const refreshAccess = useCallback(async () => {
+    if (!supabase) return false;
+    const { data, error } = await supabase.auth.refreshSession();
+    if (error) return false;
+    const next = data.session?.user ?? null;
+    setUser(next);
+    return isProUser(next);
+  }, []);
+
+  const isPro = isProUser(user);
+
   const value = useMemo(
-    () => ({ configured: authConfigured, user, loading, recovering, signIn, signUp, signOut, sendReset, updatePassword }),
-    [user, loading, recovering, signIn, signUp, signOut, sendReset, updatePassword],
+    () => ({ configured: authConfigured, user, loading, recovering, signIn, signUp, signOut, sendReset, updatePassword, isPro, refreshAccess }),
+    [user, loading, recovering, signIn, signUp, signOut, sendReset, updatePassword, isPro, refreshAccess],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
