@@ -569,7 +569,7 @@ a.ccard:hover { border-color: var(--accent); transform: translateY(-3px); }
    Codédex-style layout: home, course page, lesson shell
    Image slots (add your own PNGs, they layer over the pixel scenes):
    /images/home-hero.png  /images/python-hero.png
-   /images/python-card.png  /images/java-card.png  /images/web-card.png
+   /images/python-card.png  /images/java-card.png
    ═══════════════════════════════════════════════════════════════════ */
 :root { --nav-bg: #060916; --ink: #050813; --panel: #0a1024; --edge: #8f97b4; --edge-2: #343c60; --blue: #1aa3ff; --blue-d: #0a6fb8; }
 body { background: var(--ink); }
@@ -660,7 +660,6 @@ a.cx-card:hover { transform: translateY(-3px); }
 .cx-card__art::after { content: ''; position: absolute; inset: 0; background-position: center; background-size: cover; background-repeat: no-repeat; }
 .cx-card__art--python::after { background-image: url('/images/python-hero.webp'); }
 .cx-card__art--java::after { background-image: url('/images/java-card.webp'); }
-.cx-card__art--web::after { background-image: url('/images/web-card.png'); }
 .cx-card__body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
 .cx-card__tag { font-size: 12px; color: var(--dim); font-weight: 600; }
 .cx-card__body h3 { font-size: 21px; font-family: var(--font-pixel); letter-spacing: 0; font-variant-ligatures: none; }

@@ -5,7 +5,7 @@ import Ambient from '../components/art/Ambient';
 import { Icon, HeroArt } from '../components/art/Illustrations';
 import { ALL_LESSONS, MODULES, COURSES, getCourse } from '../data/curriculum';
 
-const WORDS = ['computer scientist', 'web developer', 'data scientist', 'game designer', 'problem solver'];
+const WORDS = ['computer scientist', 'software engineer', 'data scientist', 'game designer', 'problem solver'];
 
 function Typewriter() {
   const [state, setState] = useState({ i: 0, n: 0, dir: 1 });
@@ -135,7 +135,6 @@ function Shot({ tab }) {
 
 export default function Home() {
   const [tab, setTab] = useState('learn');
-  const [filter, setFilter] = useState('all');
   const [query, setQuery] = useState('');
   const active = TABS.find((t) => t.id === tab);
 
@@ -144,11 +143,10 @@ export default function Home() {
   const learnJava = getCourse('java');
   const speakJava = getCourse('java-further');
   const stats = (c) => `${c.sections.reduce((n, t) => n + t.modules.reduce((m, mod) => m + mod.lessons.length, 0), 0)} lessons · ${c.sections.reduce((n, t) => n + t.modules.length, 0)} modules`;
-  const matches = (c) => (filter === 'all' || (filter === 'open' ? c.open : !c.open)) && (c.title + c.text).toLowerCase().includes(query.toLowerCase());
+  const matches = (c) => (c.title + c.text).toLowerCase().includes(query.toLowerCase());
   const courses = [
     { id: 'python', open: true, to: learn.path, art: 'python', title: learn.title, text: learn.tagline + '. Variables, loops, functions, data and a real project.', level: learn.level, meta: stats(learn) },
     { id: 'java', open: true, to: learnJava.path, art: 'java', title: learnJava.title, text: learnJava.tagline + '. Variables, loops, methods, classes and collections, from zero.', level: learnJava.level, meta: stats(learnJava) },
-    { id: 'web', open: false, art: 'web', title: 'Web development', text: 'HTML, CSS and JavaScript, from a blank page to a working app.', level: 'Beginner', meta: 'Coming soon' },
   ].filter(matches);
   const extras = [
     { id: 'further', open: true, to: speak.path, art: 'python', title: speak.title, text: speak.tagline + '.', level: speak.level, meta: stats(speak) },
@@ -159,7 +157,7 @@ export default function Home() {
     const inner = (
       <>
         <div className={`cx-card__art cx-card__art--${c.id}`}>
-          {c.art !== 'web' && <Ambient kind={c.art} />}
+          <Ambient kind={c.art} />
         </div>
         <div className="cx-card__body">
           <span className="cx-card__tag">{c.id.includes('further') ? 'Extra' : 'Course'}</span>
@@ -231,9 +229,6 @@ export default function Home() {
             <Icon name="search" size={16} />
             <input type="search" placeholder="Search" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search courses" />
           </label>
-          {[['all', 'All'], ['open', 'Open now'], ['soon', 'Coming soon']].map(([id, label]) => (
-            <button key={id} type="button" className={`cx-chip ${filter === id ? 'is-on' : ''}`} onClick={() => setFilter(id)}>{label}</button>
-          ))}
         </div>
         <div className="cx-grid">
           {courses.map(renderCard)}

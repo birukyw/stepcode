@@ -42,7 +42,7 @@ Python: Tracks 1-3 complete (Track 4 not started). Java: Learn Java (J1.1-J1.8 +
 - Layout follows Codédex: hero, "Become a ..." typer, tabs, course grid; course page = chapter timeline (double white/grey `.cx-panel`) + sticky progress sidebar; lesson shell = top bar (XP progress), article | IDE, bottom bar with Back/Next.
 - XP drives all progress bars (`src/data/xp.js`): lesson 10, quiz 25, project 50.
 - Lessons are paged at `##` headings (`src/utils/pages.js`). Hooks and quick checks are injected from `src/content/lessons/engage.js`.
-- Photo art lives in `public/images/` (`home-hero.png`, `python-hero.png`, `python-card.png`, `java-card.png`, optional `web-card.png`). They were downscaled and quantized with PIL, then drawn with `image-rendering: pixelated`.
+- Photo art lives in `public/images/` (`home-hero.png`, `python-hero.png`, `python-card.png`, `java-card.png`). They were downscaled and quantized with PIL, then drawn with `image-rendering: pixelated`.
 - Settings gear (`src/components/Settings.jsx`): theme (dark default, cream light) and font size slider (`--fs`, applied with `zoom` to reading panes). Add new settings as rows in `SettingsButton`. `?theme=light` in the URL previews a theme.
 - Each track ends with a final project (`/final/track-N`, 100 XP, `src/content/lessons/final-N/`, outlines in `FINALS` in `curriculum.js`). Track 1: The Lost Terminal. Track 2: Atlas (maps engine, `final-2`). Track 3: Taskforge (async job queue on SQLite, `final-3`; its checks use top-level `await`, which the worker allows).
 - Banner motion: `src/components/art/Ambient.jsx` layers stepped particles (binary digits, fireflies, waterfall, steam, campfire glow) over the three photos; photos also pan slowly (`kenburns`). Respects `prefers-reduced-motion`.
