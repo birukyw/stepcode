@@ -2,6 +2,7 @@ import { useContext, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getCourse, COURSES, trackIndex } from '../data/curriculum';
 import { getLessonContent, getModuleContent, getTrackFinal } from '../content/lessons';
+import { courseStats, moduleReady } from '../data/availability';
 import { buildSequence } from '../data/flow';
 import { xpSummary, XP, XP_PER_LEVEL } from '../data/xp';
 import { getStreak } from '../utils/activity';
@@ -45,11 +46,10 @@ export default function CoursePage({ slug = 'python' }) {
   const seq = useMemo(() => buildSequence(slug), [slug]);
   const xp = xpSummary(progress, seq);
   const total = xpSummary(progress, useMemo(() => buildSequence(), []));
-  const lessonCount = course.sections.reduce((n, s) => n + s.modules.reduce((m, mod) => m + mod.lessons.length, 0), 0);
+  const stats = courseStats(course);
   const other = COURSES.find((c) => c.id !== course.id && c.language === course.language);
   const streak = getStreak();
   const nextUp = seq.find((e) => !progress[e.key]) || seq[0];
-  const moduleCount = course.sections.reduce((n, s) => n + s.modules.length, 0);
   const [open, setOpen] = useState(() => new Set(nextUp ? [nextUp.moduleId] : []));
   const toggle = (id) => setOpen((prev) => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n; });
 
@@ -61,14 +61,24 @@ export default function CoursePage({ slug = 'python' }) {
       <section className={`cx-course-hero cx-course-hero--${slug}`}>
         <div className="cx-course-hero__art" aria-hidden="true"><Ambient kind={course.language === 'java' ? 'java' : 'python'} /></div>
         <div className="cx-course-hero__copy">
-          <span className="cx-pill cx-pill--glass">{course.level}</span>
+          <span className="cx-pill cx-pill--glass">{stats.open ? course.level : 'Coming soon'}</span>
           <h1>{course.title}</h1>
           <p className="cx-course-hero__tag">{course.tagline}</p>
           <p>{course.description}</p>
           {nextUp && (
             <Link className="cx-btn cx-btn--lg" to={nextUp.url}>{xp.earned === 0 ? 'Start learning for free' : 'Continue learning'}</Link>
           )}
-          <p className="cx-course-hero__meta"><span>{lessonCount} lessons</span><span>{moduleCount} modules</span><span>{course.sections.length} {course.sections.length === 1 ? 'track' : 'tracks'}</span>{slug === 'python' && <span>Interactive mode soon</span>}</p>
+          <p className="cx-course-hero__meta">
+            {stats.open ? (
+              <>
+                <span>{stats.lessons} lessons</span>
+                <span>{stats.modules} modules</span>
+                {stats.plannedModules > 0 && <span>{stats.plannedModules} more modules coming</span>}
+              </>
+            ) : (
+              <span>Being written now. The outline below shows what is coming.</span>
+            )}
+          </p>
         </div>
       </section>
 
@@ -104,7 +114,9 @@ export default function CoursePage({ slug = 'python' }) {
                       <div className="cx-panel">
                         <button type="button" className="cx-panel__head" aria-expanded={isOpen} aria-controls={`panel-${mod.id}`} onClick={() => toggle(mod.id)}>
                           <span className="cx-panel__title">{mod.title}</span>
-                          <span className="cx-panel__count">{doneCount}/{items.length}</span>
+                          {moduleReady(mod)
+                            ? <span className="cx-panel__count">{doneCount}/{items.length}</span>
+                            : <span className="cx-soon-tag">Coming soon</span>}
                           <span className="cx-chev" aria-hidden="true" />
                         </button>
                         <div className="cx-panel__body" id={`panel-${mod.id}`}>

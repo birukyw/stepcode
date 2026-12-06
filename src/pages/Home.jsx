@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import Bit from '../components/art/Bit';
 import Ambient from '../components/art/Ambient';
 import { Icon, HeroArt } from '../components/art/Illustrations';
-import { ALL_LESSONS, MODULES, COURSES, getCourse } from '../data/curriculum';
+import { COURSES, getCourse } from '../data/curriculum';
+import { courseStats, siteStats } from '../data/availability';
 
 const WORDS = ['computer scientist', 'software engineer', 'data scientist', 'game designer', 'problem solver'];
 
@@ -136,21 +137,27 @@ function Shot({ tab }) {
 export default function Home() {
   const [tab, setTab] = useState('learn');
   const [query, setQuery] = useState('');
+  const site = siteStats(COURSES);
   const active = TABS.find((t) => t.id === tab);
 
   const learn = getCourse('python');
   const speak = getCourse('further');
   const learnJava = getCourse('java');
   const speakJava = getCourse('java-further');
-  const stats = (c) => `${c.sections.reduce((n, t) => n + t.modules.reduce((m, mod) => m + mod.lessons.length, 0), 0)} lessons · ${c.sections.reduce((n, t) => n + t.modules.length, 0)} modules`;
+  const stats = (c) => {
+    const st = courseStats(c);
+    if (!st.open) return 'Coming soon';
+    return `${st.lessons} lessons · ${st.modules} modules${st.plannedModules ? ` · ${st.plannedModules} more coming` : ''}`;
+  };
+  const isSoon = (c) => !courseStats(c).open;
   const matches = (c) => (c.title + c.text).toLowerCase().includes(query.toLowerCase());
   const courses = [
-    { id: 'python', open: true, to: learn.path, art: 'python', title: learn.title, text: learn.tagline + '. Variables, loops, functions, data and a real project.', level: learn.level, meta: stats(learn) },
-    { id: 'java', open: true, to: learnJava.path, art: 'java', title: learnJava.title, text: learnJava.tagline + '. Variables, loops, methods, classes and collections, from zero.', level: learnJava.level, meta: stats(learnJava) },
+    { id: 'python', open: true, to: learn.path, art: 'python', title: learn.title, text: learn.tagline + '. Variables, loops, functions, data and a real project.', level: learn.level, meta: stats(learn), soon: isSoon(learn) },
+    { id: 'java', open: true, to: learnJava.path, art: 'java', title: learnJava.title, text: learnJava.tagline + '. Variables, loops, methods, classes and collections, from zero.', level: learnJava.level, meta: stats(learnJava), soon: isSoon(learnJava) },
   ].filter(matches);
   const extras = [
-    { id: 'further', open: true, to: speak.path, art: 'python', title: speak.title, text: speak.tagline + '.', level: speak.level, meta: stats(speak) },
-    { id: 'java-further', open: true, to: speakJava.path, art: 'java', title: speakJava.title, text: speakJava.tagline + ', with the collections interviewers expect.', level: speakJava.level, meta: stats(speakJava) },
+    { id: 'further', open: true, to: speak.path, art: 'python', title: speak.title, text: speak.tagline + '.', level: speak.level, meta: stats(speak), soon: isSoon(speak) },
+    { id: 'java-further', open: true, to: speakJava.path, art: 'java', title: speakJava.title, text: speakJava.tagline + ', with the collections interviewers expect.', level: speakJava.level, meta: stats(speakJava), soon: isSoon(speakJava) },
   ].filter(matches);
 
   const renderCard = (c) => {
@@ -160,7 +167,7 @@ export default function Home() {
           <Ambient kind={c.art} />
         </div>
         <div className="cx-card__body">
-          <span className="cx-card__tag">{c.id.includes('further') ? 'Extra' : 'Course'}</span>
+          <span className={`cx-card__tag ${c.soon ? 'cx-card__tag--soon' : ''}`}>{c.soon ? 'Coming soon' : c.id.includes('further') ? 'Extra' : 'Course'}</span>
           <h3>{c.title}</h3>
           <p>{c.text}</p>
           <div className="cx-card__foot">
@@ -192,9 +199,9 @@ export default function Home() {
             <a className="btn btn--ghost btn--lg" href="#how" onClick={(e) => { e.preventDefault(); document.getElementById('how')?.scrollIntoView({ behavior: 'smooth' }); }}>How it works</a>
           </div>
           <ul className="hero__facts">
-            <li><strong>{ALL_LESSONS.length}</strong> lessons</li>
-            <li><strong>{MODULES.length}</strong> modules</li>
-            <li><strong>{COURSES.length}</strong> courses</li>
+            <li><strong>{site.lessons}</strong> lessons</li>
+            <li><strong>{site.modules}</strong> modules</li>
+            <li><strong>{site.courses}</strong> courses</li>
             <li>No install</li>
           </ul>
         </div>
