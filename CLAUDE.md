@@ -38,6 +38,14 @@ Website on Vercel (`vercel.json`), Java runner on Render (`render.yaml`, `server
 ## Status
 Python: Tracks 1-3 complete (Track 4 not started). Java: Learn Java (J1.1-J1.8 + final The Pocket Bank, `final-j1`, registered as `java-track-1`) complete. Do not start J2 (Speak Java) until the user says so. Java compiles with `-g` (runner and checker) so NullPointerException messages name variables. Project checks may call the learner's static methods directly (`Main.strength(...)`, see j1-5); give such starters compiling stubs. The Java runner uses JDK 17: avoid Java 21-only features (pattern matching in switch, record patterns).
 
+## Launch features (December 2026)
+- `src/data/availability.js`: counts only written lessons/modules; unwritten courses and modules show "Coming soon". Use it for any number shown to visitors.
+- StepCode Pro: `src/data/plans.js` (config, `needsPro`, `isProUser`), `components/ProGate.jsx` wraps lesson/quiz/project/final routes, `pages/ProPage.jsx` (`/pro` and the lock screen). Pro = `app_metadata.pro` (+ optional `pro_until`), set by hand in Supabase; ships OFF until price, telebirr number and contact are filled in. LAUNCH.md has the activation SQL.
+- `src/data/site.js`: public contact details for footer and `/privacy`, `/terms`, `/contact` (`pages/LegalPage.jsx`). Shared `components/Footer.jsx` on all non-lesson pages; `pages/NotFound.jsx` for unknown URLs; `utils/useTitle.js` sets every page title.
+- Bit (`Companion.jsx`): greets once per kind of page, one section comment per page, quiet in lessons and on phones unless tapped (tips), bottom-right; on/off in Settings (`settings.bit`).
+- Style: "restrained pixel" block at the end of `index.css`: Bricolage headings, rounded surfaces; pixel font only for the wordmark, the typer and small numbers.
+- Link previews: `public/images/og.jpg` (1200x630) + Open Graph tags in `index.html`.
+
 ## UI notes
 - Layout follows Codédex: hero, "Become a ..." typer, tabs, course grid; course page = chapter timeline (double white/grey `.cx-panel`) + sticky progress sidebar; lesson shell = top bar (XP progress), article | IDE, bottom bar with Back/Next.
 - XP drives all progress bars (`src/data/xp.js`): lesson 10, quiz 25, project 50.
