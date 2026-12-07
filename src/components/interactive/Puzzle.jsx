@@ -33,7 +33,7 @@ export default function Puzzle({ id }) {
   return (
     <section className={`puzzle ${solved ? 'is-solved' : ''}`} aria-label={`Puzzle: ${p.title}`}>
       <header className="puzzle__head">
-        <span className="puzzle__badge">PUZZLE</span>
+        <span className="puzzle__badge">TRY IT</span>
         <span className="puzzle__engine">{p.kind}</span>
         {(solved || seenBefore) && <span className="puzzle__done">✓ solved</span>}
       </header>
