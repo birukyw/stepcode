@@ -56,7 +56,7 @@ export function SettingsButton({ className = '' }) {
           <div className="settings__row">
             <span className="settings__label">Theme</span>
             <div className="settings__seg" role="group" aria-label="Theme">
-              {[['dark', 'Dark'], ['light', 'Light']].map(([id, label]) => (
+              {[['dark', 'Dark'], ['light', 'Cream']].map(([id, label]) => (
                 <button key={id} type="button" aria-pressed={settings.theme === id} className={settings.theme === id ? 'is-on' : ''} onClick={() => update({ theme: id })}>{label}</button>
               ))}
             </div>

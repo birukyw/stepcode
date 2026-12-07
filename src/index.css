@@ -812,43 +812,33 @@ a.cx-rowbtn:hover { border-color: var(--edge); color: var(--text); }
 :root { --fs: 1.1; --row: #0e1630; --line: #1b2240; --line-2: #2a3158; --blue-soft: #0a2442; --head: #0b1226; --track-bg: #0b1530; }
 
 /* Light theme: warm cream, never pure white */
-:root[data-theme='light'] {
-  --bg: #efe6d0; --ink: #efe6d0;
-  --surface: #f8f1de; --surface-2: #efe4ca; --surface-3: #e3d4b0;
-  --panel: #f9f3e3; --nav-bg: #e7dbbd; --row: #f1e7cf; --head: #ebdfc2; --track-bg: #ece1c6;
-  --border: #d6c6a0; --border-2: #c3ae80; --line: #d6c6a0; --line-2: #c3ae80;
-  --edge: #8a7650; --edge-2: #b9a577;
-  --text: #2b2418; --text-2: #54483a; --dim: #857662;
-  --accent: #c27a00; --accent-ink: #fff6dc;
-  --indigo: #4f58d6; --green: #1f9a6a; --red: #d2455b;
-  --blue: #1a7fd0; --blue-d: #1a6aa8; --blue-soft: #d9e9f7;
-}
-:root[data-theme='light'] body { background: var(--ink); }
-:root[data-theme='light'] .topnav { background: rgba(231, 219, 189, 0.92); }
-:root[data-theme='light'] .foot { background: #e0d3b2; color: #6b5d45; }
-:root[data-theme='light'] .cx-band, :root[data-theme='light'] .cx-sec { background: transparent; }
-:root[data-theme='light'] .cx-panel, :root[data-theme='light'] .cx-card, :root[data-theme='light'] .cx-shot { box-shadow: 0 0 0 3px var(--ink), 0 0 0 5px var(--edge-2); }
-:root[data-theme='light'] .article code { color: #8a4b00; background: var(--surface-2); border-color: var(--border); }
-:root[data-theme='light'] .article h1, :root[data-theme='light'] .article h2, :root[data-theme='light'] .article h3, :root[data-theme='light'] .article strong { color: var(--text); }
-:root[data-theme='light'] .callout, :root[data-theme='light'] .solution { background: var(--surface); }
-:root[data-theme='light'] .cx-typer { color: var(--text); }
-:root[data-theme='light'] .cx-typer span { color: var(--accent); }
-:root[data-theme='light'] .cx-btn { color: #2c1c00; }
-:root[data-theme='light'] .cx-btn--blue { color: #fff; border-color: #0d4f86; }
-:root[data-theme='light'] .cx-btn--ghost { color: var(--text); }
-:root[data-theme='light'] .cx-rowbtn { background: var(--panel); }
-:root[data-theme='light'] .cx-rowbtn.is-start { color: #fff; border-color: #0d4f86; }
-:root[data-theme='light'] .cx-track__head { color: #fff; }
-:root[data-theme='light'] .cx-track__head p:last-child { color: #d7def0; }
-:root[data-theme='light'] .cx-meter { border-color: var(--border-2); }
-:root[data-theme='light'] .quiz__option, :root[data-theme='light'] .qcard__opt { background: var(--surface); color: var(--text); }
-:root[data-theme='light'] .workspace__foot, :root[data-theme='light'] .workspace__bar { background: var(--nav-bg); }
-:root[data-theme='light'] .ide { background: var(--surface); }
-:root[data-theme='light'] .lesson-article, :root[data-theme='light'] .split .gutter { background: var(--bg); }
-:root[data-theme='light'] .lesson-article__head { background: var(--head); }
-:root[data-theme='light'] .xpchip { background: var(--panel); }
-:root[data-theme='light'] .buddies__bubble, :root[data-theme='light'] .buddies__cast { background: rgba(249, 243, 227, 0.96); color: var(--text); }
-:root[data-theme='light'] .settings__pop { box-shadow: 0 14px 30px rgba(80, 60, 20, 0.25); }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* Font scale: lesson text, outline and quiz scale with --fs. The editor sizes itself (zoom confuses its cursor maths). */
 .lesson-article__inner, .cx-chapters, .cx-side, .quiz, .cx-sec, .cx-band, .cx-course-hero__copy { zoom: var(--fs); }
@@ -901,9 +891,9 @@ a.cx-rowbtn:hover { border-color: var(--edge); color: var(--text); }
 .cx-track__head { background: #0b1530; color: #fff; }
 .cx-track__head h2 { color: #fff; }
 .cx-track__head p:last-child { color: #c9d4ee; }
-:root[data-theme='light'] .cx-rowbtn.is-start { background: var(--blue); }
-:root[data-theme='light'] .cx-rowbtn.is-done { background: var(--panel); }
-:root[data-theme='light'] .cx-hero__kicker { color: #0e2a52; }
+
+
+
 
 /* ═══ Motion over the photo banners (stepped, so it feels like pixels refreshing) ═══ */
 .cx-course-hero__art { overflow: hidden; background-image: none !important; }
@@ -995,8 +985,8 @@ a.cx-rowbtn:hover { border-color: var(--edge); color: var(--text); }
 .cx-final { background: radial-gradient(70% 120% at 50% 0%, rgba(123, 134, 255, 0.22), transparent 70%), var(--ink); min-height: 280px; }
 .cx-card__art--web { background: radial-gradient(80% 100% at 30% 0%, rgba(123, 134, 255, 0.35), transparent), #12162a; }
 .cx-card__art--web::before { content: '</>'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 54px; font-weight: 700; color: rgba(190, 200, 255, 0.55); }
-:root[data-theme='light'] .hero h1 { color: var(--text); }
-:root[data-theme='light'] .hero__lede { color: var(--text-2); }
+
+
 .ide__run--stop { background: var(--red); color: #2a050c; }
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -1016,16 +1006,7 @@ a.cx-rowbtn:hover { border-color: var(--edge); color: var(--text); }
   --green: #3ddc97; --red: #ff6b81;
   --radius: 14px; --radius-sm: 10px;
 }
-:root[data-theme='light'] {
-  --brand: #6a55f2; --brand-d: #5642df; --brand-soft: #5a46e0; --brand-wash: rgba(106, 85, 242, 0.1);
-  --ink: #f1e8d3; --bg: #f1e8d3; --nav-bg: #ebe0c5; --panel: #faf4e4; --surface: #faf4e4; --surface-2: #f2e8d0; --surface-3: #e7d9b8;
-  --row: #f3e9d2; --head: #eee3c9; --track-bg: #eee3c9;
-  --line: #ded0ae; --line-2: #cdbd94; --border: #ded0ae; --border-2: #cdbd94;
-  --edge: rgba(80, 60, 20, 0.22); --edge-2: rgba(80, 60, 20, 0.12);
-  --text: #2a2418; --text-2: #55483a; --dim: #857662;
-  --accent: #d98a00; --accent-ink: #fff6dc; --blue: #6a55f2; --blue-d: #5642df; --blue-soft: rgba(106, 85, 242, 0.1);
-  --green: #1f9a6a; --red: #d2455b;
-}
+
 body { font-feature-settings: 'cv11', 'ss01'; }
 h1, h2, h3, .wordmark { font-family: var(--font-display); font-variant-ligatures: normal; }
 .wordmark { font-size: 21px; font-weight: 800; letter-spacing: -0.02em; }
@@ -1039,14 +1020,14 @@ h1, h2, h3, .wordmark { font-family: var(--font-display); font-variant-ligatures
 .cx-btn--blue { background: var(--brand); color: #fff; }
 .cx-btn--lg, .btn--lg { padding: 14px 28px; font-size: 16px; }
 .cx-btn--sm { padding: 8px 18px; font-size: 14px; border-radius: 10px; }
-:root[data-theme='light'] .btn--primary:hover, :root[data-theme='light'] .cx-btn:hover { color: #fff; background: var(--brand-d); }
-:root[data-theme='light'] .cx-btn, :root[data-theme='light'] .btn--primary { color: #fff; }
-:root[data-theme='light'] .cx-btn--blue { border-color: transparent; }
+
+
+
 
 /* Thin neutral borders instead of the double rings */
 .cx-panel, .cx-card, .cx-shot, .cx-tab, .qcard, .settings__pop, .quiz__card, .cx-track__head, .module, .callout, .solution { border: 1.5px solid var(--edge); border-radius: 16px; box-shadow: 0 14px 30px -22px rgba(0, 0, 0, 0.7); }
 .cx-panel, .cx-card, .cx-shot { background: var(--panel); }
-:root[data-theme='light'] .cx-panel, :root[data-theme='light'] .cx-card, :root[data-theme='light'] .cx-shot, :root[data-theme='light'] .settings__pop { box-shadow: 0 10px 24px -18px rgba(90, 70, 20, 0.45); }
+
 .cx-tab.is-on { border-color: var(--brand); background: var(--brand-wash); }
 .xpchip, .settings__btn, .cx-search, .cx-chip, .workspace__menu, .cx-me__avatar { border: 1.5px solid var(--edge); }
 .cx-chip.is-on { border-color: var(--brand); color: var(--brand-soft); background: var(--brand-wash); }
@@ -1098,8 +1079,8 @@ a.cx-rowbtn:hover { border-color: var(--brand); color: var(--text); }
 .cx-rowbtn.is-start { background: var(--brand); border-color: var(--brand); color: #fff; }
 .cx-rowbtn.is-done { color: var(--green); border-color: rgba(61, 220, 151, 0.5); }
 .cx-rowbtn.is-locked { opacity: 0.55; letter-spacing: 0; }
-:root[data-theme='light'] .cx-rowbtn { background: transparent; }
-:root[data-theme='light'] .cx-rowbtn.is-start { background: var(--brand); color: #fff; }
+
+
 
 .cx-track__head { overflow: hidden; display: flex; align-items: center; justify-content: space-between; min-height: 96px; padding: 20px 24px; background: linear-gradient(115deg, color-mix(in srgb, var(--hue, #7c6cff) 26%, var(--panel)), var(--panel) 72%); color: var(--text); }
 .cx-track--0 { --hue: #3ddc97; } .cx-track--1 { --hue: #7c6cff; } .cx-track--2 { --hue: #ff8fb8; } .cx-track--3 { --hue: #4db3ff; }
@@ -1107,9 +1088,9 @@ a.cx-rowbtn:hover { border-color: var(--brand); color: var(--text); }
 .cx-track__head p:last-child { color: var(--text-2); }
 .cx-track__kicker { color: var(--hue) !important; font-weight: 700; }
 .cx-track__art { color: var(--hue); opacity: 0.5; display: inline-flex; }
-:root[data-theme='light'] .cx-track__head { color: var(--text); }
-:root[data-theme='light'] .cx-track__head p:last-child { color: var(--text-2); }
-:root[data-theme='light'] .cx-track__head h2 { color: var(--text); }
+
+
+
 
 .cx-final-card h3 { font-family: var(--font-display); font-weight: 700; }
 .cx-panel--final { border-color: rgba(255, 194, 51, 0.55); background: linear-gradient(120deg, rgba(255, 194, 51, 0.1), var(--panel) 60%); }
@@ -1198,9 +1179,7 @@ h1 { font-weight: 700; line-height: 1.1; }
   border: 0; border-radius: 0;
   box-shadow: 0 calc(var(--px) * -1) 0 0 var(--edge), 0 var(--px) 0 0 var(--edge), calc(var(--px) * -1) 0 0 0 var(--edge), var(--px) 0 0 0 var(--edge), 6px 8px 0 0 rgba(0, 0, 0, 0.35);
 }
-:root[data-theme='light'] .cx-panel, :root[data-theme='light'] .cx-card, :root[data-theme='light'] .cx-shot, :root[data-theme='light'] .settings__pop, :root[data-theme='light'] .reward__card {
-  box-shadow: 0 calc(var(--px) * -1) 0 0 var(--edge), 0 var(--px) 0 0 var(--edge), calc(var(--px) * -1) 0 0 0 var(--edge), var(--px) 0 0 0 var(--edge), 6px 8px 0 0 rgba(90, 70, 20, 0.18);
-}
+
 .callout { box-shadow: 0 calc(var(--px) * -1) 0 0 var(--edge-2), 0 var(--px) 0 0 var(--edge-2), calc(var(--px) * -1) 0 0 0 var(--edge-2), var(--px) 0 0 0 var(--edge-2); border-left: 4px solid var(--brand); }
 .callout--challenge { border-left-color: var(--accent); }
 .stats { padding: 4px 6px 4px 14px; }
@@ -1243,50 +1222,48 @@ h1 { font-weight: 700; line-height: 1.1; }
 @media (prefers-reduced-motion: reduce) { .bit__eyes-blink, .bit-svg--cheer { animation: none !important; } }
 
 /* ═══ Light theme integration pass ═══ */
-:root[data-theme='light'] { --px-shadow: rgba(90, 70, 20, 0.16); }
-:root[data-theme='light'] .hcard, :root[data-theme='light'] .hcard * { --text: #eef0fb; --text-2: #b4bad6; --dim: #8088ab; }
-:root[data-theme='light'] .hcard { color: #eef0fb; }
-:root[data-theme='light'] .hcard__label, :root[data-theme='light'] .hcard__top { color: #eef0fb; }
+
+
+
+
 /* Pixel shadows are softer on cream */
-:root[data-theme='light'] .cx-panel, :root[data-theme='light'] .cx-card, :root[data-theme='light'] .cx-shot, :root[data-theme='light'] .settings__pop, :root[data-theme='light'] .reward__card, :root[data-theme='light'] .stats, :root[data-theme='light'] .qcard, :root[data-theme='light'] .quiz__card, :root[data-theme='light'] .cx-track__head {
-  box-shadow: 0 -2px 0 0 var(--edge), 0 2px 0 0 var(--edge), -2px 0 0 0 var(--edge), 2px 0 0 0 var(--edge), 4px 5px 0 0 var(--px-shadow);
-}
-:root[data-theme='light'] .buddies__bubble, :root[data-theme='light'] .buddies__cast { box-shadow: 0 -2px 0 0 var(--edge), 0 2px 0 0 var(--edge), -2px 0 0 0 var(--edge), 2px 0 0 0 var(--edge), 3px 4px 0 0 var(--px-shadow); background: var(--panel); }
-:root[data-theme='light'] .btn--primary, :root[data-theme='light'] .cx-btn { box-shadow: 0 -2px 0 0 #3a2aa8, 0 2px 0 0 #3a2aa8, -2px 0 0 0 #3a2aa8, 2px 0 0 0 #3a2aa8, inset 0 -4px 0 0 rgba(0, 0, 0, 0.2), 3px 4px 0 0 var(--px-shadow); color: #fff; }
-:root[data-theme='light'] .cx-rowbtn.is-start, :root[data-theme='light'] .cx-rowbtn.is-start:hover { color: #fff; box-shadow: 0 -2px 0 0 #3a2aa8, 0 2px 0 0 #3a2aa8, -2px 0 0 0 #3a2aa8, 2px 0 0 0 #3a2aa8, inset 0 -3px 0 0 rgba(0, 0, 0, 0.2); }
+
+
+
+
 /* Disabled buttons stay readable */
-:root[data-theme='light'] .btn:disabled, :root[data-theme='light'] .btn--ghost:disabled, :root[data-theme='light'] button:disabled.btn--ghost { opacity: 1; color: var(--dim); background: var(--surface-2); }
-:root[data-theme='light'] .btn--ghost, :root[data-theme='light'] .cx-btn--ghost { color: var(--text); background: var(--panel); }
-:root[data-theme='light'] .ide__btn, :root[data-theme='light'] .ide__select, :root[data-theme='light'] .cx-rowbtn, :root[data-theme='light'] .settings__btn { background: var(--panel); color: var(--text); }
-:root[data-theme='light'] .ide__run { color: #fff; }
-:root[data-theme='light'] .ide__bar, :root[data-theme='light'] .terminal__bar { background: var(--head); color: var(--text); border-color: var(--edge-2); }
-:root[data-theme='light'] .terminal__title, :root[data-theme='light'] .terminal__mood { color: var(--text-2); }
-:root[data-theme='light'] .workspace__progress, :root[data-theme='light'] .cx-meter { background: var(--surface-3); }
-:root[data-theme='light'] .ring__track { stroke: var(--surface-3); }
-:root[data-theme='light'] .stats__item--streak { color: #d9601a; }
-:root[data-theme='light'] .stats__item--xp, :root[data-theme='light'] .cx-me__lv, :root[data-theme='light'] .workspace__pct, :root[data-theme='light'] .qcard__label { color: #b87400; }
-:root[data-theme='light'] .cx-track__kicker { filter: brightness(0.7); }
-:root[data-theme='light'] .cx-typer span, :root[data-theme='light'] .buddies__name { color: var(--brand); }
-:root[data-theme='light'] .callout { background: var(--panel); }
-:root[data-theme='light'] .gutter, :root[data-theme='light'] .split .gutter { background-color: var(--surface-3); }
-:root[data-theme='light'] .reward { background: rgba(60, 45, 15, 0.5); }
-:root[data-theme='light'] .reward__xp { background: rgba(217, 138, 0, 0.16); color: #b87400; }
-:root[data-theme='light'] .cx-row.is-done .cx-row__icon, :root[data-theme='light'] .cx-chapter__num.is-done { color: #fff; }
-:root[data-theme='light'] .cx-row__icon--quiz, :root[data-theme='light'] .cx-stat__icon--quiz, :root[data-theme='light'] .cx-stat__icon--xp { color: #b87400; }
-:root[data-theme='light'] .cx-row__icon--project, :root[data-theme='light'] .cx-stat__icon--project { color: #167a52; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 /* Hero titles a notch smaller so the pixel font wraps cleanly */
 .cx-hero h1, .hero h1 { font-size: clamp(36px, 4.6vw, 62px) !important; line-height: 1.08; }
 .buddies--bar .buddies__bubble { left: auto; right: 14px; top: 60px; }
 .buddies--bar .buddies__cast { background: transparent !important; box-shadow: none !important; }
 /* Light theme: code blocks inside lessons must not inherit the inline-code chip style */
-:root[data-theme='light'] .article .snippet pre code, :root[data-theme='light'] .article .qcard__code code { background: none; border: 0; padding: 0; color: #e2e5fb; }
-:root[data-theme='light'] .article .snippet--out pre code { color: #b9efd7; }
-:root[data-theme='light'] .article .snippet { background: #11152a; }
-:root[data-theme='light'] .article .snippet figcaption { background: #1a1f3a; color: #9aa2c8; border-bottom-color: #2b3258; }
-:root[data-theme='light'] .article .snippet--out figcaption { background: #151a30; }
-:root[data-theme='light'] .article .snippet button { background: #2b3258; color: #d6daf5; }
-:root[data-theme='light'] .article .snippet button:hover { background: var(--accent); color: #2a1c00; }
-:root[data-theme='light'] .article .qcard__code { background: #11152a; }
+
+
+
+
+
+
+
+
 
 /* Course pages: tagline and the "what next" card */
 .cx-course-hero__tag { font-family: var(--font-pixel); font-size: 20px; color: var(--accent); margin: 2px 0 6px; }
@@ -1411,7 +1388,7 @@ h1 { font-weight: 700; line-height: 1.1; }
 .auth__links button:hover { text-decoration: underline; }
 .auth__guest { margin: 0; font-size: 14px; }
 .auth__guest a { color: var(--dim); }
-:root[data-theme='light'] .account__signup { color: #fff; }
+
 @media (max-width: 820px) {
   .account__login { padding: 8px 6px; }
   .account__pop { position: fixed; right: 8px; left: 8px; top: 60px; width: auto; }
@@ -1556,9 +1533,7 @@ pre { max-width: 100%; overflow-x: auto; }
   .cx-panel, .cx-card, .cx-shot, .qcard, .quiz__card, .cx-track__head, .reward__card, .auth__card, .cx-next, .account__pop, .settings__pop {
     box-shadow: 0 -2px 0 0 var(--edge), 0 2px 0 0 var(--edge), -2px 0 0 0 var(--edge), 2px 0 0 0 var(--edge);
   }
-  :root[data-theme='light'] .cx-panel, :root[data-theme='light'] .cx-card, :root[data-theme='light'] .cx-shot, :root[data-theme='light'] .qcard, :root[data-theme='light'] .quiz__card, :root[data-theme='light'] .cx-track__head, :root[data-theme='light'] .reward__card, :root[data-theme='light'] .settings__pop, :root[data-theme='light'] .stats {
-    box-shadow: 0 -2px 0 0 var(--edge), 0 2px 0 0 var(--edge), -2px 0 0 0 var(--edge), 2px 0 0 0 var(--edge);
-  }
+  
 
   /* Smaller type and buttons */
   .article h1 { font-size: 26px; line-height: 1.15; }
@@ -1875,3 +1850,131 @@ pre { max-width: 100%; overflow-x: auto; }
   .cx-shot--demo .cx-shot__left > * { clip-path: none !important; }
 }
 .reveal { transition-duration: 0.35s; }
+
+/* ═══════════════════════════════════════════════════════════════════
+   LIGHT THEME: "Cream". Cream paper, extremely light orange, dark-brown pixel ink, orange accents.
+   No purple and no dark panels anywhere: editors, terminals and code cards are cream too.
+   ═══════════════════════════════════════════════════════════════════ */
+:root[data-theme='light'] {
+  --bg: #f6ecd3; --ink: #f6ecd3; --nav-bg: #fbf2dc;
+  --panel: #fdf6e6; --surface: #fdf6e6; --surface-2: #f4e6c4; --surface-3: #ecd8a8;
+  --row: #fbf1dc; --head: #f8ebcd; --track-bg: #f8ebcd;
+  --line: #e6d3a6; --line-2: #d8c08a; --border: #e6d3a6; --border-2: #d8c08a;
+  --edge: #3b2f1c; --edge-2: #b89f6c;
+  --text: #3b2f1c; --text-2: #6b5a3d; --dim: #9a8664;
+  --accent: #e0731a; --accent-ink: #fff;
+  --brand: #e0731a; --brand-d: #b85a10; --brand-soft: #c25a0a; --brand-wash: rgba(224, 115, 26, 0.13);
+  --blue: #e0731a; --blue-d: #b85a10; --blue-soft: rgba(224, 115, 26, 0.13); --indigo: #c25a0a;
+  --green: #4f8a3a; --red: #c0392b;
+  --apricot: #fdebd6; --apricot-2: #fbdcb8;
+  --px-shadow: rgba(59, 47, 28, 0.18);
+  color-scheme: light;
+}
+:root[data-theme='light'] body {
+  background-color: var(--bg);
+  background-image: radial-gradient(rgba(59, 47, 28, 0.09) 1px, transparent 1.2px);
+  background-size: 14px 14px;
+  color: var(--text);
+}
+
+/* Pixel frames: thick dark-brown ink with a soft brown drop, like the reference */
+:root[data-theme='light'] .cx-panel, :root[data-theme='light'] .cx-card, :root[data-theme='light'] .cx-shot, :root[data-theme='light'] .settings__pop,
+:root[data-theme='light'] .reward__card, :root[data-theme='light'] .stats, :root[data-theme='light'] .qcard, :root[data-theme='light'] .quiz__card,
+:root[data-theme='light'] .cx-track__head, :root[data-theme='light'] .tryit__box, :root[data-theme='light'] .cx-start__card, :root[data-theme='light'] .pro__card,
+:root[data-theme='light'] .callout, :root[data-theme='light'] .solution, :root[data-theme='light'] .buddies__cast, :root[data-theme='light'] .buddies__bubble {
+  background-color: var(--panel);
+  box-shadow: 0 -3px 0 0 var(--edge), 0 3px 0 0 var(--edge), -3px 0 0 0 var(--edge), 3px 0 0 0 var(--edge), 5px 6px 0 0 var(--px-shadow);
+}
+:root[data-theme='light'] .callout { border-left: 5px solid var(--accent); }
+
+/* Top bars, footer, ticker */
+:root[data-theme='light'] .topnav, :root[data-theme='light'] .workspace__top, :root[data-theme='light'] .workspace__foot { background: var(--nav-bg); border-bottom: 3px solid var(--edge); box-shadow: 0 3px 0 0 var(--edge-2); }
+:root[data-theme='light'] .workspace__foot { border-top: 3px solid var(--edge); border-bottom: 0; box-shadow: none; }
+:root[data-theme='light'] .sitefoot, :root[data-theme='light'] .foot { background: var(--head); border-top: 3px solid var(--edge); color: var(--text-2); }
+:root[data-theme='light'] .ticker { background: var(--head); border-color: var(--edge); }
+:root[data-theme='light'] .ticker__item { background: var(--panel); box-shadow: 0 -2px 0 0 var(--edge), 0 2px 0 0 var(--edge), -2px 0 0 0 var(--edge), 2px 0 0 0 var(--edge); }
+:root[data-theme='light'] .ticker__item:nth-child(4n) { color: var(--brand-d); }
+
+/* Buttons: orange fill or tan tiles, dark-brown pixel frame */
+:root[data-theme='light'] .btn--primary, :root[data-theme='light'] .cx-btn, :root[data-theme='light'] .account__signup, :root[data-theme='light'] .tryit__tab.is-on, :root[data-theme='light'] .cx-rowbtn.is-start {
+  background: #f08a2c; color: #fff; text-shadow: 1px 1px 0 rgba(120, 50, 0, 0.45);
+  box-shadow: 0 -3px 0 0 var(--edge), 0 3px 0 0 var(--edge), -3px 0 0 0 var(--edge), 3px 0 0 0 var(--edge), inset 0 -4px 0 0 rgba(150, 60, 0, 0.3), 3px 4px 0 0 var(--px-shadow);
+}
+:root[data-theme='light'] .btn--primary:hover, :root[data-theme='light'] .cx-btn:hover, :root[data-theme='light'] .cx-rowbtn.is-start:hover { background: #f59a42; color: #fff; }
+:root[data-theme='light'] .btn--ghost, :root[data-theme='light'] .cx-btn--ghost, :root[data-theme='light'] .cx-rowbtn, :root[data-theme='light'] .cx-tab, :root[data-theme='light'] .cx-chip,
+:root[data-theme='light'] .settings__btn, :root[data-theme='light'] .settings__seg button, :root[data-theme='light'] .ide__btn, :root[data-theme='light'] .ide__select,
+:root[data-theme='light'] .cx-search, :root[data-theme='light'] .tryit__tab, :root[data-theme='light'] .qcard__opt, :root[data-theme='light'] .cx-shot__opt, :root[data-theme='light'] .quiz__option {
+  background: var(--surface-2); color: var(--text);
+  box-shadow: 0 -2px 0 0 var(--edge), 0 2px 0 0 var(--edge), -2px 0 0 0 var(--edge), 2px 0 0 0 var(--edge), inset 0 -3px 0 0 rgba(150, 120, 60, 0.22);
+}
+:root[data-theme='light'] .cx-tab.is-on, :root[data-theme='light'] .cx-chip.is-on, :root[data-theme='light'] .settings__seg button.is-on { background: var(--surface-3); color: var(--text); }
+:root[data-theme='light'] .qcard__opt:hover:not(:disabled), :root[data-theme='light'] .cx-shot__opt:hover:not(:disabled), :root[data-theme='light'] .quiz__option:hover:not(:disabled) { background: var(--apricot); }
+:root[data-theme='light'] .ide__run { background: #f08a2c; color: #fff; }
+:root[data-theme='light'] .cx-rowbtn.is-pro { color: var(--brand-d); }
+
+/* Code, editors, terminals: cream and extremely light orange instead of dark */
+:root[data-theme='light'] .snippet, :root[data-theme='light'] .quiz__code, :root[data-theme='light'] .qcard__code, :root[data-theme='light'] .cx-shot__code,
+:root[data-theme='light'] .ide__editor, :root[data-theme='light'] .editor-host, :root[data-theme='light'] .tryit__editor, :root[data-theme='light'] .hcard--code {
+  background: #fff8ec; color: var(--text);
+}
+:root[data-theme='light'] .terminal, :root[data-theme='light'] .terminal__stdin, :root[data-theme='light'] .snippet--out figcaption, :root[data-theme='light'] .cx-shot__term,
+:root[data-theme='light'] .cx-shot__checks, :root[data-theme='light'] .tryit__term, :root[data-theme='light'] .hcard--term {
+  background: var(--apricot); color: #5a3a14;
+}
+:root[data-theme='light'] .terminal *, :root[data-theme='light'] .tryit__term pre, :root[data-theme='light'] .hcard--term pre, :root[data-theme='light'] .cx-shot__checks, :root[data-theme='light'] .cx-shot__term { color: #5a3a14; }
+:root[data-theme='light'] .snippet pre, :root[data-theme='light'] .snippet code, :root[data-theme='light'] .tryit textarea, :root[data-theme='light'] .hcard pre { color: var(--text); }
+:root[data-theme='light'] .tryit__bar, :root[data-theme='light'] .cx-shot__edbar, :root[data-theme='light'] .hcard__top { background: var(--surface-2); color: var(--text-2); border-color: var(--edge-2); }
+:root[data-theme='light'] .tryit__editor, :root[data-theme='light'] .tryit__term { box-shadow: 0 -2px 0 0 var(--edge), 0 2px 0 0 var(--edge), -2px 0 0 0 var(--edge), 2px 0 0 0 var(--edge); }
+:root[data-theme='light'] .tryit__term--ok { box-shadow: 0 -2px 0 0 var(--green), 0 2px 0 0 var(--green), -2px 0 0 0 var(--green), 2px 0 0 0 var(--green); }
+:root[data-theme='light'] .tryit__term--error pre { color: var(--red); }
+:root[data-theme='light'] .tok-kw, :root[data-theme='light'] .cx-shot__ed em { color: #c2410c; }
+:root[data-theme='light'] .tok-fn { color: #9a3412; }
+:root[data-theme='light'] .tok-str { color: #4d7c0f; }
+:root[data-theme='light'] .tok-num { color: #b45309; }
+:root[data-theme='light'] .tok-com { color: #a8916a; }
+:root[data-theme='light'] .tok-prompt { color: var(--accent); }
+:root[data-theme='light'] code, :root[data-theme='light'] .md code { background: var(--apricot); color: #7c2d12; }
+
+/* Hero cards and home demos */
+:root[data-theme='light'] .hcard { background: var(--panel); border: 0; box-shadow: 0 -3px 0 0 var(--edge), 0 3px 0 0 var(--edge), -3px 0 0 0 var(--edge), 3px 0 0 0 var(--edge), 6px 8px 0 0 var(--px-shadow); backdrop-filter: none; }
+:root[data-theme='light'] .hcard, :root[data-theme='light'] .hcard * { --text: #3b2f1c; --text-2: #6b5a3d; --dim: #9a8664; }
+:root[data-theme='light'] .hcard__label { color: var(--text); }
+:root[data-theme='light'] .hcard__bar { background: var(--surface-3); }
+:root[data-theme='light'] .heroart__dots i { background: var(--surface-3); }
+:root[data-theme='light'] .amb--home .amb__p--bit { color: rgba(224, 115, 26, 0.5); text-shadow: none; }
+:root[data-theme='light'] .amb--home .amb__p--fly { background: #f08a2c; box-shadow: 0 0 6px 2px rgba(240, 138, 44, 0.45); }
+:root[data-theme='light'] .cx-shot__left { background: var(--head); }
+:root[data-theme='light'] .cx-shot__left p, :root[data-theme='light'] .cx-shot__hook p { background: var(--surface-3); }
+:root[data-theme='light'] .cx-shot__ed { background: #fff8ec; color: var(--text); }
+:root[data-theme='light'] .cx-shot__runbar { background: var(--surface-2) !important; color: var(--text-2) !important; }
+:root[data-theme='light'] .cx-shot__chips li { border-color: var(--edge-2); color: var(--text-2); }
+:root[data-theme='light'] .demo-xp { color: #e0731a; text-shadow: 2px 2px 0 #fff3e0; }
+:root[data-theme='light'] .cx-shot__check.is-fail, :root[data-theme='light'] .cx-shot__check.is-fail em { color: var(--red); }
+
+/* Big coloured bands become warm cream bands */
+:root[data-theme='light'] .cx-final, :root[data-theme='light'] .finale { background: linear-gradient(180deg, #fbe3c4, #f8d5a8); color: var(--text); border-top: 3px solid var(--edge); border-bottom: 3px solid var(--edge); }
+:root[data-theme='light'] .cx-final p, :root[data-theme='light'] .finale p { color: var(--text-2); }
+:root[data-theme='light'] .cx-final h2 { text-shadow: 2px 3px 0 rgba(255, 255, 255, 0.6); color: var(--text); }
+:root[data-theme='light'] .cx-band { background: transparent; }
+:root[data-theme='light'] .cx-track__head { background: linear-gradient(90deg, #fbe7cc, var(--panel)); }
+:root[data-theme='light'] .cx-track__head p:last-child { color: var(--text-2); }
+:root[data-theme='light'] .cx-course-hero__copy, :root[data-theme='light'] .cx-course-hero__copy * { color: #fff; }
+:root[data-theme='light'] .cx-course-hero__copy .cx-btn { color: #fff; }
+:root[data-theme='light'] .cx-rowbtn { background: var(--surface-2); }
+:root[data-theme='light'] .workspace__progress, :root[data-theme='light'] .cx-meter { background: var(--surface-3); }
+:root[data-theme='light'] .cx-soon-tag { border-color: var(--edge-2); color: var(--text-2); }
+:root[data-theme='light'] .cx-start__icon, :root[data-theme='light'] .pro__step { background: var(--apricot); color: var(--brand-d); }
+:root[data-theme='light'] .pro__price { background: linear-gradient(160deg, #fde2c2, var(--panel) 60%); }
+:root[data-theme='light'] .buddies__name, :root[data-theme='light'] .pro__label, :root[data-theme='light'] .legal__kicker, :root[data-theme='light'] .notfound__code { color: var(--brand-d); }
+:root[data-theme='light'] .eyebrow, :root[data-theme='light'] .cx-start__when, :root[data-theme='light'] .pro__kicker { color: #c25a0a; }
+:root[data-theme='light'] .cx-typer span, :root[data-theme='light'] .cx-start__go { color: #d4650f; }
+:root[data-theme='light'] .cx-caret { background: var(--accent); }
+
+/* Bit turns orange in the cream theme */
+:root[data-theme='light'] .bit-svg rect[fill='#8b6cff'] { fill: #f08a2c; }
+:root[data-theme='light'] .bit-svg rect[fill='#5b3fd1'] { fill: #c25a0a; }
+:root[data-theme='light'] .bit-svg rect[fill='#0a0b17'], :root[data-theme='light'] .bit-svg rect[fill='#1a1530'] { fill: #3b2f1c; }
+:root[data-theme='light'] .bit-svg rect[fill='#ffd84d'] { fill: #e0731a; }
+:root[data-theme='light'] .cx-typer { color: var(--text); text-shadow: none; }
+:root[data-theme='light'] .cx-card__tag--soon { color: #c25a0a; }
+:root[data-theme='light'] .cx-track__kicker { color: var(--green); }
