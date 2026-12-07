@@ -2176,3 +2176,17 @@ pre { max-width: 100%; overflow-x: auto; }
 .stepper__grid { display: flex; flex-wrap: wrap; }
 .stepper__grid > .stepper__code { flex: 1 1 320px; min-width: 0; }
 .stepper__grid > .stepper__side { flex: 1 1 220px; min-width: 0; }
+
+/* Work bars (1.6.1) */
+.work { display: grid; gap: 6px; width: 100%; }
+.work__row { display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: 8px; }
+.work__label { font-family: var(--font-mono, monospace); font-size: 12.5px; color: var(--text-2); }
+.work__track { height: 14px; background: var(--ink); box-shadow: 0 -2px 0 0 var(--edge-2), 0 2px 0 0 var(--edge-2), -2px 0 0 0 var(--edge-2), 2px 0 0 0 var(--edge-2); }
+.work__track i { display: block; height: 100%; min-width: 0; background: var(--accent); transition: width 0.9s steps(12); }
+
+/* Venn diagrams (1.6.4) */
+.vennrow { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; padding: 6px; background: var(--ink); }
+.venn { width: 110px; height: auto; }
+.venn__fill { fill: var(--accent); opacity: 0.85; }
+.venn__hole { fill: var(--ink); }
+.venn__line { fill: none; stroke: var(--text-2); stroke-width: 1.5; }
