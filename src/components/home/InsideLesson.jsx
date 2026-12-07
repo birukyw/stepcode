@@ -33,7 +33,7 @@ export default function InsideLesson() {
   const cur = PICKS.find((p) => p.id === pick);
   return (
     <section className="cx-sec inside" id="inside" data-say="bit|These come straight from the lessons. Go on, try one.">
-      <h2 className="cx-h2">You do the thinking</h2>
+      <h2 className="cx-h2">Interactive lessons</h2>
       <p className="cx-sub">Every lesson stops at the tricky idea and hands it to you. These three are real, straight out of the course. Try one.</p>
       <div className="inside__wrap">
         <div className="inside__list" role="tablist" aria-label="Examples from the lessons">

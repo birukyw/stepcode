@@ -76,7 +76,7 @@ export default function TryIt() {
 
   return (
     <section className="cx-sec tryit" id="try" onMouseEnter={warm} onFocus={warm} data-say="bit|Try the editor. That is real Python.">
-      <h2 className="cx-h2">Try it right now</h2>
+      <h2 className="cx-h2">Try it yourself</h2>
       <p className="cx-sub">No sign-up, nothing to install. This is the same editor every lesson has.</p>
 
       <div className="tryit__box">

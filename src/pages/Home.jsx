@@ -2,14 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Bit from '../components/art/Bit';
 import Ambient from '../components/art/Ambient';
-import { Icon } from '../components/art/Illustrations';
 import LiveHero from '../components/home/LiveHero';
 import TopicTicker from '../components/home/TopicTicker';
 import TryIt from '../components/home/TryIt';
 import DemoShot from '../components/home/DemoShot';
 import InsideLesson from '../components/home/InsideLesson';
-import DsaArt from '../components/home/DsaArt';
-import Roadmap from '../components/home/Roadmap';
 import { COURSES, getCourse } from '../data/curriculum';
 import { courseStats, siteStats } from '../data/availability';
 import useTitle from '../utils/useTitle';
@@ -79,11 +76,6 @@ function useReveal() {
   }, []);
 }
 
-const START_PATHS = [
-  { when: 'Python still feels shaky', title: 'Learn Python', text: 'Rebuild the basics properly, from your first print() to functions, lists, dictionaries and files. Nothing skipped.', go: 'Start from zero', to: '/python', icon: 'code' },
-  { when: 'Python is fine, data structures are not', title: 'Speak Python', text: 'Big-O, linked lists, stacks and queues, trees and heaps, graphs and dynamic programming, built up step by step.', go: 'Go to data structures', to: '/further', icon: 'graph' },
-  { when: 'Your class is in Java', title: 'Learn Java', text: 'Java for complete beginners: variables and loops first, then classes, objects and collections.', go: 'Start Java', to: '/java', icon: 'layers' },
-];
 
 export default function Home() {
   const [tab, setTab] = useState('learn');
@@ -103,7 +95,6 @@ export default function Home() {
     setTab((cur) => TABS[(TABS.findIndex((t) => t.id === cur) + 1) % TABS.length].id);
   };
   const pickTab = (id) => { setAuto(false); setTab(id); setRunId((n) => n + 1); };
-  const [query, setQuery] = useState('');
   const site = siteStats(COURSES);
   useTitle(null);
   useReveal();
@@ -115,44 +106,37 @@ export default function Home() {
   const speakJava = getCourse('java-further');
   const stats = (c) => {
     const st = courseStats(c);
-    if (!st.open) return 'Coming soon';
-    return `${st.lessons} lessons · ${st.modules} modules${st.plannedModules ? ` · ${st.plannedModules} more coming` : ''}`;
+    if (!st.open) return null;
+    return `${st.lessons} lessons · ${st.modules} modules`;
   };
-  const isSoon = (c) => !courseStats(c).open;
-  const matches = (c) => (c.title + c.text).toLowerCase().includes(query.toLowerCase());
-  const courses = [
-    { id: 'python', open: true, to: learn.path, art: 'python', title: learn.title, text: learn.tagline + '. Variables, loops, functions, data and a real project.', level: learn.level, meta: stats(learn), soon: isSoon(learn) },
-    { id: 'java', open: true, to: learnJava.path, art: 'java', title: learnJava.title, text: learnJava.tagline + '. Variables, loops, methods, classes and collections, from zero.', level: learnJava.level, meta: stats(learnJava), soon: isSoon(learnJava) },
-    { id: 'further', open: true, to: speak.path, art: 'python', title: speak.title, text: speak.tagline + '.', level: speak.level, meta: stats(speak), soon: isSoon(speak) },
-    { id: 'java-further', open: true, to: speakJava.path, art: 'java', title: speakJava.title, text: speakJava.tagline + ', with the collections interviewers expect.', level: speakJava.level, meta: stats(speakJava), soon: isSoon(speakJava) },
-  ].filter(matches);
+  const card = (c, art, text) => ({ id: c.slug, to: c.path, art, title: c.title, text, level: c.level.split(' to ')[0], meta: stats(c), soon: !courseStats(c).open });
+  const START = [
+    card(learn, 'python', 'From your first print() to functions, lists, dictionaries and files. Nothing skipped.'),
+    card(learnJava, 'java', 'Variables and loops first, then classes, objects and collections. Made for total beginners.'),
+    { id: 'web', art: 'web', title: 'Learn Web', text: 'HTML, CSS and JavaScript: build pages that anyone can open in a browser.', level: 'Beginner', meta: null, soon: true },
+  ];
+  const ADVANCE = [
+    card(speak, 'python-dsa', 'Big-O, linked lists, stacks, trees, heaps, graphs and dynamic programming, step by step.'),
+    card(speakJava, 'java-dsa', 'The same data structures and algorithms in Java, with the collections interviewers expect.'),
+  ];
 
   const renderCard = (c) => {
     const inner = (
       <>
-        {c.id.includes('further') ? (
-          <div className="cx-card__art cx-card__art--dsa"><DsaArt kind={c.id === 'further' ? 'graph' : 'bars'} /></div>
-        ) : (
-          <div className={`cx-card__art cx-card__art--${c.id}`}>
-            <Ambient kind={c.art} />
-          </div>
-        )}
-        <div className="cx-card__body">
-          <span className={`cx-card__tag ${c.soon ? 'cx-card__tag--soon' : ''}`}>{c.soon ? 'Coming soon' : c.id.includes('further') ? 'Next step' : 'Start here'}</span>
-          <h3>{c.title}</h3>
+        <div className={`cx-mini__art cx-mini__art--${c.art}`} />
+        <div className="cx-mini__body">
+          <h3>{c.title}{c.soon && <span className="cx-mini__soon">Coming soon</span>}</h3>
           <p>{c.text}</p>
-          <div className="cx-card__foot">
+          <div className="cx-mini__foot">
             <span className="cx-pill">{c.level}</span>
-            <span className="cx-card__meta">{c.meta}</span>
+            {c.meta && <span className="cx-mini__meta">{c.meta}</span>}
           </div>
         </div>
       </>
     );
-    return c.open ? (
-      <Link key={c.id} to={c.to} className={`cx-card ${c.id.includes('further') ? 'cx-card--extra' : ''}`}>{inner}</Link>
-    ) : (
-      <div key={c.id} className="cx-card cx-card--soon" aria-disabled="true">{inner}</div>
-    );
+    return c.soon
+      ? <div key={c.id} className="cx-mini is-soon" aria-disabled="true">{inner}</div>
+      : <Link key={c.id} to={c.to} className="cx-mini">{inner}</Link>;
   };
 
   return (
@@ -183,32 +167,9 @@ export default function Home() {
 
       <TopicTicker />
 
-      <section className="cx-sec cx-start" id="start" data-say="bit|Pick the one that sounds like you. You can always switch later.">
-        <h2 className="cx-h2">Where should you start?</h2>
-        <p className="cx-sub">Pick the one that sounds like you. Your progress is saved either way.</p>
-        <div className="cx-start__grid">
-          {START_PATHS.map((p) => (
-            <Link key={p.to} to={p.to} className="cx-start__card">
-              <span className="cx-start__icon"><Icon name={p.icon} size={22} /></span>
-              <span className="cx-start__when">{p.when}</span>
-              <span className="cx-start__title">{p.title}</span>
-              <span className="cx-start__text">{p.text}</span>
-              <span className="cx-start__go">{p.go} <Icon name="arrow" size={15} /></span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <TryIt />
-
-      <section className="cx-band" data-say="bit|Whatever you want to become, it starts with one first lesson.">
-        <Typewriter />
-        <p className="cx-band__sub">Beginner-friendly courses with an editor built in, so you learn by doing from the first minute.</p>
-      </section>
-
-      <InsideLesson />
-
       <section className="cx-sec" id="how" ref={howRef} data-solo="bit" data-say="bit|Learn, practice, build. That is the whole loop. Watch, or pick a tab.">
+        <h2 className="cx-h2">Learn coding in a new way</h2>
+        <p className="cx-sub">Short lessons, quizzes that explain themselves and a project at the end of every module, all with the editor right beside you.</p>
         <div className="cx-tabs">
           <div className="cx-tabs__shot"><DemoShot tab={tab} playing={howVisible} runId={runId} onDone={nextTab} /></div>
           <div className="cx-tabs__list" role="tablist">
@@ -223,21 +184,32 @@ export default function Home() {
         </div>
       </section>
 
-      <Roadmap />
+      <InsideLesson />
 
-      <section className="cx-sec" id="courses" data-say="bit|This is the first course. Open it and we'll start with lesson 1.1.1.">
-        <h2 className="cx-h2">All courses</h2>
-        <p className="cx-sub">Written from scratch for beginners, with a live editor, quizzes and projects built in. Start with a Learn course, then take the next step.</p>
-        <div className="cx-filters">
-          <label className="cx-search">
-            <Icon name="search" size={16} />
-            <input type="search" placeholder="Search" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search courses" />
-          </label>
+      <TryIt />
+
+      <section className="cx-sec cx-paths" id="start" data-say="bit|Pick a side. Your progress is saved either way.">
+        <h2 className="cx-h2">Pick your path</h2>
+        <p className="cx-sub">Brand new, or ready for the hard stuff? Either way there is a course waiting.</p>
+        <div className="cx-paths__split">
+          <div className="cx-paths__col">
+            <p className="cx-paths__kicker">print("Hello, world")</p>
+            <h3 className="cx-paths__title">Hello, World</h3>
+            <p className="cx-paths__lede">Never written code, or your class lost you? Start here, from zero.</p>
+            <div className="cx-paths__cards">{START.map(renderCard)}</div>
+          </div>
+          <div className="cx-paths__col">
+            <p className="cx-paths__kicker">while not mastered: level_up()</p>
+            <h3 className="cx-paths__title">Level Up</h3>
+            <p className="cx-paths__lede">Basics feel easy? Data structures and algorithms come next.</p>
+            <div className="cx-paths__cards">{ADVANCE.map(renderCard)}</div>
+          </div>
         </div>
-        <div className="cx-grid cx-grid--two">
-          {courses.map(renderCard)}
-          {!courses.length && <p className="cx-empty">No course matches that search.</p>}
-        </div>
+      </section>
+
+      <section className="cx-band" data-say="bit|Whatever you want to become, it starts with one first lesson.">
+        <Typewriter />
+        <p className="cx-band__sub">Beginner-friendly courses with an editor built in, so you learn by doing from the first minute.</p>
       </section>
 
       <section className="cx-final" data-say="bit|Ready when you are. Pick a course above.">
