@@ -12,6 +12,8 @@ import Login from './pages/Login';
 import ProPage from './pages/ProPage';
 import ProGate from './components/ProGate';
 import NotFound from './pages/NotFound';
+import Footer from './components/Footer';
+import { PrivacyPage, TermsPage, ContactPage } from './pages/LegalPage';
 import { useAuth } from './components/AuthProvider';
 import { readLocal, writeLocal, clearLocal, mergeData, loadCloud, saveCloud } from './utils/cloudSync';
 
@@ -102,8 +104,12 @@ export default function App() {
           <Route path="/final/:trackId" element={<ProGate kind="final"><LessonPage /></ProGate>} />
           <Route path="/quiz/:moduleId" element={<ProGate kind="quiz"><QuizPage /></ProGate>} />
           <Route path="/pro" element={<ProPage />} />
+          <Route path="/privacy" element={<PrivacyPage />} />
+          <Route path="/terms" element={<TermsPage />} />
+          <Route path="/contact" element={<ContactPage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
+        {!isLessonPage && <Footer />}
         <Companion />
       </div>
     </AppContext.Provider>

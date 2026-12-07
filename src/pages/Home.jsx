@@ -263,10 +263,6 @@ export default function Home() {
         </div>
       </section>
 
-      <footer className="foot">
-        <span className="wordmark">StepCode</span>
-        <span>Learn to code in your browser.</span>
-      </footer>
     </main>
   );
 }
