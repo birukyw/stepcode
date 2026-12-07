@@ -173,7 +173,7 @@ function helperCompile(dir, file, timeoutMs) {
       resolve({ code: 1, out: `[Stopped: compiling took longer than ${timeoutMs / 1000}s]` });
     }, timeoutMs);
     helper.waiting = (res) => { clearTimeout(timer); resolve(res); };
-    helper.proc.stdin.write(`${dir}\t${path.join(dir, file)}\n`);
+    helper.proc.stdin.write(`${dir}\t${file.split('\t').map((f) => path.join(dir, f)).join('\t')}\n`);
   }));
   helper.queue = job.catch(() => {});
   return job;
@@ -189,6 +189,20 @@ function javaTargets(code) {
   const file = pub ? pub[1] : 'Main';
   const main = pub ? pub[1] : names.includes('Main') ? 'Main' : names[0] || 'Main';
   return { file, main };
+}
+
+/** Validate an optional list of Java files: [{ name: 'Account.java', content }]. Returns null when absent or invalid. */
+function javaFiles(files) {
+  if (!Array.isArray(files) || files.length < 2 || files.length > 12) return null;
+  let total = 0;
+  const seen = new Set();
+  for (const f of files) {
+    if (!f || typeof f.name !== 'string' || typeof f.content !== 'string') return null;
+    if (!/^[A-Za-z_]\w*\.java$/.test(f.name) || seen.has(f.name)) return null;
+    seen.add(f.name);
+    total += f.content.length;
+  }
+  return total <= 50000 ? files : null;
 }
 
 // Never show the server's temporary folder to learners.
@@ -218,11 +232,25 @@ app.post('/api/run', gate, rateLimit, async (req, res) => {
     }
 
     // Java: compile first, so compile errors are reported on their own, then run the program.
-    const { file, main } = javaTargets(code);
-    fs.writeFileSync(path.join(dir, `${file}.java`), code);
+    // A program may come as several files (one class per file); otherwise it is one source.
+    const many = javaFiles(req.body.files);
+    let sources;
+    let main;
+    if (many) {
+      many.forEach((f) => fs.writeFileSync(path.join(dir, f.name), f.content));
+      sources = many.map((f) => f.name);
+      const withMain = many.filter((f) => /\bstatic\s+void\s+main\s*\(/.test(f.content));
+      const pick = withMain.find((f) => f.name === 'Main.java') || withMain[0] || many[0];
+      main = pick.name.replace(/\.java$/, '');
+    } else {
+      const t = javaTargets(code);
+      fs.writeFileSync(path.join(dir, `${t.file}.java`), code);
+      sources = [`${t.file}.java`];
+      main = t.main;
+    }
     const t0 = Date.now();
-    const compiled = (await helperCompile(dir, `${file}.java`, TIMEOUTS.compile))
-      || await run('javac', ['-encoding', 'UTF-8', '-g', '-proc:none', '-Xlint:none', '-d', dir, `${file}.java`], dir, TIMEOUTS.compile, '', controller.signal);
+    const compiled = (await helperCompile(dir, sources.join('\t'), TIMEOUTS.compile))
+      || await run('javac', ['-encoding', 'UTF-8', '-g', '-proc:none', '-Xlint:none', '-d', dir, ...sources], dir, TIMEOUTS.compile, '', controller.signal);
     const compileMs = Date.now() - t0;
     if (compiled.code !== 0) {
       return res.json({ output: tidy(compiled.out, dir).trim() || 'Compilation failed.', exitCode: compiled.code, phase: 'compile', compileMs });

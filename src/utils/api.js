@@ -1,3 +1,4 @@
+import { hasFiles, mergeJava, parseFiles } from './javaFiles.js';
 import { runPython } from './pyRunner';
 import { supabase } from './supabase';
 
@@ -52,7 +53,11 @@ async function runOnServer(code, language, stdin, opts = {}) {
     const res = await fetch(`${API_BASE}/run`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...(await authHeaders()) },
-      body: JSON.stringify({ code, language, stdin }),
+      // A program split into several Java files goes as `files`; `code` carries the same program merged into
+      // one source, so a runner that only knows single files still runs it.
+      body: JSON.stringify(language === 'java' && hasFiles(code)
+        ? { code: mergeJava(parseFiles(code)), files: parseFiles(code), language, stdin }
+        : { code, language, stdin }),
       signal: ctl.signal,
     });
     let data = {};

@@ -1,3 +1,4 @@
+import { hasFiles, mergeJava, parseFiles } from './javaFiles.js';
 // Wraps a learner's Java program with a test harness for Java module projects.
 // Checks are Java statements that use:
 //   check("name", () -> condition, "hint")      a condition that may even throw: a throw counts as a FAIL
@@ -6,7 +7,8 @@
 //   close(a, b)                                 doubles equal within 0.01
 // The learner's `public class Main` becomes package-private so that the public Checks class can hold main().
 
-export function buildJavaCheckScript(userCode, checks, { interactive = false } = {}) {
+export function buildJavaCheckScript(code, checks, { interactive = false } = {}) {
+  const userCode = hasFiles(code) ? mergeJava(parseFiles(code)) : code;   // several class files become one source
   const lines = userCode.split('\n');
   const isImport = (l) => /^\s*import\s+[\w.*]+;\s*$/.test(l);
   const imports = [...new Set(['import java.util.*;', 'import java.io.*;', 'import java.util.function.*;', ...lines.filter(isImport).map((l) => l.trim())])];

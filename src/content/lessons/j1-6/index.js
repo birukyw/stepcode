@@ -11,15 +11,7 @@ export default {
     'j1.6.1': {
       body: b1,
       starter: {
-        java: `class Dog {
-    String name;
-    int age;
-
-    void bark() {
-        System.out.println(name + " says woof!");
-    }
-}
-
+        java: `// ==> Main.java
 public class Main {
     public static void main(String[] args) {
         Dog rex = new Dog();
@@ -30,6 +22,16 @@ public class Main {
         Dog other = rex;
         other.age = 10;
         System.out.println(rex.age);
+    }
+}
+
+// ==> Dog.java
+public class Dog {
+    String name;
+    int age;
+
+    void bark() {
+        System.out.println(name + " says woof!");
     }
 }
 `,

@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Split from 'react-split';
 import CodeEditor from './CodeEditor';
 import { Icon } from './art/Illustrations';
 import Bit from './art/Bit';
+import { isJavaFileName, joinFiles, newClassFile, parseFiles } from '../utils/javaFiles';
 
 const LANGUAGES = [
   { id: 'python', label: 'Python', file: 'main.py' },
@@ -21,6 +22,39 @@ export default function IdePanel({
 }) {
   const [showInput, setShowInput] = useState(false);
   const current = LANGUAGES.find((l) => l.id === language) || LANGUAGES[0];
+
+  // Java programs can have one file per class. The code stays one string with file markers (utils/javaFiles.js);
+  // the tabs below edit one file of it at a time.
+  const files = language === 'java' ? parseFiles(code) : null;
+  const [active, setActive] = useState(null);
+  const [naming, setNaming] = useState(null);           // { mode: 'add' | 'rename', from, value }
+  const shown = files ? (files.find((f) => f.name === active) || files[0]) : null;
+  useEffect(() => { if (files && !files.some((f) => f.name === active)) setActive(files[0].name); }, [code, language]); // eslint-disable-line react-hooks/exhaustive-deps
+  const setFiles = (next) => onCodeChange(joinFiles(next));
+  const editFile = (content) => setFiles(files.map((f) => (f.name === shown.name ? { ...f, content } : f)));
+  const finishNaming = () => {
+    if (!naming) return;
+    let name = naming.value.trim();
+    if (name && !name.endsWith('.java')) name += '.java';
+    name = name.charAt(0).toUpperCase() + name.slice(1);
+    const clash = files.some((f) => f.name === name && f.name !== naming.from);
+    if (!isJavaFileName(name) || clash) { setNaming(null); return; }
+    if (naming.mode === 'add') {
+      setFiles([...files, newClassFile(name)]);
+    } else if (name !== naming.from) {
+      const oldClass = naming.from.replace(/\.java$/, ''); const newClass = name.replace(/\.java$/, '');
+      setFiles(files.map((f) => (f.name === naming.from
+        ? { name, content: f.content.replace(new RegExp(`\\b(class|interface|enum|record)\\s+${oldClass}\\b`), `$1 ${newClass}`) }
+        : f)));
+    }
+    setActive(name);
+    setNaming(null);
+  };
+  const removeFile = (name) => {
+    if (files.length < 2 || !window.confirm(`Delete ${name}? Its code will be lost.`)) return;
+    setFiles(files.filter((f) => f.name !== name));
+    if (active === name) setActive(files[0].name === name ? files[1].name : files[0].name);
+  };
   const failed = /Traceback|Error|error:|Exception|FAIL  |checks failed/.test(output || '');
   const passed = /ALL CHECKS PASSED/.test(output || '');
   const status = isRunning ? 'run' : !output ? 'idle' : failed ? 'error' : 'ok';
@@ -28,7 +62,7 @@ export default function IdePanel({
 
   const toolbar = (
     <div className="ide__bar">
-      <span className="ide__file">{current.file}</span>
+      <span className="ide__file">{files ? `${files.length} file${files.length === 1 ? '' : 's'}` : current.file}</span>
       <select className="ide__select" value={language} onChange={(e) => onLanguageChange(e.target.value)} aria-label="Language">
         {LANGUAGES.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
       </select>
@@ -49,9 +83,35 @@ export default function IdePanel({
     </div>
   );
 
+  const tabs = files && (
+    <div className="ide__files" role="tablist" aria-label="Java files">
+      {files.map((f) => (
+        naming?.mode === 'rename' && naming.from === f.name ? (
+          <input key={f.name} className="ide__fname" autoFocus value={naming.value} onChange={(e) => setNaming({ ...naming, value: e.target.value })}
+            onBlur={finishNaming} onKeyDown={(e) => { if (e.key === 'Enter') finishNaming(); if (e.key === 'Escape') setNaming(null); }} aria-label="New file name" />
+        ) : (
+          <span key={f.name} className={`ide__ftab ${f.name === shown.name ? 'is-on' : ''}`}>
+            <button type="button" role="tab" aria-selected={f.name === shown.name} onClick={() => setActive(f.name)}
+              onDoubleClick={() => setNaming({ mode: 'rename', from: f.name, value: f.name.replace(/\.java$/, '') })} title="Double-click to rename">
+              {f.name}
+            </button>
+            {files.length > 1 && <button type="button" className="ide__fx" onClick={() => removeFile(f.name)} aria-label={`Delete ${f.name}`}>×</button>}
+          </span>
+        )
+      ))}
+      {naming?.mode === 'add' ? (
+        <input className="ide__fname" autoFocus placeholder="ClassName" value={naming.value} onChange={(e) => setNaming({ ...naming, value: e.target.value })}
+          onBlur={finishNaming} onKeyDown={(e) => { if (e.key === 'Enter') finishNaming(); if (e.key === 'Escape') setNaming(null); }} aria-label="New class name" />
+      ) : (
+        <button type="button" className="ide__fadd" onClick={() => setNaming({ mode: 'add', value: '' })} title="New class file">+ class</button>
+      )}
+    </div>
+  );
+
   const editor = (
     <div className="ide__editor">
-      <CodeEditor code={code} language={language} onChange={onCodeChange} />
+      {tabs}
+      <CodeEditor code={files ? shown.content : code} language={language} onChange={files ? editFile : onCodeChange} />
     </div>
   );
 
