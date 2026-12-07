@@ -2156,3 +2156,23 @@ pre { max-width: 100%; overflow-x: auto; }
 .cuts__ch i { position: absolute; left: -7px; top: -18px; font-family: var(--font-pixel); font-size: 11px; font-style: normal; color: var(--dim); }
 .cuts__ch i.is-cut { color: var(--accent); }
 .cuts__end { width: 4px; background: none; }
+
+/* Mystery machine (1.5.1) */
+.machine { display: grid; gap: 6px; width: 100%; max-width: 360px; }
+.machine__row { display: grid; grid-template-columns: 44px 1fr 80px; align-items: center; gap: 8px; font-family: var(--font-mono, monospace); font-size: 14px; }
+.machine__in, .machine__out { display: flex; flex-direction: column; align-items: center; padding: 4px; background: var(--ink); color: var(--text); }
+.machine__out small { font-family: var(--font-pixel); font-size: 10px; color: var(--dim); }
+.machine__box { text-align: center; padding: 6px; font-family: var(--font-pixel); font-size: 12px; color: var(--accent-ink); background: var(--accent); }
+.machine__row.is-ok .machine__out { color: var(--green); }
+.machine__row.is-bad .machine__out { color: var(--red); }
+
+/* Call stack (1.5.3) */
+.stack { display: grid; gap: 4px; width: 100%; }
+.stack__frame { display: flex; justify-content: space-between; gap: 8px; padding: 6px 10px; background: var(--surface-2); font-family: var(--font-mono, monospace); font-size: 13px; color: var(--text-2); box-shadow: 0 -2px 0 0 var(--edge-2), 0 2px 0 0 var(--edge-2), -2px 0 0 0 var(--edge-2), 2px 0 0 0 var(--edge-2); animation: termFlash 0.4s steps(3) 1; }
+.stack__frame b { font-weight: 600; color: var(--text); }
+.stack__frame.is-top { background: var(--brand-wash, var(--surface-3)); box-shadow: 0 -2px 0 0 var(--accent), 0 2px 0 0 var(--accent), -2px 0 0 0 var(--accent), 2px 0 0 0 var(--accent); }
+
+/* Code and state sit side by side when there is room and wrap (code on top) when the pane is narrow */
+.stepper__grid { display: flex; flex-wrap: wrap; }
+.stepper__grid > .stepper__code { flex: 1 1 320px; min-width: 0; }
+.stepper__grid > .stepper__side { flex: 1 1 220px; min-width: 0; }
