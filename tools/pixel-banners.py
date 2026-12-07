@@ -54,87 +54,115 @@ def sky(colors, stars=(), star=(255, 236, 170)):
     return img
 
 
-# ------------------------------------------------------------------ snakes
-def snake_path(points, body, belly, width=3):
-    """A thick snake body along a polyline, with a darker belly line underneath."""
-    def draw(d):
-        d.line(points, fill=body, width=width, joint='curve')
-        for (x0, y0), (x1, y1) in zip(points, points[1:]):
-            d.line([(x0, y0 + 1), (x1, y1 + 1)], fill=belly, width=1)
-        d.line(points, fill=body, width=1)
-    return draw
-
-
-def snake_head(x, y, body, facing):
-    """A 5 x 4 head with a white eye (dark pupil, like Bit) and a red forked tongue."""
-    def draw(d):
-        d.rectangle([x, y, x + 4, y + 3], fill=body)
-        ex = x + 3 if facing > 0 else x + 1
-        d.point((ex, y + 1), fill=WHITE)
-        tx = x + 5 if facing > 0 else x - 1
-        d.point((tx, y + 2), fill=(230, 60, 70))
-        d.point((tx + facing, y + 1), fill=(230, 60, 70))
-        d.point((tx + facing, y + 3), fill=(230, 60, 70))
-    return draw
+# ------------------------------------------------------------------ wizard snakes
+BLUE, BLUE2 = (58, 112, 204), (38, 80, 160)
+YEL, YEL2 = (255, 216, 77), (214, 160, 20)
+HAT_BLUE, HAT_YEL = (92, 60, 190), (36, 96, 70)
+STAR = (255, 236, 120)
 
 
 def pupil(img, x, y):
     img.putpixel((x, y), INK + (255,))
 
 
-BLUE, BLUE2 = (58, 112, 204), (38, 80, 160)
-YEL, YEL2 = (255, 216, 77), (214, 160, 20)
+def wizard_snake(img, x, ground, body, belly, facing, hat, hat_height=4, tall=False):
+    """A snake rearing up like a cobra, tail tapering along the ground, a round head with a white eye
+    and one tiny fang, and a pointy wizard hat. facing = 1 looks right, -1 looks left."""
+    f = facing
+    P = lambda dx, dy: (x + f * dx, ground + dy)
+
+    def body_draw(d):
+        d.line([P(-10, 0), P(-7, 0)], fill=body, width=1)                     # the tail tip: thin
+        d.line([P(-7, 0), P(-4, -1)], fill=body, width=2)
+        spine = [P(-4, -1), P(-1, -1), P(1, -3), P(1, -6), P(-1, -8), P(0, -10), P(1, -11)]
+        d.line(spine, fill=body, width=3, joint='curve')
+        for (x0, y0), (x1, y1) in zip(spine, spine[1:]):
+            d.line([(x0, y0 + 1), (x1, y1 + 1)], fill=belly, width=1)         # darker belly line
+        d.line(spine, fill=body, width=1)
+        # head: 6 x 4 with the top corners cut off, so it is round
+        hx0, hx1 = sorted((P(0, 0)[0], P(6, 0)[0]))
+        d.rectangle([hx0, ground - 14, hx1, ground - 11], fill=body)
+        for cx in (hx0, hx1):
+            d.point((cx, ground - 14), fill=(0, 0, 0, 0))
+        d.point((P(6, 0)[0], ground - 11), fill=(0, 0, 0, 0))                 # rounded snout
+    stamp(img, body_draw)
+    img.putpixel((P(5, 0)[0], ground - 10), WHITE + (255,))                    # one tiny fang
+    img.putpixel((P(3, 0)[0], ground - 13), WHITE + (255,))                    # eye white
+    pupil(img, P(4, 0)[0], ground - 13)                                         # pupil, looking ahead
+
+    def hat_draw(d):
+        top = ground - 15
+        d.rectangle([min(P(-1, 0)[0], P(6, 0)[0]), top, max(P(-1, 0)[0], P(6, 0)[0]), top], fill=hat)   # brim
+        for k in range(hat_height):
+            w = max(0, 2 - k // 2)
+            lean = -f * (k // 2)                                                # the tip bends backwards
+            cx = P(2, 0)[0] + lean + (0 if f > 0 else 1)
+            d.rectangle([cx - w, top - 1 - k, cx + w - (1 if w else 0), top - 1 - k], fill=hat)
+    stamp(img, hat_draw)
+    star_x = P(2, 0)[0] + (0 if f > 0 else 1)
+    img.putpixel((star_x, ground - 17), STAR + (255,))
 
 
-def wave(x0, x1, y, amp, period, phase=0.0):
-    return [(x, round(y + amp * math.sin((x + phase) / period))) for x in range(x0, x1 + 1, 2)]
+def spellbook(img, x, y):
+    def draw(d):
+        d.rectangle([x, y, x + 9, y + 3], fill=(250, 242, 226))
+        d.rectangle([x + 4, y, x + 5, y + 3], fill=(214, 200, 178))            # the spine
+        d.rectangle([x - 1, y + 4, x + 10, y + 4], fill=(140, 60, 40))         # the cover underneath
+    stamp(img, draw)
+    d = ImageDraw.Draw(img)
+    for ly in (y + 1, y + 2):
+        d.line([x + 1, ly, x + 3, ly], fill=(150, 140, 130))
+        d.line([x + 6, ly, x + 8, ly], fill=(150, 140, 130))
+
+
+def sparkle(img, x, y, c=STAR):
+    d = ImageDraw.Draw(img)
+    for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
+        d.point((x + dx, y + dy), fill=c)
 
 
 def learn_python():
+    """Two apprentice wizard snakes reading a spellbook together."""
     img = sky([(150, 224, 160), (126, 210, 142), (104, 196, 126)])
     d = ImageDraw.Draw(img)
-    d.rectangle([0, 22, W, H], fill=(64, 150, 90))                       # grass
+    d.rectangle([0, 23, W, H], fill=(64, 150, 90))
     for x in range(1, W, 4):
-        d.point((x, 21), fill=(64, 150, 90))
-    # a few leafy bushes
-    for bx in (3, 40):
-        stamp(img, lambda dd, bx=bx: dd.ellipse([bx, 15, bx + 6, 22], fill=(52, 140, 78)))
-    # blue python on top, heading right; yellow python below, heading left (like the logo)
-    top = wave(8, 32, 8, 2.2, 3.2)
-    stamp(img, snake_path(top, BLUE, BLUE2))
-    stamp(img, snake_head(top[-1][0] + 1, top[-1][1] - 2, BLUE, 1))
-    pupil(img, top[-1][0] + 5, top[-1][1] - 1)
-    low = wave(15, 39, 16, 2.2, 3.2, phase=3.0)
-    stamp(img, snake_path(low, YEL, YEL2))
-    stamp(img, snake_head(low[0][0] - 5, low[0][1] - 2, YEL, -1))
-    pupil(img, low[0][0] - 5, low[0][1] - 1)
+        d.point((x, 22), fill=(64, 150, 90))
+    wizard_snake(img, 12, 22, BLUE, BLUE2, 1, HAT_BLUE)
+    wizard_snake(img, 35, 22, YEL, YEL2, -1, HAT_YEL)
+    spellbook(img, 19, 18)
+    # the spell rising out of the open book: >>> with sparkles around it
+    for gx in (20, 23, 26):
+        for dx, dy in ((0, 0), (1, 1), (0, 2)):
+            d.point((gx + dx, 13 + dy), fill=WHITE)
+    sparkle(img, 24, 9)
+    d.point((20, 10), fill=STAR)
+    d.point((28, 11), fill=STAR)
+    d.point((27, 7), fill=WHITE)
     return img
 
 
 def speak_python():
-    stars = [(2, 2), (7, 5), (13, 1), (30, 2), (37, 5), (44, 2), (46, 9), (4, 10), (19, 2)]
+    """The same two snakes, now master wizards with tall hats and staffs, conjuring a glowing binary tree."""
+    stars = [(2, 2), (16, 3), (31, 2), (36, 6), (44, 13), (46, 3), (3, 13), (13, 15), (34, 16)]
     img = sky([(18, 22, 56), (26, 32, 74), (36, 44, 96)], stars)
     d = ImageDraw.Draw(img)
-    d.ellipse([40, 1, 45, 6], fill=(255, 240, 200))                      # moon
     d.rectangle([0, 23, W, H], fill=(20, 26, 60))
-    # a binary tree of glowing nodes: root, two children, four leaves
-    nodes = [(23, 3), (14, 9), (32, 9), (9, 15), (18, 15), (28, 15), (37, 15)]
-    edges = [(0, 1), (0, 2), (1, 3), (1, 4), (2, 5), (2, 6)]
-    for a_, b_ in edges:
+    nodes = [(23, 2), (18, 7), (28, 7), (20, 12), (26, 12)]
+    for a_, b_ in [(0, 1), (0, 2), (1, 3), (2, 4)]:
         (x0, y0), (x1, y1) = nodes[a_], nodes[b_]
         d.line([(x0 + 1, y0 + 1), (x1 + 1, y1 + 1)], fill=(150, 160, 214), width=1)
-    # the pythons crawl in from both sides along the ground and rear up towards the tree
-    left = [(2, 24), (5, 22), (8, 23), (11, 21)]
-    stamp(img, snake_path(left, BLUE, BLUE2))
-    stamp(img, snake_head(11, 17, BLUE, 1))
-    pupil(img, 15, 18)
-    right = [(47, 24), (43, 22), (39, 23), (36, 21)]
-    stamp(img, snake_path(right, YEL, YEL2))
-    stamp(img, snake_head(32, 17, YEL, -1))
-    pupil(img, 32, 18)
-    glow = [(255, 255, 255), (124, 108, 255), (124, 108, 255), (255, 216, 77), (126, 240, 216), (126, 240, 216), (255, 216, 77)]
+    glow = [(255, 255, 255), (124, 108, 255), (124, 108, 255), (126, 240, 216), (255, 216, 77)]
     for (x, y), c in zip(nodes, glow):
         stamp(img, lambda dd, x=x, y=y, c=c: dd.rectangle([x, y, x + 2, y + 2], fill=c))
+    # staffs with glowing orbs, planted in front of each wizard
+    for sx, orb in ((18, (126, 240, 216)), (29, (255, 216, 77))):
+        stamp(img, lambda dd, sx=sx, orb=orb: (dd.rectangle([sx, 17, sx, 23], fill=(150, 100, 60)), dd.rectangle([sx - 1, 15, sx + 1, 16], fill=orb)))
+    for k in range(3):                                                         # magic drifting up to the tree
+        d.point((18, 13 - k), fill=(126, 240, 216)) if k < 2 else None
+        d.point((29, 13 - k), fill=(255, 216, 77)) if k < 2 else None
+    wizard_snake(img, 7, 22, BLUE, BLUE2, 1, (60, 40, 140), hat_height=6)
+    wizard_snake(img, 40, 22, YEL, YEL2, -1, (30, 80, 60), hat_height=6)
     return img
 
 
@@ -182,19 +210,50 @@ def steam(img, xs, top, bottom, color=(255, 255, 255)):
             d.point((x + (1 if (k // 2) % 2 else 0), y), fill=color)
 
 
+FONT = {   # 3 x 5 pixel letters
+    'I': ['###', '.#.', '.#.', '.#.', '###'],
+    'J': ['..#', '..#', '..#', '#.#', '.#.'],
+    'A': ['.#.', '#.#', '###', '#.#', '#.#'],
+    'V': ['#.#', '#.#', '#.#', '#.#', '.#.'],
+}
+HEART = ['.#.#.', '#####', '#####', '.###.', '..#..']
+
+
+def pixel_text(img, x, y, text, color):
+    for ch in text:
+        for dy, row in enumerate(FONT[ch]):
+            for dx, c in enumerate(row):
+                if c == '#':
+                    img.putpixel((x + dx, y + dy), color + (255,))
+        x += 4
+
+
+def heart(img, x, y, color=(226, 52, 72)):
+    for dy, row in enumerate(HEART):
+        for dx, c in enumerate(row):
+            if c == '#':
+                img.putpixel((x + dx, y + dy), color + (255,))
+
+
 def learn_java():
+    """A giant coffee mug used as a hot tub, with "I <3 JAVA" printed on it like the I <3 NY shirts."""
     img = sky([(232, 140, 70), (220, 122, 58), (206, 108, 48)])
     d = ImageDraw.Draw(img)
     for y in range(3, 22, 5):                                       # wooden planks behind
         d.line([0, y, W, y], fill=(196, 98, 42))
-    d.rectangle([0, 23, W, H], fill=(120, 66, 30))
-    stamp(img, mug(11, 11, 24, 12))                                 # the hot tub
-    heads = [(13, 7), (20, 8), (27, 7)]
+    d.rectangle([0, 24, W, H], fill=(120, 66, 30))
+    stamp(img, mug(11, 9, 24, 15))                                  # the hot tub
+    heads = [(13, 5), (20, 6), (27, 5)]
     for i, (bx, by) in enumerate(heads):
         stamp(img, bather(bx, by, SKINS[i], HAIR[i], wave_arm=(i == 2)))
         face(img, bx, by)
-    d.rectangle([12, 11, 33, 12], fill=COFFEE)                      # coffee up to their chins
-    steam(img, [16, 24, 31], 0, 5)
+    d.rectangle([12, 9, 33, 10], fill=COFFEE)                       # coffee up to their chins
+    # printed on the mug: I <3 on the first line, JAVA on the second
+    ink = (29, 35, 80)
+    pixel_text(img, 17, 12, 'I', ink)
+    heart(img, 21, 12)
+    pixel_text(img, 15, 18, 'JAVA', ink)
+    steam(img, [16, 24, 31], 0, 3)
     return img
 
 
@@ -205,7 +264,7 @@ def speak_java():
     d.rectangle([0, 24, W, H], fill=(30, 22, 54))
     # a stack of mugs: the newest one on top is the only one you can reach (last in, first out)
     for i in range(3):
-        stamp(img, mug(10, 19 - i * 5, 11, 5, coffee=(i == 2), handle=False))
+        stamp(img, mug(10, 19 - i * 5, 11, 5, coffee=(i == 2), handle=(i == 2)))
     # a ladder and a diving board on the right
     wood = (176, 130, 84)
     stamp(img, lambda dd: (dd.rectangle([33, 9, 33, 23], fill=wood), dd.rectangle([36, 9, 36, 23], fill=wood),
