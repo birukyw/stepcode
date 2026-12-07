@@ -48,8 +48,10 @@ for (const [id, p] of Object.entries(PUZZLES)) {
       if (p.done(st)) fail(id, 'already finished at the start');
       let n = 0;
       while (!p.done(st) && n < 500) {
-        const mv = p.correct(st);
-        if (!p.actions(st).some((a) => a.id === mv)) { fail(id, `move ${mv} is not offered at step ${n}`); break; }
+        const right = p.correct(st);
+        const mv = Array.isArray(right) ? right[0] : right;
+        if (mv === undefined) { fail(id, `no correct move at step ${n}`); break; }
+        if (!p.clickOnly && !p.actions(st).some((a) => a.id === mv)) { fail(id, `move ${mv} is not offered at step ${n}`); break; }
         st = p.apply(st, mv); n += 1;
       }
       if (!p.done(st)) fail(id, 'never finishes'); else if (process.env.SHOW) console.log(`     ${id} ends after ${n} moves: ${p.done(st)}`);

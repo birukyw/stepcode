@@ -4,10 +4,10 @@ import { useEffect, useState } from 'react';
 // config: {
 //   init() -> state
 //   actions(state) -> [{ id, label }]          buttons offered right now
-//   correct(state) -> id                        the move the algorithm would make
+//   correct(state) -> id | [ids]                the move the algorithm would make (a list when several are right)
 //   apply(state, id) -> state                   the state after that move
 //   done(state) -> null | message               finished? (a message is shown on success)
-//   render(state) -> picture                    cells, pointers, a tree...
+//   render(state, act) -> picture               cells, pointers, a tree... call act(id) to make a move by clicking it
 //   status?(state) -> text                      one line of live numbers ("sum 9, target 10")
 //   why?(state, id) -> text                     feedback for a wrong move
 // }
@@ -27,7 +27,7 @@ export default function Drive({ config, onSolve, onMood }) {
   const act = (id) => {
     if (finished) return;
     const right = config.correct(state);
-    if (id !== right) {
+    if (Array.isArray(right) ? !right.includes(id) : id !== right) {
       setWrong({ id, text: (config.why && config.why(state, id)) || 'Not the move the algorithm makes here. Look at the numbers again.' });
       setMisses((m) => m + 1);
       onMood('sad');
@@ -43,11 +43,11 @@ export default function Drive({ config, onSolve, onMood }) {
 
   return (
     <div className="drive">
-      <div className="drive__picture">{config.render(state)}</div>
+      <div className="drive__picture">{config.render(state, act)}</div>
       {config.status && <p className="drive__status">{config.status(state)}</p>}
       {finished ? (
         <p className="drive__done">{finished}</p>
-      ) : (
+      ) : config.actions(state).length === 0 ? null : (
         <div className="drive__actions" role="group" aria-label="Your move">
           {config.actions(state).map((a) => (
             <button key={a.id} type="button" className={`token ${wrong?.id === a.id ? 'is-bad' : ''}`} onClick={() => act(a.id)}>{a.label}</button>
@@ -79,6 +79,17 @@ export function Cells({ values, ptrs = {}, range, marks = {}, labels, below }) {
           </div>
         );
       })}
+    </div>
+  );
+}
+
+// A clickable grid. cells[r][c] = { text, cls, id }; clicking a cell with an id calls onPick(id).
+export function Grid({ cells, onPick }) {
+  return (
+    <div className="pgrid" style={{ gridTemplateColumns: `repeat(${cells[0].length}, 38px)` }}>
+      {cells.flat().map((c, k) => (
+        <button key={k} type="button" className={`pgrid__cell ${c.cls || ''}`} disabled={!c.id || !onPick} onClick={() => c.id && onPick && onPick(c.id)}>{c.text}</button>
+      ))}
     </div>
   );
 }

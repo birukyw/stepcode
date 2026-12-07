@@ -2245,3 +2245,33 @@ pre { max-width: 100%; overflow-x: auto; }
 .trie li { margin: 4px 0; }
 .trie span { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; font-family: var(--font-mono, monospace); font-size: 13px; color: var(--text); background: var(--surface-2); box-shadow: inset 0 0 0 2px var(--edge-2); }
 .trie li.is-pick > span { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
+
+/* Graph drawing (2.5.x) */
+.graph { width: 100%; max-width: 400px; height: auto; display: block; margin: 0 auto; }
+.graph__edge line { stroke: var(--text-2); stroke-width: 2; }
+.graph__edge text { text-anchor: middle; font-family: var(--font-pixel); font-size: 12px; fill: var(--accent); }
+.graph__edge.is-on line { stroke: var(--green); stroke-width: 4; }
+.graph__edge.is-off line { stroke-dasharray: 4 4; opacity: 0.4; }
+.graph__edge.is-next line { stroke: var(--accent); stroke-width: 4; }
+#graph-head path { fill: var(--text-2); }
+.graph__node rect { fill: var(--surface-2); stroke: var(--edge-2); stroke-width: 2; }
+.graph__node text { text-anchor: middle; font-family: var(--font-mono, monospace); font-size: 12px; fill: var(--text); }
+.graph__node .graph__tag { font-family: var(--font-pixel); font-size: 10px; fill: var(--accent); }
+.graph__node.is-click { cursor: pointer; }
+.graph__node.is-click:hover rect { stroke: var(--accent); }
+.graph__node.is-pick rect { stroke: var(--accent); stroke-width: 3; }
+.graph__node.is-done rect { fill: rgba(61, 220, 151, 0.28); stroke: var(--green); }
+
+/* Clickable puzzle grid (2.5.3, 2.6.x) */
+.pgrid { display: grid; gap: 3px; padding: 3px; background: var(--edge-2); }
+.pgrid__cell { width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; font-family: var(--font-mono, monospace); font-size: 14px; color: var(--text); background: var(--surface-2); cursor: pointer; }
+.pgrid__cell:disabled { cursor: default; }
+.pgrid__cell:not(:disabled):hover { box-shadow: inset 0 0 0 2px var(--accent); }
+.pgrid__cell.is-wall { background: repeating-linear-gradient(45deg, var(--surface-3) 0 6px, var(--line-2) 6px 12px); }
+.pgrid__cell.is-lit { background: var(--accent); color: var(--accent-ink); animation: termFlash 0.4s steps(3) 1; }
+.pgrid__cell.is-goal { color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
+.pgrid__cell.is-hit { background: rgba(255, 112, 131, 0.18); }
+.pgrid__cell.is-queen { background: var(--accent); color: var(--accent-ink); font-size: 20px; }
+.pgrid__cell.is-block { background: var(--ink); color: var(--dim); }
+.pgrid__cell.is-given { color: var(--text-2); background: var(--surface-3); }
+.pgrid__cell.is-now { box-shadow: inset 0 0 0 3px var(--accent); }
