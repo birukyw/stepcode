@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { migrateProgress } from '../data/progressKeys';
 
 // What is saved to the account: which lessons, quizzes and projects are done, plus the days you
 // practised (for the streak). Code drafts stay on the device.
@@ -10,7 +11,7 @@ const readJson = (key, fallback) => {
 };
 
 export const readLocal = () => ({
-  progress: readJson(PROGRESS_KEY, {}),
+  progress: migrateProgress(readJson(PROGRESS_KEY, {})),
   activity: readJson(ACTIVITY_KEY, []),
 });
 
@@ -35,7 +36,7 @@ export function clearLocal() {
 
 /** Progress from two sources combines by union: finishing something anywhere counts everywhere. */
 export function mergeData(a, b) {
-  const progress = { ...(a?.progress || {}), ...(b?.progress || {}) };
+  const progress = { ...migrateProgress(a?.progress || {}), ...migrateProgress(b?.progress || {}) };
   Object.keys(progress).forEach((k) => { if (!progress[k]) delete progress[k]; });
   const days = new Set([...(a?.activity || []), ...(b?.activity || [])]);
   return { progress, activity: [...days].sort().slice(-400) };

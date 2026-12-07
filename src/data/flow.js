@@ -1,3 +1,4 @@
+import { lessonKey } from './progressKeys';
 import { COURSES, getCourse, courseOfModule } from './curriculum';
 import { getLessonContent, getModuleContent, getTrackFinal } from '../content/lessons';
 
@@ -10,7 +11,7 @@ export function buildSequence(slug, language) {
     section.modules.forEach((mod) => {
       mod.lessons.forEach((lesson, index) => {
         if (getLessonContent(lesson.id)) {
-          seq.push({ kind: 'lesson', moduleId: mod.id, index, id: lesson.id, title: lesson.title, url: `/lesson/${mod.id}/${index}`, key: `${mod.id}-lesson-${index}` });
+          seq.push({ kind: 'lesson', moduleId: mod.id, index, id: lesson.id, title: lesson.title, url: `/lesson/${mod.id}/${index}`, key: lessonKey(lesson.id) });
         }
       });
       const extra = getModuleContent(mod.id);

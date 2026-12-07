@@ -1,3 +1,4 @@
+import { migrateProgress } from './data/progressKeys';
 import { useState, useEffect, useRef, createContext } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar';
@@ -27,7 +28,7 @@ export default function App() {
   const [progress, setProgress] = useState(() => {
     try {
       const saved = localStorage.getItem('stepcode_progress');
-      return saved ? JSON.parse(saved) : {};
+      return saved ? migrateProgress(JSON.parse(saved)) : {};
     } catch {
       return {};
     }

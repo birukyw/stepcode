@@ -1,3 +1,4 @@
+import { lessonKey } from '../data/progressKeys';
 import { useContext, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getCourse, COURSES, trackIndex } from '../data/curriculum';
@@ -107,7 +108,7 @@ export default function CoursePage({ slug = 'python' }) {
                   chapter += 1;
                   const extra = getModuleContent(mod.id);
                   const items = [];
-                  mod.lessons.forEach((l, i) => items.push({ kind: 'lesson', icon: 'book', id: l.id, title: l.title, url: `/lesson/${mod.id}/${i}`, ready: !!getLessonContent(l.id), done: !!progress[`${mod.id}-lesson-${i}`], label: `Lesson ${i + 1}` }));
+                  mod.lessons.forEach((l, i) => items.push({ kind: 'lesson', icon: 'book', id: l.id, title: l.title, url: `/lesson/${mod.id}/${i}`, ready: !!getLessonContent(l.id), done: !!progress[lessonKey(l.id)], label: `Lesson ${i + 1}` }));
                   items.push({ kind: 'quiz', icon: 'quiz', id: `${mod.id}-quiz`, title: 'Module quiz', url: `/quiz/${mod.id}`, ready: !!extra?.quiz, done: !!progress[`${mod.id}-quiz`], label: 'Quiz' });
                   items.push({ kind: 'project', icon: 'folder', id: `${mod.id}-project`, title: extra?.project ? extra.project.title : 'Module project', url: `/project/${mod.id}`, ready: !!extra?.project, done: !!progress[`${mod.id}-project`], label: 'Project' });
                   const pro = lockedFor(user, mod.id);

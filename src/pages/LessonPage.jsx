@@ -1,3 +1,4 @@
+import { lessonKey } from '../data/progressKeys';
 import { useState, useContext, useEffect, useMemo, useCallback } from 'react';
 import { useParams, useNavigate, useLocation, useMatch, Link } from 'react-router-dom';
 import Split from 'react-split';
@@ -48,7 +49,7 @@ export default function LessonPage() {
   const content = useMemo(() => (isProject ? project : lesson ? getLessonContent(lesson.id) : null), [isProject, project, lesson]);
 
   const entryId = finalDef ? `${params.trackId}-final` : isProject ? `${moduleId}-project` : lesson?.id;
-  const progressKey = finalDef ? `${params.trackId}-final` : isProject ? `${moduleId}-project` : `${moduleId}-lesson-${idx}`;
+  const progressKey = finalDef ? `${params.trackId}-final` : isProject ? `${moduleId}-project` : lessonKey(lesson?.id);
   const title = isProject ? project?.title : lesson?.title;
   useTitle(title);
 
