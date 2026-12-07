@@ -58,9 +58,9 @@ Python: Tracks 1-3 complete (Track 4 not started). Java: Learn Java (J1.1-J1.8 +
 - Home hero is the editorial one (`HeroArt` floating cards, no pixel scene). Photos (`python-hero.webp`, `java-card.webp`) are full resolution and never pixelated.
 
 ## In-lesson interactives (code calls them puzzles)
-- Learners never see the word "puzzle": they are part of the lesson. The frame badge says TRY IT and lead-ins say "Think of it like this:".
-- Every Track 1 (1.1-1.7, except 1.7.7) and Track 2 (2.1-2.6) lesson has one puzzle placed mid-text: a lead-in sentence starting "Think of it like this:" followed by a ```puzzle fence holding the lesson id. No separate interactive mode; no puzzle pages.
-- `src/components/interactive/`: `Puzzle.jsx` (frame: TRY IT badge, goal, hint, reset, solved state in localStorage `stepcode_puzzles_solved`), `registry.js` (lesson id -> config), `puzzles/<module>.jsx` (configs), `puzzles/Tree.jsx` and `Graph.jsx` (drawings).
+- Learners never see the word "puzzle": they are part of the lesson. The frame badge says TRY THIS and lead-ins say "Think of it this way:".
+- Every Track 1 (1.1-1.7, except 1.7.7) and Track 2 (2.1-2.6) lesson has one puzzle placed mid-text: a lead-in sentence starting "Think of it this way:" followed by a ```puzzle fence holding the lesson id. No separate interactive mode; no puzzle pages.
+- `src/components/interactive/`: `Puzzle.jsx` (frame: TRY THIS badge, goal, hint, reset, solved state in localStorage `stepcode_puzzles_solved`), `registry.js` (lesson id -> config), `puzzles/<module>.jsx` (configs), `puzzles/Tree.jsx` and `Graph.jsx` (drawings).
 - Engines (`engines/`): `slots` (fill blanks; `{id}` in a line is a blank only if it is a key of `slots`), `stepper` (step through with predictions), `reorder` (order cards, Run), `memory` (wire names to objects; steps may relabel objects), `drive` (learner makes each move of an algorithm; `correct` may return a list; `render(state, act)` for clickable pictures; exports `Cells` and `Grid`).
 - `node tools/check-puzzles.mjs` checks every config (solutions solve, starts do not, drive puzzles finish by playing the algorithm's own moves; `SHOW=1` prints the end states). Run it after editing puzzles. The CodeQuest playbook PDF is loose inspiration only (its Track 3 is StepCode Track 2).
 - Cream light theme: `:root[data-theme='light']` tokens at the end of `src/index.css`; puzzle CSS uses theme tokens only, so it works in both themes.

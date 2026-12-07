@@ -31,9 +31,9 @@ export default function Puzzle({ id }) {
   const reset = () => { setRound((r) => r + 1); setSolved(false); setMood('think'); setHint(false); };
 
   return (
-    <section className={`puzzle ${solved ? 'is-solved' : ''}`} aria-label={`Try it: ${p.title}`}>
+    <section className={`puzzle ${solved ? 'is-solved' : ''}`} aria-label={`Try this: ${p.title}`}>
       <header className="puzzle__head">
-        <span className="puzzle__badge">TRY IT</span>
+        <span className="puzzle__badge">TRY THIS</span>
         <span className="puzzle__engine">{p.kind}</span>
         {(solved || seenBefore) && <span className="puzzle__done">✓ solved</span>}
       </header>

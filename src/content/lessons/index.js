@@ -41,7 +41,7 @@ function withPuzzle(lessonId, body) {
   // puzzle that has not been placed yet: it goes at the end of the lesson's second section.
   const p = PUZZLES[lessonId];
   if (!p || body.includes('```puzzle')) return body;
-  const block = `Think of it like this:\n\n\`\`\`puzzle\n${lessonId}\n\`\`\`\n\n`;
+  const block = `Think of it this way:\n\n\`\`\`puzzle\n${lessonId}\n\`\`\`\n\n`;
   const heads = [];
   let fence = false;
   let pos = 0;
