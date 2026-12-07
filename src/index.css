@@ -2124,3 +2124,18 @@ pre { max-width: 100%; overflow-x: auto; }
 .ladder__rows tr.is-ok td:nth-child(2) { color: var(--green); }
 .ladder__rows tr.is-bad td { background: rgba(255, 112, 131, 0.16); }
 .ladder__err { flex: 1 1 200px; margin: 0; padding: 10px 12px; background: var(--ink); font-family: var(--font-mono, monospace); font-size: 13px; color: var(--red, #ff7083); }
+
+/* Number line posts (1.3.2) */
+.posts { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; padding: 8px 0; }
+.posts__post { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 26px; font-family: var(--font-pixel); font-size: 12px; color: var(--dim); }
+.posts__post i { width: 12px; height: 26px; background: var(--surface-3); box-shadow: 0 -2px 0 0 var(--edge-2), 0 2px 0 0 var(--edge-2), -2px 0 0 0 var(--edge-2), 2px 0 0 0 var(--edge-2); }
+.posts__post.is-target i { box-shadow: 0 -2px 0 0 var(--accent), 0 2px 0 0 var(--accent), -2px 0 0 0 var(--accent), 2px 0 0 0 var(--accent); }
+.posts__post.is-lit i { background: var(--accent); animation: termFlash 0.4s steps(3) 1; }
+.posts__post.is-lit { color: var(--text); }
+
+/* Pixel grid (1.3.5) */
+.pixgrid { display: grid; gap: 3px; padding: 8px; background: var(--ink); }
+.pixgrid__row { display: flex; gap: 3px; }
+.pixgrid__cell { width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono, monospace); font-size: 13px; color: var(--accent-ink); background: var(--surface-2); }
+.pixgrid__cell.is-want { outline: 2px dashed var(--line-2); outline-offset: -3px; }
+.pixgrid__cell.is-on { background: var(--accent); outline: none; }
