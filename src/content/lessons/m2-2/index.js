@@ -3,6 +3,7 @@ import b222 from './2.2.2.md?raw';
 import b223 from './2.2.3.md?raw';
 import b224 from './2.2.4.md?raw';
 import b225 from './2.2.5.md?raw';
+import b226 from './2.2.6.md?raw';
 import projectBody from './project.md?raw';
 
 const javaClass = (body) => `public class Main {
@@ -139,6 +140,35 @@ for s in ["([]{})", "([)]", "((", "", "}"]:
             }
         }
         System.out.println(ok && stack.isEmpty());
+    }`),
+      },
+    },
+    '2.2.6': {
+      body: b226,
+      starter: {
+        python: `# Fill in the base case and the recursive case.
+def total(items):
+    if not items:
+        return 0
+    return items[0] + total(items[1:])
+
+
+def reverse(word):
+    if len(word) <= 1:
+        return word
+    return reverse(word[1:]) + word[0]
+
+
+print(total([4, 1, 5]))
+print(reverse("stack"))
+`,
+        java: javaClass(`    static int total(int[] items, int i) {
+        if (i == items.length) return 0;
+        return items[i] + total(items, i + 1);
+    }
+
+    public static void main(String[] args) {
+        System.out.println(total(new int[] {4, 1, 5}, 0));
     }`),
       },
     },

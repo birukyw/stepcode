@@ -233,6 +233,10 @@ const SECTIONS = [
             "title": "Stacks & Recursive Call Frames"
           },
           {
+            "id": "2.2.6",
+            "title": "Recursion from Scratch: Base Cases & Trusting the Call"
+          },
+          {
             "id": "2.2.4",
             "title": "Queues, Ring Buffers & collections.deque"
           },
@@ -672,6 +676,12 @@ JAVA_FINALS.forEach((f, i) => { JAVA_SECTIONS[i].final = f; });
 export const MODULES = [...SECTIONS, ...JAVA_SECTIONS].flatMap((s) => s.modules.map((m) => ({ ...m, sectionId: s.id })));
 export const getModule = (id) => MODULES.find((m) => m.id === id);
 export const ALL_LESSONS = MODULES.flatMap((m) => m.lessons.map((l, i) => ({ ...l, moduleId: m.id, index: i })));
+// The number learners see ("2.2.4") comes from the lesson's position, so a lesson inserted later
+// (its id may be "2.2.6") still shows the right number. Ids stay fixed for progress and files.
+export const lessonNumber = (id) => {
+  const l = ALL_LESSONS.find((x) => x.id === id);
+  return l ? `${l.moduleId.replace(/^[mj]/, (c) => (c === 'j' ? 'J' : '')).replace('-', '.')}.${l.index + 1}` : id;
+};
 
 // One hard capstone per track. Only the first has content so far.
 export const FINALS = [

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Puzzle from '../components/interactive/Puzzle';
 import { PUZZLES } from '../components/interactive/registry';
-import { ALL_LESSONS, getModule } from '../data/curriculum';
+import { ALL_LESSONS, getModule, lessonNumber } from '../data/curriculum';
 import useTitle from '../utils/useTitle';
 
 // Every hands-on part of the lessons, gathered in one place to play on its own.
@@ -55,7 +55,7 @@ export default function PuzzlesPage() {
       <section className="cx-sec pz__daily">
         <div className="pz__daily-head">
           <span className="pz__badge">Puzzle of the day</span>
-          <span className="pz__from">from lesson {daily.id} · {daily.lesson.title}</span>
+          <span className="pz__from">from lesson {lessonNumber(daily.id)} · {daily.lesson.title}</span>
         </div>
         <Puzzle key={daily.id} id={daily.id} />
       </section>
@@ -74,7 +74,7 @@ export default function PuzzlesPage() {
                 <button key={x.id} type="button" className={`pz__tile ${solved.has(x.id) ? 'is-solved' : ''}`} onClick={() => setOpenId(x.id)}>
                   <span className="pz__tile-kind">{x.p.kind}</span>
                   <span className="pz__tile-title">{x.p.title}</span>
-                  <span className="pz__tile-foot">{x.id}{solved.has(x.id) && <b>✓ solved</b>}</span>
+                  <span className="pz__tile-foot">{lessonNumber(x.id)}{solved.has(x.id) && <b>✓ solved</b>}</span>
                 </button>
               ))}
             </div>
@@ -87,7 +87,7 @@ export default function PuzzlesPage() {
         <div className="pz__modal" role="dialog" aria-modal="true" aria-label={open.p.title} onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
           <div className="pz__sheet">
             <div className="pz__sheet-head">
-              <span className="pz__from">lesson {open.id} · {open.lesson.title}</span>
+              <span className="pz__from">lesson {lessonNumber(open.id)} · {open.lesson.title}</span>
               <span className="pz__sheet-btns">
                 <Link className="cx-btn cx-btn--sm cx-btn--ghost" to={lessonUrl(open)}>Open the lesson</Link>
                 <button type="button" className="cx-btn cx-btn--sm" onClick={close}>Close</button>

@@ -2,6 +2,23 @@ import { Cells } from '../engines/Drive';
 
 // Module 2.2 puzzles: Linked lists, fast/slow pointers, stacks, queues, monotonic stacks.
 
+/* ---------- 2.2.6 recursion: play the call stack ---------- */
+const REC = [4, 1, 5];
+const sliceStr = (k) => `[${REC.slice(k).join(', ')}]`;
+const sumFrom = (k) => REC.slice(k).reduce((a, b) => a + b, 0);
+function Frames({ s }) {
+  return (
+    <div className="stack" aria-label="Call stack, newest on top">
+      {Array.from({ length: s.depth }, (_, k) => s.depth - 1 - k).map((k) => (
+        <div key={k} className={`stack__frame ${k === s.depth - 1 ? 'is-top' : ''}`}>
+          <b>total({sliceStr(k)})</b>
+          <span>{s.ret[k] !== undefined ? `returns ${s.ret[k]}` : k === s.depth - 1 ? 'running' : 'waiting'}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /* ---------- 2.2.1 reverse a linked list ---------- */
 const NODES = ['A', 'B', 'C', 'D'];
 const REV_ORDER = ['save', 'flip', 'prev', 'curr'];
@@ -31,6 +48,37 @@ const EVENTS = ['+A', '+B', 'serve', '+C', 'serve', '+D', 'serve', 'serve'];
 const NGE = [5, 3, 1, 4, 6, 2];
 
 export default {
+  '2.2.6': {
+    engine: 'drive',
+    kind: 'Be the call stack',
+    title: 'Down to the base case and back',
+    goal: 'Run total([4, 1, 5]) by hand. On the way down, each call either calls itself on a shorter list or hits the base case. On the way back up, each call returns its first item plus what the call below returned.',
+    prompt: 'Empty list? That is the base case: return 0. Otherwise call total(items[1:]) and wait.',
+    hint: 'A waiting call can only finish once the call above it in the stack has returned. Then it adds its own first item.',
+    win: 'Four frames went on, four came off, and the answer 10 was built on the way back up. That waiting is why recursion uses O(depth) memory.',
+    init: () => ({ depth: 1, up: false, ret: {} }),
+    actions: (s) => {
+      if (!s.up) return [{ id: 'call', label: `call total(${sliceStr(s.depth)})` }, { id: 'base', label: 'base case: return 0' }];
+      const k = s.depth - 1; const v = sumFrom(k);
+      const opts = [v, REC[k], v + REC[k]].filter((x, i, a) => a.indexOf(x) === i);
+      return (k % 2 ? opts : [...opts].reverse()).map((x) => ({ id: `r${x}`, label: `return ${x}` }));
+    },
+    correct: (s) => (!s.up ? (s.depth - 1 === REC.length ? 'base' : 'call') : `r${sumFrom(s.depth - 1)}`),
+    apply: (s, id) => {
+      if (id === 'call') return { ...s, depth: s.depth + 1 };
+      const k = s.depth - 1;
+      const ret = { ...s.ret, [k]: id === 'base' ? 0 : sumFrom(k) };
+      return { depth: k === 0 ? 1 : s.depth - 1, up: true, ret, done: k === 0, last: `total(${sliceStr(k)}) returned ${ret[k]}` };
+    },
+    done: (s) => (s.done ? 'total([4, 1, 5]) = 10' : null),
+    why: (s, id) => {
+      const k = s.depth - 1;
+      if (!s.up) return id === 'base' ? `The list ${sliceStr(k)} is not empty yet. Keep calling on the rest.` : 'This list is empty: the base case answers 0 without calling again.';
+      return `This call adds its first item, ${REC[k]}, to the ${s.ret[k + 1]} that came back from total(${sliceStr(k + 1)}).`;
+    },
+    status: (s) => (s.up ? `${s.last} · now total(${sliceStr(s.depth - 1)}) can finish` : `running total(${sliceStr(s.depth - 1)})`),
+    render: (s) => <Frames s={s} />,
+  },
   '2.2.1': {
     engine: 'drive',
     kind: 'Be the algorithm',
