@@ -3,12 +3,16 @@ import { Icon } from './art/Illustrations';
 
 const SettingsContext = createContext(null);
 const KEY = 'stepcode_settings';
-const DEFAULTS = { theme: 'dark', fontScale: 1.1 };
+const DEFAULTS = { theme: 'dark', fontScale: 1.1, bit: true };
 
 const read = () => {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { /* ignore */ }
   const q = new URLSearchParams(window.location.search).get('theme'); // handy for sharing a light or dark link
+  // Older versions hid Bit with a separate key; carry that choice over.
+  if (saved.bit === undefined) {
+    try { if (localStorage.getItem('stepcode_buddies_muted') === '1') saved.bit = false; } catch { /* ignore */ }
+  }
   return { ...DEFAULTS, ...saved, ...(q === 'light' || q === 'dark' ? { theme: q } : {}) };
 };
 
@@ -62,6 +66,15 @@ export function SettingsButton({ className = '' }) {
             <label className="settings__label" htmlFor="fs-slider">Font size <b>{Math.round(settings.fontScale * 100)}%</b></label>
             <input id="fs-slider" type="range" min="0.9" max="1.5" step="0.05" value={settings.fontScale} onChange={(e) => update({ fontScale: parseFloat(e.target.value) })} />
             <div className="settings__ticks"><span>Smaller</span><span>Larger</span></div>
+          </div>
+
+          <div className="settings__row">
+            <span className="settings__label">Bit, your guide</span>
+            <div className="settings__seg" role="group" aria-label="Bit, your guide">
+              {[[true, 'On'], [false, 'Off']].map(([on, label]) => (
+                <button key={label} type="button" aria-pressed={settings.bit === on} className={settings.bit === on ? 'is-on' : ''} onClick={() => update({ bit: on })}>{label}</button>
+              ))}
+            </div>
           </div>
 
           <button type="button" className="settings__reset" onClick={reset}>Reset to defaults</button>
