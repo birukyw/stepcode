@@ -1,6 +1,6 @@
 import { hasFiles, mergeJava, parseFiles } from './javaFiles.js';
 import { runPython } from './pyRunner';
-import { supabase } from './supabase';
+import { getSupabase } from './supabase';
 
 // In development Vite proxies /api to the local runner. On the deployed site set VITE_API_URL to the
 // runner's address (for example https://stepcode-runner.onrender.com). Without it, only Python (in the browser) works.
@@ -18,6 +18,7 @@ let warmedAt = 0;
 /** The learner's login token, when they are signed in. The runner can require it. */
 async function authHeaders() {
   try {
+    const supabase = await getSupabase();
     if (!supabase) return {};
     const { data } = await supabase.auth.getSession();
     const token = data && data.session ? data.session.access_token : '';

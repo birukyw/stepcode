@@ -1,4 +1,4 @@
-import { supabase } from './supabase';
+import { getSupabase } from './supabase';
 import { migrateProgress } from '../data/progressKeys';
 
 // What is saved to the account: which lessons, quizzes and projects are done, plus the days you
@@ -43,12 +43,14 @@ export function mergeData(a, b) {
 }
 
 export async function loadCloud(userId) {
+  const supabase = await getSupabase();
   const { data, error } = await supabase.from('progress').select('data').eq('user_id', userId).maybeSingle();
   if (error) throw error;
   return data?.data || null;
 }
 
 export async function saveCloud(userId, payload) {
+  const supabase = await getSupabase();
   const { error } = await supabase.from('progress').upsert({ user_id: userId, data: payload, updated_at: new Date().toISOString() });
   if (error) throw error;
 }

@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { supabase, authConfigured } from '../utils/supabase';
+import { getSupabase, authConfigured } from '../utils/supabase';
 import { isProUser } from '../data/plans';
 
 const AuthContext = createContext({
@@ -32,27 +32,33 @@ export function AuthProvider({ children }) {
   const [recovering, setRecovering] = useState(false);
 
   useEffect(() => {
-    if (!supabase) return undefined;
+    if (!authConfigured) return undefined;
     let alive = true;
-    supabase.auth.getSession().then(({ data }) => {
-      if (!alive) return;
-      setUser(data.session?.user ?? null);
-      setLoading(false);
+    let sub = null;
+    getSupabase().then((supabase) => {
+      if (!alive || !supabase) return;
+      supabase.auth.getSession().then(({ data }) => {
+        if (!alive) return;
+        setUser(data.session?.user ?? null);
+        setLoading(false);
+      }).catch(() => { if (alive) setLoading(false); });
+      sub = supabase.auth.onAuthStateChange((event, session) => {
+        setUser(session?.user ?? null);
+        if (event === 'PASSWORD_RECOVERY') setRecovering(true);
+        if (event === 'SIGNED_OUT') setRecovering(false);
+      }).data;
     }).catch(() => { if (alive) setLoading(false); });
-    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
-      setUser(session?.user ?? null);
-      if (event === 'PASSWORD_RECOVERY') setRecovering(true);
-      if (event === 'SIGNED_OUT') setRecovering(false);
-    });
-    return () => { alive = false; sub.subscription.unsubscribe(); };
+    return () => { alive = false; if (sub) sub.subscription.unsubscribe(); };
   }, []);
 
   const signIn = useCallback(async (email, password) => {
+    const supabase = await getSupabase();
     const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
     return { error: friendly(error) };
   }, []);
 
   const signUp = useCallback(async (email, password) => {
+    const supabase = await getSupabase();
     const { data, error } = await supabase.auth.signUp({
       email: email.trim(),
       password,
@@ -65,14 +71,16 @@ export function AuthProvider({ children }) {
     return { error: null, needsConfirm: !data.session };
   }, []);
 
-  const signOut = useCallback(async () => { if (supabase) await supabase.auth.signOut(); }, []);
+  const signOut = useCallback(async () => { const supabase = await getSupabase(); if (supabase) await supabase.auth.signOut(); }, []);
 
   const sendReset = useCallback(async (email) => {
+    const supabase = await getSupabase();
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/login` });
     return { error: friendly(error) };
   }, []);
 
   const updatePassword = useCallback(async (password) => {
+    const supabase = await getSupabase();
     const { error } = await supabase.auth.updateUser({ password });
     if (!error) setRecovering(false);
     return { error: friendly(error) };
@@ -81,6 +89,7 @@ export function AuthProvider({ children }) {
   // Pro is set from the Supabase dashboard (app_metadata). A signed-in session only learns about it when its
   // token is refreshed, so the unlock screen offers a button that refreshes it right away.
   const refreshAccess = useCallback(async () => {
+    const supabase = await getSupabase();
     if (!supabase) return false;
     const { data, error } = await supabase.auth.refreshSession();
     if (error) return false;
