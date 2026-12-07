@@ -1,5 +1,6 @@
 import { Fragment, useState } from 'react';
 import { Icon } from './art/Illustrations';
+import Puzzle from './interactive/Puzzle';
 
 // Small markdown subset used by lesson bodies:
 //   # ## ### headings, paragraphs, - bullets, 1. numbered lists, | tables |
@@ -179,6 +180,7 @@ export default function Markdown({ source, onRunSnippet, nested = false }) {
               </details>
             );
           case 'code': {
+            if (b.lang === 'puzzle') return <Puzzle key={idx} id={b.text.trim()} />;
             if (b.lang === 'quiz') {
               try { return <QuizCard key={idx} data={JSON.parse(b.text)} />; } catch { return null; }
             }

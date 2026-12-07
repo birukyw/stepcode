@@ -18,10 +18,16 @@ export function splitPages(md) {
   let page = '';
   sections.forEach((sec, i) => {
     const title = (sec.match(/^## (.*)/) || [])[1] || '';
+    // An interactive puzzle always gets a page of its own.
+    if (/^Puzzle\b/.test(title)) {
+      if (page) { pages.push(page); page = ''; }
+      pages.push(sec);
+      return;
+    }
     const forceNew = FORCE_NEW.test(title) && !/^Recap/.test(title);
     if (page && (page.length + sec.length > LIMIT || forceNew)) { pages.push(page); page = ''; }
     page += (page ? '\n\n' : '') + sec;
-    if (i === sections.length - 1) pages.push(page);
   });
+  if (page) pages.push(page);
   return pages.length ? pages : [md];
 }
