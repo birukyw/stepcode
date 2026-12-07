@@ -57,7 +57,8 @@ Python: Tracks 1-3 complete (Track 4 not started). Java: Learn Java (J1.1-J1.8 +
 - Project checks for speed use `timed(name, *args, limit=2.5)` (perf_counter; Pyodide has no SIGALRM) inside the check script; see `m2-1/index.js`.
 - Home hero is the editorial one (`HeroArt` floating cards, no pixel scene). Photos (`python-hero.webp`, `java-card.webp`) are full resolution and never pixelated.
 
-## Interactive puzzles (in-lesson)
+## In-lesson interactives (code calls them puzzles)
+- Learners never see the word "puzzle": they are part of the lesson. The frame badge says TRY IT and lead-ins say "Think of it like this:".
 - Every Track 1 (1.1-1.7, except 1.7.7) and Track 2 (2.1-2.6) lesson has one puzzle placed mid-text: a lead-in sentence starting "Think of it like this:" followed by a ```puzzle fence holding the lesson id. No separate interactive mode; no puzzle pages.
 - `src/components/interactive/`: `Puzzle.jsx` (frame: TRY IT badge, goal, hint, reset, solved state in localStorage `stepcode_puzzles_solved`), `registry.js` (lesson id -> config), `puzzles/<module>.jsx` (configs), `puzzles/Tree.jsx` and `Graph.jsx` (drawings).
 - Engines (`engines/`): `slots` (fill blanks; `{id}` in a line is a blank only if it is a key of `slots`), `stepper` (step through with predictions), `reorder` (order cards, Run), `memory` (wire names to objects; steps may relabel objects), `drive` (learner makes each move of an algorithm; `correct` may return a list; `render(state, act)` for clickable pictures; exports `Cells` and `Grid`).
