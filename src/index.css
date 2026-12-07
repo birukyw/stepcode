@@ -2392,3 +2392,8 @@ a.cx-mini:hover { transform: translateY(-3px); box-shadow: 0 -2px 0 0 var(--acce
 .cx-course-hero__art::before { background-size: cover !important; background-position: right center !important; }
 .cx-course-hero--python .cx-course-hero__art, .cx-course-hero--further .cx-course-hero__art,
 .cx-course-hero--java .cx-course-hero__art, .cx-course-hero--java-further .cx-course-hero__art { background: none; }
+
+/* While a page or a lesson's text is downloading */
+.page-loading { min-height: 60vh; display: flex; align-items: center; justify-content: center; }
+.page-loading__dot { width: 14px; height: 14px; background: var(--accent); animation: termFlash 0.9s steps(2) infinite; }
+.lesson-loading p { color: var(--dim); font-family: var(--font-pixel); }

@@ -13,7 +13,7 @@ Python runs in the browser: Pyodide 0.26.4 in a Web Worker (`public/py-worker.js
 ## Content
 - `src/data/curriculum.js`: course outline (4 tracks, 22 modules, 115 lesson titles). Titles only.
 - `src/content/lessons/<module>/`: one `.md` per lesson (+ `project.md`) and an `index.js` with starters, `quiz`, `project` (starter + Python `checks`).
-- `src/content/lessons/index.js` registers modules. Lessons without content show "Coming soon".
+- `src/content/lessons/index.js` registers modules as lazy loaders: each module's text is its own chunk, downloaded when one of its pages opens (`useContent(moduleId, trackId)`, `lessonFrom`). What exists comes from `manifest.json` (`lessonWritten`, `moduleInfo`, `finalInfo`), written by `node tools/build-manifest.mjs` (runs before every `npm run build`; run it by hand after adding a lesson, quiz, project or final). Lessons without content show "Coming soon". Pages other than Home are lazy routes, so the first download stays small for phones.
 - Snippets that need real threads or processes are fenced ```python local (shows "Copy code" instead of "Open in editor"). Top-level `asyncio.run(...)` works in the editor: `public/py-worker.js` rewrites it to `await` and runs such programs through `_stepcode_run_async`.
 - Markdown subset: see `src/components/Markdown.jsx` (callouts `> **Tip:**`, folded `+++ Title ... +++`, ```python error, ```text output).
 - Project checks run through `src/utils/checkHarness.js` (helpers: `ns`, `out`, `check`, `close`, `run_with_inputs`).

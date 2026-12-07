@@ -1,4 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+
+// The playable lesson parts carry every TRY THIS config, so they load after the rest of the home page.
+const InsideLesson = lazy(() => import('../components/home/InsideLesson'));
 import { Link } from 'react-router-dom';
 import Bit from '../components/art/Bit';
 import Ambient from '../components/art/Ambient';
@@ -6,7 +9,7 @@ import LiveHero from '../components/home/LiveHero';
 import TopicTicker from '../components/home/TopicTicker';
 import TryIt from '../components/home/TryIt';
 import DemoShot from '../components/home/DemoShot';
-import InsideLesson from '../components/home/InsideLesson';
+
 import { COURSES, getCourse } from '../data/curriculum';
 import { courseStats, siteStats } from '../data/availability';
 import useTitle from '../utils/useTitle';
@@ -184,7 +187,7 @@ export default function Home() {
         </div>
       </section>
 
-      <InsideLesson />
+      <Suspense fallback={<section className="cx-sec" id="inside" style={{ minHeight: 480 }} />}><InsideLesson /></Suspense>
 
       <TryIt />
 

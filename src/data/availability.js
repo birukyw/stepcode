@@ -1,12 +1,12 @@
 // What content actually exists. The curriculum lists every planned lesson; only some have been written.
 // Everything that shows counts or "Coming soon" labels goes through here, so the site never advertises
 // lessons that are not there yet.
-import { getLessonContent } from '../content/lessons';
+import { lessonWritten } from '../content/lessons';
 
 const readyCache = new Map();
 
 export function lessonReady(lesson) {
-  if (!readyCache.has(lesson.id)) readyCache.set(lesson.id, !!getLessonContent(lesson.id));
+  if (!readyCache.has(lesson.id)) readyCache.set(lesson.id, lessonWritten(lesson.id));
   return readyCache.get(lesson.id);
 }
 

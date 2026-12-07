@@ -7,7 +7,7 @@ import { getModule, courseOfModule, courseLanguage } from '../data/curriculum';
 import { buildSequence, afterUrl, courseHome } from '../data/flow';
 import { xpSummary, XP, XP_PER_LEVEL } from '../data/xp';
 import { getStreak } from '../utils/activity';
-import { getLessonContent, getModuleContent, getTrackFinal } from '../content/lessons';
+import { finalInfo, lessonFrom, useContent } from '../content/lessons';
 import Markdown from '../components/Markdown';
 import IdePanel from '../components/IdePanel';
 import { Icon } from '../components/art/Illustrations';
@@ -34,7 +34,7 @@ const store = {
 
 export default function LessonPage() {
   const params = useParams();
-  const finalDef = params.trackId ? getTrackFinal(params.trackId) : null;
+  const finalDef = params.trackId ? finalInfo(params.trackId) : null;
   const moduleId = finalDef ? finalDef.moduleId : params.moduleId;
   const lessonIndex = params.lessonIndex;
   const isProject = !!useMatch('/project/:moduleId') || !!finalDef;
@@ -45,12 +45,15 @@ export default function LessonPage() {
   const mod = getModule(moduleId);
   const idx = parseInt(lessonIndex, 10);
   const lesson = isProject ? null : mod?.lessons?.[idx];
-  const project = finalDef ? finalDef.project : isProject ? getModuleContent(moduleId)?.project : null;
-  const content = useMemo(() => (isProject ? project : lesson ? getLessonContent(lesson.id) : null), [isProject, project, lesson]);
+  // The lesson text arrives with its module's download (undefined while it is on the way).
+  const data = useContent(finalDef ? moduleId : params.moduleId, finalDef ? params.trackId : undefined);
+  const loadingContent = data === undefined;
+  const project = isProject ? data?.project : null;
+  const content = useMemo(() => (isProject ? project : lesson ? lessonFrom(data, lesson.id) : null), [isProject, project, lesson, data]);
 
   const entryId = finalDef ? `${params.trackId}-final` : isProject ? `${moduleId}-project` : lesson?.id;
   const progressKey = finalDef ? `${params.trackId}-final` : isProject ? `${moduleId}-project` : lessonKey(lesson?.id);
-  const title = isProject ? project?.title : lesson?.title;
+  const title = isProject ? (project?.title || finalDef?.title) : lesson?.title;
   useTitle(title);
 
   const courseLang = courseLanguage(moduleId);
@@ -90,7 +93,7 @@ export default function LessonPage() {
     setOutput('');
     setTab('lesson');
     setPage(0);
-  }, [entryId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [entryId, !!content]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { document.querySelector('.lesson-article')?.scrollTo(0, 0); }, [page, entryId]);
 
@@ -185,6 +188,8 @@ export default function LessonPage() {
       <div className="lesson-article__inner">
         {content ? (
           <Markdown source={pages[page] || ''} onRunSnippet={openSnippet} />
+        ) : loadingContent ? (
+          <div className="article lesson-loading" aria-busy="true"><h1>{title}</h1><p>Loading the lesson…</p></div>
         ) : (
           <div className="article">
             <h1>{title}</h1>

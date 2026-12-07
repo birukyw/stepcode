@@ -3,7 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { AppContext } from '../App';
 import { getModule } from '../data/curriculum';
 import { buildSequence, afterUrl, courseHome } from '../data/flow';
-import { getModuleContent } from '../content/lessons';
+import { useContent } from '../content/lessons';
 import { Icon } from '../components/art/Illustrations';
 import Bit from '../components/art/Bit';
 import Reward from '../components/Reward';
@@ -18,7 +18,8 @@ export default function QuizPage() {
   const navigate = useNavigate();
   const { progress, completeLesson } = useContext(AppContext);
   const mod = getModule(moduleId);
-  const quiz = getModuleContent(moduleId)?.quiz;
+  const content = useContent(moduleId);
+  const quiz = content?.quiz;
   useTitle(mod ? `${mod.title} quiz` : 'Quiz');
   const seq = useMemo(() => buildSequence(), []);
   const at = seq.findIndex((e) => e.url === `/quiz/${moduleId}`);
@@ -31,6 +32,7 @@ export default function QuizPage() {
   const [finished, setFinished] = useState(false);
   const [reward, setReward] = useState(null);
 
+  if (mod && content === undefined) return <main className="lesson-loading" aria-busy="true"><p>Loading the quiz…</p></main>;
   if (!mod || !quiz) {
     return <div className="notfound"><h1>Quiz not found</h1><Link to="/python" className="btn btn--primary">Back to course</Link></div>;
   }

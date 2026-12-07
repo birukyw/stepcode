@@ -1,6 +1,6 @@
 import { lessonKey } from './progressKeys';
 import { COURSES, getCourse, courseOfModule } from './curriculum';
-import { getLessonContent, getModuleContent, getTrackFinal } from '../content/lessons';
+import { lessonWritten, moduleInfo, finalInfo } from '../content/lessons';
 
 // Ordered list of everything a learner can open, so Next/Previous work across lessons, quizzes, projects and finals.
 // With a language and no slug, the sequence covers every course in that language (Learn then Speak).
@@ -10,17 +10,17 @@ export function buildSequence(slug, language) {
   courses.flatMap((c) => c.sections).forEach((section) => {
     section.modules.forEach((mod) => {
       mod.lessons.forEach((lesson, index) => {
-        if (getLessonContent(lesson.id)) {
+        if (lessonWritten(lesson.id)) {
           seq.push({ kind: 'lesson', moduleId: mod.id, index, id: lesson.id, title: lesson.title, url: `/lesson/${mod.id}/${index}`, key: lessonKey(lesson.id) });
         }
       });
-      const extra = getModuleContent(mod.id);
+      const extra = moduleInfo(mod.id);
       if (extra?.quiz) seq.push({ kind: 'quiz', moduleId: mod.id, id: `${mod.id}-quiz`, title: 'Module quiz', url: `/quiz/${mod.id}`, key: `${mod.id}-quiz` });
-      if (extra?.project) seq.push({ kind: 'project', moduleId: mod.id, id: `${mod.id}-project`, title: extra.project.title, url: `/project/${mod.id}`, key: `${mod.id}-project` });
+      if (extra?.project) seq.push({ kind: 'project', moduleId: mod.id, id: `${mod.id}-project`, title: extra.project, url: `/project/${mod.id}`, key: `${mod.id}-project` });
     });
-    const fin = section.final && getTrackFinal(section.final.id);
+    const fin = section.final && finalInfo(section.final.id);
     if (fin) {
-      seq.push({ kind: 'final', moduleId: fin.moduleId, id: `${section.final.id}-final`, title: fin.project.title, url: `/final/${section.final.id}`, key: `${section.final.id}-final` });
+      seq.push({ kind: 'final', moduleId: fin.moduleId, id: `${section.final.id}-final`, title: fin.title, url: `/final/${section.final.id}`, key: `${section.final.id}-final` });
     }
   });
   return seq;

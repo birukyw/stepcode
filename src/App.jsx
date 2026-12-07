@@ -1,21 +1,26 @@
 import { migrateProgress } from './data/progressKeys';
-import { useState, useEffect, useRef, createContext } from 'react';
+import { useState, useEffect, useRef, createContext, lazy, Suspense } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Home from './pages/Home';
-import CoursePage from './pages/CoursePage';
 import Companion from './components/Companion';
 import { SettingsProvider } from './components/Settings';
 import { recordActivity } from './utils/activity';
-import LessonPage from './pages/LessonPage';
-import QuizPage from './pages/QuizPage';
-import Login from './pages/Login';
 import ProPage from './pages/ProPage';
-import PuzzlesPage from './pages/PuzzlesPage';
 import ProGate from './components/ProGate';
 import NotFound from './pages/NotFound';
 import Footer from './components/Footer';
-import { PrivacyPage, TermsPage, ContactPage } from './pages/LegalPage';
+
+// Only the home page is in the first download. Every other page (and the code editor it brings) loads
+// when it is first opened, so phones on slow connections see the site quickly.
+const CoursePage = lazy(() => import('./pages/CoursePage'));
+const LessonPage = lazy(() => import('./pages/LessonPage'));
+const QuizPage = lazy(() => import('./pages/QuizPage'));
+const Login = lazy(() => import('./pages/Login'));
+const PuzzlesPage = lazy(() => import('./pages/PuzzlesPage'));
+const PrivacyPage = lazy(() => import('./pages/LegalPage').then((m) => ({ default: m.PrivacyPage })));
+const TermsPage = lazy(() => import('./pages/LegalPage').then((m) => ({ default: m.TermsPage })));
+const ContactPage = lazy(() => import('./pages/LegalPage').then((m) => ({ default: m.ContactPage })));
 import { useAuth } from './components/AuthProvider';
 import { readLocal, writeLocal, clearLocal, mergeData, loadCloud, saveCloud } from './utils/cloudSync';
 
@@ -94,6 +99,7 @@ export default function App() {
         {/* Render top navbar on catalog and track pages */}
         {!isLessonPage && <Navbar />}
 
+        <Suspense fallback={<main className="page-loading" aria-busy="true"><span className="page-loading__dot" /></main>}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
@@ -112,6 +118,7 @@ export default function App() {
           <Route path="/contact" element={<ContactPage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
+        </Suspense>
         {!isLessonPage && <Footer />}
         <Companion />
       </div>
