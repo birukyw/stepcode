@@ -358,7 +358,11 @@ const SECTIONS = [
           },
           {
             "id": "2.6.4",
-            "title": "2D Dynamic Programming: Knapsack, Grids & Edit Distance"
+            "title": "2D Dynamic Programming: Grids & Knapsack"
+          },
+          {
+            "id": "2.6.6",
+            "title": "String DP: Longest Common Subsequence & Edit Distance"
           }
         ]
       }

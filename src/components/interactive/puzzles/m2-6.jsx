@@ -12,6 +12,19 @@ const newReach = (s) => {
   return out;
 };
 
+/* ---------- 2.6.6 LCS table ---------- */
+const LA = 'BAC';
+const LB = 'ABC';
+const LCS = (() => {
+  const t = Array.from({ length: LA.length + 1 }, () => Array(LB.length + 1).fill(0));
+  for (let i = 1; i <= LA.length; i += 1) for (let j = 1; j <= LB.length; j += 1) {
+    t[i][j] = LA[i - 1] === LB[j - 1] ? t[i - 1][j - 1] + 1 : Math.max(t[i - 1][j], t[i][j - 1]);
+  }
+  return t;
+})();
+const LCELLS = [];
+for (let i = 1; i <= LA.length; i += 1) for (let j = 1; j <= LB.length; j += 1) LCELLS.push([i, j]);
+
 /* ---------- 2.6.1 four queens ---------- */
 const N = 4;
 const safe = (cols, r, c) => cols.every((q, i) => q !== c && Math.abs(q - c) !== Math.abs(i - r));
@@ -63,6 +76,46 @@ const TODO = [];
 for (let r = 1; r < ROWS; r += 1) for (let c = 1; c < COLS; c += 1) if (`${r},${c}` !== BLOCK) TODO.push([r, c]);
 
 export default {
+  '2.6.6': {
+    engine: 'drive',
+    kind: 'Be the table',
+    title: 'Fill the LCS grid',
+    goal: 'Fill the longest-common-subsequence table for BAC (rows) and ABC (columns), one cell at a time. The corner holds the answer.',
+    prompt: 'Same letters? Take the diagonal (up-left) and add 1. Different letters? Take the bigger of up and left.',
+    hint: 'Row 0 and column 0 are the empty prefix: always 0.',
+    win: 'The corner says 2: BAC and ABC share a subsequence of length 2 (AC, or BC). Each cell took one look at its neighbours: O(n · m).',
+    init: () => ({ k: 0 }),
+    actions: (s) => {
+      const [i, j] = LCELLS[s.k]; const v = LCS[i][j];
+      const opts = [v, v + 1, Math.max(0, v - 1)].filter((x, n, a) => a.indexOf(x) === n);
+      return ((i + j) % 2 ? opts : [...opts].reverse()).map((x) => ({ id: String(x), label: String(x) }));
+    },
+    correct: (s) => { const [i, j] = LCELLS[s.k]; return String(LCS[i][j]); },
+    apply: (s) => ({ k: s.k + 1 }),
+    done: (s) => (s.k === LCELLS.length ? `LCS length ${LCS[LA.length][LB.length]}` : null),
+    why: (s) => {
+      const [i, j] = LCELLS[s.k];
+      return LA[i - 1] === LB[j - 1]
+        ? `${LA[i - 1]} = ${LB[j - 1]}: diagonal ${LCS[i - 1][j - 1]} + 1.`
+        : `${LA[i - 1]} ≠ ${LB[j - 1]}: the bigger of up (${LCS[i - 1][j]}) and left (${LCS[i][j - 1]}).`;
+    },
+    status: (s) => (s.k < LCELLS.length ? `cell: ${LA.slice(0, LCELLS[s.k][0])} vs ${LB.slice(0, LCELLS[s.k][1])}` : ''),
+    render: (s) => {
+      const filled = new Set(LCELLS.slice(0, s.k).map(([i, j]) => `${i},${j}`));
+      const now = s.k < LCELLS.length ? LCELLS[s.k].join(',') : null;
+      const head = [{ text: '' }, { text: '·', cls: 'is-given' }, ...LB.split('').map((c) => ({ text: c, cls: 'is-given' }))];
+      const rows = Array.from({ length: LA.length + 1 }, (_, i) => [
+        { text: i ? LA[i - 1] : '·', cls: 'is-given' },
+        ...Array.from({ length: LB.length + 1 }, (_, j) => {
+          if (i === 0 || j === 0) return { text: 0, cls: 'is-block' };
+          const key = `${i},${j}`;
+          if (key === now) return { text: '?', cls: 'is-now' };
+          return filled.has(key) ? { text: LCS[i][j], cls: 'is-lit' } : { text: '' };
+        }),
+      ]);
+      return <Grid cells={[head, ...rows]} />;
+    },
+  },
   '2.6.5': {
     engine: 'drive',
     kind: 'Be the table',
