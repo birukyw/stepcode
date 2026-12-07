@@ -898,7 +898,7 @@ a.cx-rowbtn:hover { border-color: var(--edge); color: var(--text); }
 /* ═══ Motion over the photo banners (stepped, so it feels like pixels refreshing) ═══ */
 .cx-course-hero__art { overflow: hidden; background-image: none !important; }
 .cx-course-hero__art::before { content: ''; position: absolute; inset: -4%; background-position: center; background-size: cover; background-repeat: no-repeat; image-rendering: auto; animation: kenburns 40s ease-in-out infinite alternate; }
-.cx-course-hero__art::before { background-image: url('/images/banner-python.png'); image-rendering: pixelated; }
+.cx-course-hero__art::before { background-image: url('/images/banner-python-wide.png'); image-rendering: pixelated; }
 .cx-card__art--java::after, .cx-card__art--python::after { animation: kenburns 34s ease-in-out infinite alternate; inset: -3%; image-rendering: auto; }
 @keyframes kenburns { from { transform: translate(-1.2%, 0.4%) scale(1.01); } to { transform: translate(1.2%, -0.8%) scale(1.05); } }
 
@@ -1582,7 +1582,7 @@ pre { max-width: 100%; overflow-x: auto; }
 
 /* Java course heroes reuse the Java photo */
 .cx-course-hero--java .cx-course-hero__art::before,
-.cx-course-hero--java-further .cx-course-hero__art::before { background-image: url('/images/banner-java-dsa.png'); background-position: center 40%; }
+.cx-course-hero--java-further .cx-course-hero__art::before { background-image: url('/images/banner-java-dsa-wide.png'); background-position: center 40%; }
 .cx-course-hero--java-further .cx-course-hero__art { filter: hue-rotate(-25deg) saturate(1.1); }
 
 /* Honest availability labels: unwritten courses and modules say so */
@@ -2298,8 +2298,8 @@ pre { max-width: 100%; overflow-x: auto; }
 @media (max-width: 860px) { .inside__wrap { grid-template-columns: 1fr; } }
 
 /* Pixel banners (tools/pixel-banners.py) on the course pages */
-.cx-course-hero--java .cx-course-hero__art::before { background-image: url('/images/banner-java.png'); }
-.cx-course-hero--further .cx-course-hero__art::before { background-image: url('/images/banner-python-dsa.png'); }
+.cx-course-hero--java .cx-course-hero__art::before { background-image: url('/images/banner-java-wide.png'); }
+.cx-course-hero--further .cx-course-hero__art::before { background-image: url('/images/banner-python-dsa-wide.png'); }
 .cx-course-hero--further .cx-course-hero__art, .cx-course-hero--java-further .cx-course-hero__art { filter: none; }
 .cx-course-hero__art::before { image-rendering: pixelated; }
 
@@ -2388,3 +2388,7 @@ a.cx-mini:hover { transform: translateY(-3px); box-shadow: 0 -2px 0 0 var(--acce
 .ide__ftab .ide__fx:hover { color: var(--red); }
 .ide__fadd { padding: 4px 9px; border: 1px dashed var(--border-2, var(--border)); background: none; color: var(--accent); font-family: var(--font-mono); font-size: 12px; cursor: pointer; }
 .ide__fname { width: 130px; padding: 4px 6px; font-family: var(--font-mono); font-size: 12.5px; color: var(--text); background: var(--bg); border: 1px solid var(--accent); }
+/* Course header: the wide pixel banner fills the header (scene on the right), no flat colour boxes */
+.cx-course-hero__art::before { background-size: cover !important; background-position: right center !important; }
+.cx-course-hero--python .cx-course-hero__art, .cx-course-hero--further .cx-course-hero__art,
+.cx-course-hero--java .cx-course-hero__art, .cx-course-hero--java-further .cx-course-hero__art { background: none; }
