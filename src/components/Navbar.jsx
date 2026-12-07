@@ -40,17 +40,20 @@ export default function Navbar() {
   const seq = useMemo(() => buildSequence(), []);
   const xp = xpSummary(progress, seq);
   const streak = getStreak();
+  const { user } = useAuth();
+  // A first-time visitor has nothing to show yet: the XP and streak counter appears once there is progress.
+  const showStats = !!user || xp.earned > 0 || streak > 0;
   return (
     <header className="topnav">
       <Link to="/" className="topnav__brand" aria-label="StepCode home">
         <Bit mood="idle" size={30} />
         <span className="wordmark">StepCode</span>
       </Link>
-      <Link to="/python" className="stats" title={`${xp.earned} of ${xp.total} XP earned`}>
+      {showStats && <Link to="/python" className="stats" title={`${xp.earned} of ${xp.total} XP earned`}>
         <span className="stats__item stats__item--streak" title="Day streak"><Icon name="flame" size={18} />{streak}</span>
         <span className="stats__item stats__item--xp"><Icon name="bolt" size={18} />{xp.earned}</span>
         <LevelRing level={xp.level} pct={xp.intoLevel} size={34} stroke={3.5} />
-      </Link>
+      </Link>}
       <AccountButton />
       <SettingsButton />
     </header>

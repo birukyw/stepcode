@@ -1432,7 +1432,7 @@ pre { max-width: 100%; overflow-x: auto; }
   .stats__item--streak { display: none; }
   .stats__item { font-size: 13px; }
   .account { order: 3; gap: 2px; }
-  .account__signup { display: none; }
+  .account__signup { padding: 7px 11px; font-size: 13px; white-space: nowrap; }
   .account__login { padding: 8px 8px; white-space: nowrap; }
   .topnav > .settings { order: 4; }
   .topnav__links { order: 5; flex: 1 0 100%; margin: 0; padding: 4px 0 0; gap: 2px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; border-top: 1px solid var(--edge-2); }
