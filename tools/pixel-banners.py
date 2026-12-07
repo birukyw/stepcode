@@ -54,10 +54,10 @@ def sky(colors, stars=(), star=(255, 236, 170)):
     return img
 
 
-# ------------------------------------------------------------------ wizard snakes
+# ------------------------------------------------------------------ pythons
 BLUE, BLUE2 = (58, 112, 204), (38, 80, 160)
 YEL, YEL2 = (255, 216, 77), (214, 160, 20)
-HAT_BLUE, HAT_YEL = (92, 60, 190), (36, 96, 70)
+SHELL, SHELL2 = (250, 244, 228), (214, 204, 182)
 STAR = (255, 236, 120)
 
 
@@ -65,104 +65,91 @@ def pupil(img, x, y):
     img.putpixel((x, y), INK + (255,))
 
 
-def wizard_snake(img, x, ground, body, belly, facing, hat, hat_height=4, tall=False):
-    """A snake rearing up like a cobra, tail tapering along the ground, a round head with a white eye
-    and one tiny fang, and a pointy wizard hat. facing = 1 looks right, -1 looks left."""
-    f = facing
-    P = lambda dx, dy: (x + f * dx, ground + dy)
-
-    def body_draw(d):
-        d.line([P(-10, 0), P(-7, 0)], fill=body, width=1)                     # the tail tip: thin
-        d.line([P(-7, 0), P(-4, -1)], fill=body, width=2)
-        spine = [P(-4, -1), P(-1, -1), P(1, -3), P(1, -6), P(-1, -8), P(0, -10), P(1, -11)]
-        d.line(spine, fill=body, width=3, joint='curve')
-        for (x0, y0), (x1, y1) in zip(spine, spine[1:]):
-            d.line([(x0, y0 + 1), (x1, y1 + 1)], fill=belly, width=1)         # darker belly line
-        d.line(spine, fill=body, width=1)
-        # head: 6 x 4 with the top corners cut off, so it is round
-        hx0, hx1 = sorted((P(0, 0)[0], P(6, 0)[0]))
-        d.rectangle([hx0, ground - 14, hx1, ground - 11], fill=body)
-        for cx in (hx0, hx1):
-            d.point((cx, ground - 14), fill=(0, 0, 0, 0))
-        d.point((P(6, 0)[0], ground - 11), fill=(0, 0, 0, 0))                 # rounded snout
-    stamp(img, body_draw)
-    img.putpixel((P(5, 0)[0], ground - 10), WHITE + (255,))                    # one tiny fang
-    img.putpixel((P(3, 0)[0], ground - 13), WHITE + (255,))                    # eye white
-    pupil(img, P(4, 0)[0], ground - 13)                                         # pupil, looking ahead
-
-    def hat_draw(d):
-        top = ground - 15
-        d.rectangle([min(P(-1, 0)[0], P(6, 0)[0]), top, max(P(-1, 0)[0], P(6, 0)[0]), top], fill=hat)   # brim
-        for k in range(hat_height):
-            w = max(0, 2 - k // 2)
-            lean = -f * (k // 2)                                                # the tip bends backwards
-            cx = P(2, 0)[0] + lean + (0 if f > 0 else 1)
-            d.rectangle([cx - w, top - 1 - k, cx + w - (1 if w else 0), top - 1 - k], fill=hat)
-    stamp(img, hat_draw)
-    star_x = P(2, 0)[0] + (0 if f > 0 else 1)
-    img.putpixel((star_x, ground - 17), STAR + (255,))
-
-
-def spellbook(img, x, y):
+def snake_head(img, x, y, color, spot, facing=1):
+    """A round 6 x 4 head in Bit's style: white eye with a dark pupil and one tiny white fang."""
     def draw(d):
-        d.rectangle([x, y, x + 9, y + 3], fill=(250, 242, 226))
-        d.rectangle([x + 4, y, x + 5, y + 3], fill=(214, 200, 178))            # the spine
-        d.rectangle([x - 1, y + 4, x + 10, y + 4], fill=(140, 60, 40))         # the cover underneath
+        d.rectangle([x, y, x + 5, y + 3], fill=color)
+        d.point((x, y), fill=(0, 0, 0, 0))
+        d.point((x + 5, y), fill=(0, 0, 0, 0))
+        d.point((x + (5 if facing > 0 else 0), y + 3), fill=(0, 0, 0, 0))     # rounded snout
+        d.point((x + (1 if facing > 0 else 4), y + 2), fill=spot)             # a spot on the cheek
     stamp(img, draw)
-    d = ImageDraw.Draw(img)
-    for ly in (y + 1, y + 2):
-        d.line([x + 1, ly, x + 3, ly], fill=(150, 140, 130))
-        d.line([x + 6, ly, x + 8, ly], fill=(150, 140, 130))
-
-
-def sparkle(img, x, y, c=STAR):
-    d = ImageDraw.Draw(img)
-    for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
-        d.point((x + dx, y + dy), fill=c)
+    ex = x + (3 if facing > 0 else 2)
+    img.putpixel((ex, y + 1), WHITE + (255,))
+    pupil(img, ex + facing, y + 1)
+    img.putpixel((x + (4 if facing > 0 else 1), y + 4), WHITE + (255,))      # the fang
 
 
 def learn_python():
-    """Two apprentice wizard snakes reading a spellbook together."""
-    img = sky([(150, 224, 160), (126, 210, 142), (104, 196, 126)])
+    """A baby python hatching from its egg and saying its very first word."""
+    img = sky([(196, 232, 255), (214, 238, 250), (255, 232, 196)])
     d = ImageDraw.Draw(img)
-    d.rectangle([0, 23, W, H], fill=(64, 150, 90))
-    for x in range(1, W, 4):
-        d.point((x, 22), fill=(64, 150, 90))
-    wizard_snake(img, 12, 22, BLUE, BLUE2, 1, HAT_BLUE)
-    wizard_snake(img, 35, 22, YEL, YEL2, -1, HAT_YEL)
-    spellbook(img, 19, 18)
-    # the spell rising out of the open book: >>> with sparkles around it
-    for gx in (20, 23, 26):
-        for dx, dy in ((0, 0), (1, 1), (0, 2)):
-            d.point((gx + dx, 13 + dy), fill=WHITE)
-    sparkle(img, 24, 9)
-    d.point((20, 10), fill=STAR)
-    d.point((28, 11), fill=STAR)
-    d.point((27, 7), fill=WHITE)
+    d.rectangle([0, 23, W, H], fill=(96, 180, 100))
+    for x in range(1, W, 3):
+        d.point((x, 22), fill=(96, 180, 100))
+    # the nest
+    stamp(img, lambda dd: dd.ellipse([13, 18, 32, 24], fill=(150, 98, 52)))
+    for x in range(14, 32, 3):
+        d.point((x, 20), fill=(112, 70, 34))
+        d.point((x + 1, 22), fill=(184, 128, 70))
+    # the bottom half of the egg, with a zigzag crack along the top
+    def egg(dd):
+        dd.ellipse([17, 10, 28, 22], fill=SHELL)
+        for x in range(17, 29):
+            top = 13 + (x % 2)
+            dd.rectangle([x, 9, x, top], fill=(0, 0, 0, 0))
+        dd.rectangle([26, 15, 27, 20], fill=SHELL2)
+    # the hatchling: yellow with blue spots, neck rising out of the shell
+    stamp(img, lambda dd: dd.rectangle([21, 9, 23, 14], fill=YEL))
+    snake_head(img, 20, 5, YEL, BLUE, 1)
+    stamp(img, egg)
+    d.point((22, 11), fill=BLUE)
+    # the lid of the shell, lying on the grass
+    def lid(dd):
+        dd.ellipse([33, 19, 40, 25], fill=SHELL)
+        for x in range(33, 41):
+            dd.rectangle([x, 19 + (x % 2), x, 19 + (x % 2)], fill=(0, 0, 0, 0))
+    stamp(img, lid)
+    # a speech bubble: "HI!"
+    def bubble(dd):
+        dd.rectangle([29, 1, 41, 7], fill=WHITE)
+        dd.point((29, 1), fill=(0, 0, 0, 0)); dd.point((41, 1), fill=(0, 0, 0, 0))
+        dd.point((29, 7), fill=(0, 0, 0, 0)); dd.point((41, 7), fill=(0, 0, 0, 0))
+        dd.rectangle([28, 7, 29, 8], fill=WHITE)                                  # the tail, pointing at the baby
+    stamp(img, bubble)
+    pixel_text(img, 31, 2, 'HI!', (29, 35, 80))
+    for x, y in ((6, 4), (10, 9), (44, 12), (3, 14)):
+        d.point((x, y), fill=WHITE)
     return img
 
 
 def speak_python():
-    """The same two snakes, now master wizards with tall hats and staffs, conjuring a glowing binary tree."""
-    stars = [(2, 2), (16, 3), (31, 2), (36, 6), (44, 13), (46, 3), (3, 13), (13, 15), (34, 16)]
-    img = sky([(18, 22, 56), (26, 32, 74), (36, 44, 96)], stars)
+    """The grown-up python, whose body is a linked list: node boxes chained together, gliding through the night."""
+    stars = [(2, 2), (9, 5), (15, 1), (22, 4), (30, 2), (37, 6), (44, 3), (46, 9), (5, 9), (26, 8)]
+    img = sky([(18, 22, 56), (24, 30, 70), (32, 40, 88)], stars)
     d = ImageDraw.Draw(img)
-    d.rectangle([0, 23, W, H], fill=(20, 26, 60))
-    nodes = [(23, 2), (18, 7), (28, 7), (20, 12), (26, 12)]
-    for a_, b_ in [(0, 1), (0, 2), (1, 3), (2, 4)]:
-        (x0, y0), (x1, y1) = nodes[a_], nodes[b_]
-        d.line([(x0 + 1, y0 + 1), (x1 + 1, y1 + 1)], fill=(150, 160, 214), width=1)
-    glow = [(255, 255, 255), (124, 108, 255), (124, 108, 255), (126, 240, 216), (255, 216, 77)]
-    for (x, y), c in zip(nodes, glow):
-        stamp(img, lambda dd, x=x, y=y, c=c: dd.rectangle([x, y, x + 2, y + 2], fill=c))
-    # staffs with glowing orbs, planted in front of each wizard
-    for sx, orb in ((18, (126, 240, 216)), (29, (255, 216, 77))):
-        stamp(img, lambda dd, sx=sx, orb=orb: (dd.rectangle([sx, 17, sx, 23], fill=(150, 100, 60)), dd.rectangle([sx - 1, 15, sx + 1, 16], fill=orb)))
-    for k in range(3):                                                         # magic drifting up to the tree
-        d.point((18, 13 - k), fill=(126, 240, 216)) if k < 2 else None
-        d.point((29, 13 - k), fill=(255, 216, 77)) if k < 2 else None
-    wizard_snake(img, 7, 22, BLUE, BLUE2, 1, (60, 40, 140), hat_height=6)
-    wizard_snake(img, 40, 22, YEL, YEL2, -1, (30, 80, 60), hat_height=6)
+    for x in range(0, W, 4):                                                    # a faint grid floor
+        for y in range(21, H, 3):
+            d.point((x, y), fill=(44, 54, 110))
+    d.ellipse([39, 1, 44, 6], fill=(255, 240, 200))
+    nodes = [(5, 16), (12, 13), (19, 16), (26, 13), (33, 16)]
+    # one snake body running through every node, from a thin tail to the neck
+    centres = [(x + 2, y + 2) for x, y in nodes]
+    def body(dd):
+        dd.line([(1, 19), centres[0]], fill=BLUE2, width=1)
+        dd.line(centres + [(39, 14), (40, 12)], fill=BLUE2, width=3, joint='curve')
+    stamp(img, body)
+    for (x0, y0), (x1, y1) in zip(centres, centres[1:]):                  # little arrows: node -> next node
+        mx, my = (x0 + x1) // 2, (y0 + y1) // 2
+        d.point((mx, my), fill=(230, 236, 255))
+    for k, (x, y) in enumerate(nodes):
+        c, c2 = (BLUE, BLUE2) if k % 2 == 0 else (YEL, YEL2)
+        stamp(img, lambda dd, x=x, y=y, c=c: dd.rectangle([x, y, x + 4, y + 4], fill=c))
+        d.rectangle([x + 3, y + 1, x + 3, y + 3], fill=c2)                        # the "next" pointer part
+        d.point((x + 1, y + 2), fill=WHITE)                                       # the value
+    snake_head(img, 38, 8, BLUE, YEL, 1)
+    for x, y in ((45, 10), (46, 13)):                                             # speed lines
+        d.point((x, y), fill=WHITE)
     return img
 
 
@@ -173,17 +160,21 @@ SKINS = [(255, 214, 170), (196, 136, 96), (120, 78, 50)]
 HAIR = [(70, 40, 20), (20, 20, 24), (230, 180, 60)]
 
 
-def mug(x, y, w, h, coffee=True, handle=True):
+def mug(x, y, w, h, coffee=True, handle=True, side='right', big=False, coffee_rows=2):
     def draw(d):
         d.rectangle([x, y, x + w - 1, y + h - 1], fill=CREAM)
         d.rectangle([x + w - 2, y + 1, x + w - 1, y + h - 1], fill=CREAM2)        # shade on the right
         if coffee:
-            d.rectangle([x + 1, y, x + w - 2, y + 1], fill=COFFEE)
+            d.rectangle([x + 1, y, x + w - 2, y + coffee_rows - 1], fill=COFFEE)
         if handle:
+            t = 2 if big else 1                                                  # thickness of the loop
+            reach = 4 if big else 3                                              # how far it sticks out
             top, bottom = (y + 1, y + h - 2) if h < 8 else (y + 2, y + h - 3)
-            d.rectangle([x + w, top, x + w + 2, top], fill=CREAM)
-            d.rectangle([x + w + 2, top, x + w + 2, bottom], fill=CREAM)
-            d.rectangle([x + w, bottom, x + w + 2, bottom], fill=CREAM)
+            x0, x1 = (x + w, x + w + reach - 1) if side == 'right' else (x - reach, x - 1)
+            d.rectangle([x0, top, x1, top], fill=CREAM)                          # top bar
+            d.rectangle([x0, bottom, x1, bottom], fill=CREAM)                    # bottom bar
+            ox = (x1 - t + 1, x1) if side == 'right' else (x0, x0 + t - 1)
+            d.rectangle([ox[0], top, ox[1], bottom], fill=CREAM)                 # the outer side
     return draw
 
 
@@ -215,6 +206,8 @@ FONT = {   # 3 x 5 pixel letters
     'J': ['..#', '..#', '..#', '#.#', '.#.'],
     'A': ['.#.', '#.#', '###', '#.#', '#.#'],
     'V': ['#.#', '#.#', '#.#', '#.#', '.#.'],
+    'H': ['#.#', '#.#', '###', '#.#', '#.#'],
+    '!': ['.#.', '.#.', '.#.', '...', '.#.'],
 }
 HEART = ['.#.#.', '#####', '#####', '.###.', '..#..']
 
@@ -236,49 +229,47 @@ def heart(img, x, y, color=(226, 52, 72)):
 
 
 def learn_java():
-    """A giant coffee mug used as a hot tub, with "I <3 JAVA" printed on it like the I <3 NY shirts."""
+    """A giant coffee mug used as a hot tub, with people bathing in it."""
     img = sky([(232, 140, 70), (220, 122, 58), (206, 108, 48)])
     d = ImageDraw.Draw(img)
     for y in range(3, 22, 5):                                       # wooden planks behind
         d.line([0, y, W, y], fill=(196, 98, 42))
-    d.rectangle([0, 24, W, H], fill=(120, 66, 30))
-    stamp(img, mug(11, 9, 24, 15))                                  # the hot tub
-    heads = [(13, 5), (20, 6), (27, 5)]
-    for i, (bx, by) in enumerate(heads):
+    d.rectangle([0, 23, W, H], fill=(120, 66, 30))
+    stamp(img, mug(11, 11, 24, 12))                                 # the hot tub
+    for i, (bx, by) in enumerate([(13, 7), (20, 8), (27, 7)]):
         stamp(img, bather(bx, by, SKINS[i], HAIR[i], wave_arm=(i == 2)))
         face(img, bx, by)
-    d.rectangle([12, 9, 33, 10], fill=COFFEE)                       # coffee up to their chins
-    # printed on the mug: I <3 on the first line, JAVA on the second
-    ink = (29, 35, 80)
-    pixel_text(img, 17, 12, 'I', ink)
-    heart(img, 21, 12)
-    pixel_text(img, 15, 18, 'JAVA', ink)
-    steam(img, [16, 24, 31], 0, 3)
+    d.rectangle([12, 11, 33, 12], fill=COFFEE)                      # coffee up to their chins
+    steam(img, [16, 24, 31], 0, 5)
     return img
 
 
 def speak_java():
-    stars = [(3, 2), (9, 4), (15, 1), (24, 3), (31, 1), (44, 4), (46, 1), (38, 9), (5, 12)]
+    """A stack of mugs (last in, first out) printed I <3 / JAVA like the I <3 NY shirts, and a diver going in."""
+    stars = [(28, 2), (33, 4), (44, 2), (46, 12), (40, 14), (30, 12)]
     img = sky([(36, 26, 66), (52, 36, 88), (70, 46, 104)], stars)
     d = ImageDraw.Draw(img)
     d.rectangle([0, 24, W, H], fill=(30, 22, 54))
-    # a stack of mugs: the newest one on top is the only one you can reach (last in, first out)
-    for i in range(3):
-        stamp(img, mug(10, 19 - i * 5, 11, 5, coffee=(i == 2), handle=(i == 2)))
+    for i in range(3):                                              # bottom, middle, top
+        top = i == 2
+        stamp(img, mug(6, 18 - i * 6, 18, 6, coffee=top, handle=top, side='left', big=True, coffee_rows=1))
+    ink = (29, 35, 80)
+    pixel_text(img, 10, 7, 'I', ink)
+    heart(img, 15, 7)
+    pixel_text(img, 8, 13, 'JAVA', ink)
     # a ladder and a diving board on the right
     wood = (176, 130, 84)
-    stamp(img, lambda dd: (dd.rectangle([33, 9, 33, 23], fill=wood), dd.rectangle([36, 9, 36, 23], fill=wood),
-                           [dd.rectangle([33, y, 36, y], fill=wood) for y in range(11, 23, 3)],
-                           dd.rectangle([24, 8, 36, 8], fill=(230, 180, 90))))
-    # the diver: hands first, head, swimsuit, legs, flying from the board down to the top mug
-    stamp(img, lambda dd: (dd.point((17, 6), fill=SKINS[1]),
-                           dd.rectangle([18, 4, 19, 5], fill=SKINS[1]),            # head
-                           dd.rectangle([20, 3, 21, 4], fill=(70, 140, 230)),      # swimsuit
-                           dd.rectangle([22, 2, 23, 2], fill=SKINS[1]),            # legs
-                           dd.point((24, 1), fill=SKINS[1])))
-    for x, y in ((26, 4), (27, 2), (25, 6)):                        # motion lines
-        d.point((x, y), fill=(255, 255, 255))
-    steam(img, [13, 18], 6, 7, color=(255, 216, 77))
+    stamp(img, lambda dd: (dd.rectangle([36, 8, 36, 23], fill=wood), dd.rectangle([39, 8, 39, 23], fill=wood),
+                           [dd.rectangle([36, yy, 39, yy], fill=wood) for yy in range(10, 23, 3)],
+                           dd.rectangle([26, 7, 39, 7], fill=(230, 180, 90))))
+    # the diver: hands first, head, swimsuit, legs, from the board down into the top mug
+    stamp(img, lambda dd: (dd.point((19, 4), fill=SKINS[1]),
+                           dd.rectangle([20, 2, 21, 3], fill=SKINS[1]),
+                           dd.rectangle([22, 1, 23, 2], fill=(70, 140, 230)),
+                           dd.rectangle([24, 0, 25, 0], fill=SKINS[1])))
+    for x, y in ((27, 3), (26, 5)):
+        d.point((x, y), fill=WHITE)
+    steam(img, [10, 16], 3, 4, color=(255, 216, 77))
     return img
 
 
