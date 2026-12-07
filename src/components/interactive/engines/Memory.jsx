@@ -2,7 +2,8 @@ import { useLayoutEffect, useRef, useState } from 'react';
 
 // Memory pointer canvas. Names (labels) on the left, objects on the right, arrows between them.
 // config: { code: [lines], names: [..], objects: [{ id, label, sub }],
-//           steps: [{ line, expect: { name: objectId }, explain }] }
+//           steps: [{ line, expect: { name: objectId }, explain, labels?: { objectId: { label, sub } } }] }
+// A step's labels show how objects look after its line ran (a list that was appended to, a copy that now exists).
 // After each line runs, the learner wires each name to the object it now points at, then presses Check.
 
 export default function Memory({ config, onSolve, onMood }) {
@@ -16,6 +17,7 @@ export default function Memory({ config, onSolve, onMood }) {
   const objRefs = useRef({});
   const step = config.steps[k];
   const done = k >= config.steps.length;
+  const shown = config.steps[Math.min(k, config.steps.length - 1)].labels || {};
   const visibleNames = config.names.filter((n) => config.steps.slice(0, Math.min(k + 1, config.steps.length)).some((s) => n in s.expect));
 
   useLayoutEffect(() => {
@@ -71,8 +73,8 @@ export default function Memory({ config, onSolve, onMood }) {
           {config.objects.map((o) => (
             <button key={o.id} type="button" ref={(el) => { objRefs.current[o.id] = el; }}
               className={`memory__obj ${sel ? 'is-target' : ''}`} onClick={() => clickObj(o.id)}>
-              <span className="memory__val">{o.label}</span>
-              {o.sub && <span className="memory__id">{o.sub}</span>}
+              <span className="memory__val">{{ ...o, ...shown[o.id] }.label}</span>
+              {{ ...o, ...shown[o.id] }.sub && <span className="memory__id">{{ ...o, ...shown[o.id] }.sub}</span>}
             </button>
           ))}
         </div>

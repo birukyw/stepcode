@@ -2139,3 +2139,20 @@ pre { max-width: 100%; overflow-x: auto; }
 .pixgrid__cell { width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono, monospace); font-size: 13px; color: var(--accent-ink); background: var(--surface-2); }
 .pixgrid__cell.is-want { outline: 2px dashed var(--line-2); outline-offset: -3px; }
 .pixgrid__cell.is-on { background: var(--accent); outline: none; }
+
+/* Trains (1.4.1) */
+.trains { display: grid; gap: 8px; width: 100%; }
+.train { display: flex; flex-wrap: wrap; gap: 4px; }
+.train__car { display: flex; flex-direction: column; align-items: center; min-width: 58px; padding: 6px 6px 4px; background: var(--surface-2); box-shadow: 0 -2px 0 0 var(--edge-2), 0 2px 0 0 var(--edge-2), -2px 0 0 0 var(--edge-2), 2px 0 0 0 var(--edge-2); }
+.train__car b { font-family: var(--font-mono, monospace); font-size: 12.5px; font-weight: 500; color: var(--text); }
+.train__car small { font-family: var(--font-pixel); font-size: 11px; color: var(--dim); }
+.train__car.is-pick { background: var(--accent); }
+.train__car.is-pick b, .train__car.is-pick small { color: var(--accent-ink); }
+
+/* Slice cut points (1.4.2) */
+.cuts { display: flex; justify-content: center; padding: 10px 0 4px; }
+.cuts__ch { position: relative; display: flex; align-items: center; justify-content: center; width: 30px; height: 34px; margin-top: 16px; font-family: var(--font-mono, monospace); font-size: 16px; color: var(--text); background: var(--surface-2); border-left: 2px solid var(--edge-2); }
+.cuts__ch.is-in { background: var(--accent); color: var(--accent-ink); }
+.cuts__ch i { position: absolute; left: -7px; top: -18px; font-family: var(--font-pixel); font-size: 11px; font-style: normal; color: var(--dim); }
+.cuts__ch i.is-cut { color: var(--accent); }
+.cuts__end { width: 4px; background: none; }
