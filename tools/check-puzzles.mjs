@@ -42,6 +42,17 @@ for (const [id, p] of Object.entries(PUZZLES)) {
         if (s.line < 0 || s.line >= p.code.length) fail(id, `step ${k} line out of range`);
         if (s.ask && (s.ask.answer < 0 || s.ask.answer >= s.ask.options.length)) fail(id, `step ${k} answer index out of range`);
       });
+    } else if (p.engine === 'drive') {
+      // play the algorithm's own moves: they must always be on offer and must finish the puzzle
+      let st = p.init();
+      if (p.done(st)) fail(id, 'already finished at the start');
+      let n = 0;
+      while (!p.done(st) && n < 500) {
+        const mv = p.correct(st);
+        if (!p.actions(st).some((a) => a.id === mv)) { fail(id, `move ${mv} is not offered at step ${n}`); break; }
+        st = p.apply(st, mv); n += 1;
+      }
+      if (!p.done(st)) fail(id, 'never finishes'); else if (process.env.SHOW) console.log(`     ${id} ends after ${n} moves: ${p.done(st)}`);
     } else if (p.check) {
       const r = p.check(p.solution);
       if (!r) fail(id, 'solution does not solve it');
