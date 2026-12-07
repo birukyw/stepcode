@@ -7,7 +7,8 @@ import m16 from './puzzles/m1-6';
 import m17 from './puzzles/m1-7';
 import m21 from './puzzles/m2-1';
 import m22 from './puzzles/m2-2';
+import m23 from './puzzles/m2-3';
 
 // Lesson id -> puzzle config. Track 1 (Foundations) and Track 2 (DSA) are covered module by module.
 // Note: the design playbook numbers DSA as Track 3; on StepCode it is Track 2 (lessons 2.x.y).
-export const PUZZLES = { ...m11, ...m12, ...m13, ...m14, ...m15, ...m16, ...m17, ...m21, ...m22 };
+export const PUZZLES = { ...m11, ...m12, ...m13, ...m14, ...m15, ...m16, ...m17, ...m21, ...m22, ...m23 };
