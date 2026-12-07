@@ -10,6 +10,7 @@ import LessonPage from './pages/LessonPage';
 import QuizPage from './pages/QuizPage';
 import Login from './pages/Login';
 import ProPage from './pages/ProPage';
+import PuzzlesPage from './pages/PuzzlesPage';
 import ProGate from './components/ProGate';
 import NotFound from './pages/NotFound';
 import Footer from './components/Footer';
@@ -103,6 +104,7 @@ export default function App() {
           <Route path="/project/:moduleId" element={<ProGate kind="project"><LessonPage /></ProGate>} />
           <Route path="/final/:trackId" element={<ProGate kind="final"><LessonPage /></ProGate>} />
           <Route path="/quiz/:moduleId" element={<ProGate kind="quiz"><QuizPage /></ProGate>} />
+          <Route path="/puzzles" element={<PuzzlesPage />} />
           <Route path="/pro" element={<ProPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="/terms" element={<TermsPage />} />
