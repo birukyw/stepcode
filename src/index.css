@@ -2363,3 +2363,15 @@ a.cx-mini:hover { transform: translateY(-3px); box-shadow: 0 -2px 0 0 var(--acce
 .pz__modal { position: fixed; inset: 0; z-index: 80; display: flex; align-items: flex-start; justify-content: center; padding: 70px 16px 24px; overflow-y: auto; background: rgba(4, 6, 14, 0.72); }
 .pz__sheet { width: min(820px, 100%); padding: 16px; background: var(--bg); box-shadow: 0 -2px 0 0 var(--edge), 0 2px 0 0 var(--edge), -2px 0 0 0 var(--edge), 2px 0 0 0 var(--edge); }
 .pz__sheet-btns { display: flex; gap: 8px; }
+
+/* Pixel banners must not be zoomed or panned: fractional moves smear the pixel edges */
+.cx-course-hero__art::before { animation: none !important; transform: none !important; inset: 0 !important; image-rendering: pixelated; }
+/* Show the whole pixel icon on the right of the course header, on its own flat background colour */
+.cx-course-hero__art::before { background-size: auto 100% !important; background-position: right center !important; background-repeat: no-repeat; }
+.cx-course-hero--python .cx-course-hero__art { background: rgb(72, 178, 104); }
+.cx-course-hero--further .cx-course-hero__art { background: rgb(29, 35, 80); }
+.cx-course-hero--java .cx-course-hero__art { background: rgb(214, 128, 64); }
+.cx-course-hero--java-further .cx-course-hero__art { background: rgb(59, 42, 92); }
+.cx-course-hero__art .amb { display: none; }
+.cx-course-hero__art::before { background-size: auto 78% !important; background-position: right 4% center !important; }
+.cx-course-hero::before { background: linear-gradient(90deg, rgba(4, 8, 20, 0.9) 0%, rgba(4, 8, 20, 0.7) 38%, rgba(4, 8, 20, 0) 58%) !important; }
