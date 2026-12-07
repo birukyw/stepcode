@@ -5,7 +5,7 @@ import { useSettings } from './Settings';
 
 // Bit, the purple guide. He is helpful, not chatty:
 // - he greets once per kind of page (home, course, lesson...), the first time you see it;
-// - on catalog pages he comments on at most a few sections (sections opt in with data-say="bit|text");
+// - on catalog pages he comments on at most one section (sections opt in with data-say="bit|text");
 // - inside lessons and projects, and on phones, he only talks when you tap him;
 // - the bubble never takes clicks, and he can be switched off in Settings.
 // Drag him anywhere; double-click sends him back to his corner.
@@ -53,7 +53,7 @@ const TIPS = {
   ],
 };
 
-const MAX_COMMENTS = 3;
+const MAX_COMMENTS = 1;
 const KEY_POS = 'stepcode_guide_pos';
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },

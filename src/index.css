@@ -1726,3 +1726,77 @@ pre { max-width: 100%; overflow-x: auto; }
 .legal__contact li { display: flex; gap: 16px; align-items: baseline; padding: 14px 18px; background: var(--surface); border: 1.5px solid var(--edge-2); border-radius: var(--radius-sm); }
 .legal__contact span { min-width: 80px; color: var(--dim); font-size: 14px; }
 @media (max-width: 820px) { .legal { padding: 36px 16px 16px; } }
+
+/* ═══════════════════════════════════════════════════════════════════
+   Restrained pixel: a mature, polished base with pixel only as accents.
+   Pixel font: the wordmark, the "Become a ..." typer and small numbers (level, chapter, progress).
+   Everything else: Bricolage Grotesque headings, rounded surfaces, thin borders.
+   The one pixel nod on controls: a solid "key" shadow under primary buttons that presses in.
+   ═══════════════════════════════════════════════════════════════════ */
+h1, h2, h3, .cx-panel__title, .cx-card-side h3, .cx-track__head h2, .reward__card h2, .qcard__label, .settings__pop h3,
+.buddies__name, .cx-final-card h3, .cx-next h3, .auth__card h1, .cx-card__body h3 {
+  font-family: var(--font-display); letter-spacing: -0.02em; font-variant-ligatures: normal;
+}
+h1 { font-weight: 800; }
+h2, h3, .cx-panel__title, .cx-card__body h3 { font-weight: 700; }
+.cx-hero h1, .cx-course-hero h1, .cx-final h2, .cx-h2, .hero h1 { font-family: var(--font-display) !important; letter-spacing: -0.03em !important; font-weight: 800; }
+.cx-hero h1, .cx-course-hero h1 { text-shadow: 0 2px 24px rgba(0, 0, 0, 0.45); }
+.cx-final h2 { text-shadow: none; }
+.cx-course-hero__tag { font-family: var(--font-body, Inter, sans-serif); font-weight: 600; font-size: 17px; letter-spacing: 0; }
+.qcard__label { letter-spacing: 0; }
+.wordmark, .cx-typer, .ring__lv, .reward__xp, .workspace__pct, .cx-chapter__num { font-family: var(--font-pixel); letter-spacing: 0; }
+
+/* Surfaces: rounded cards with a thin border instead of notched pixel frames */
+.cx-panel, .cx-card, .cx-shot, .qcard, .quiz__card, .settings__pop, .cx-track__head, .reward__card, .buddies__bubble, .buddies__cast, .stats {
+  border: 1.5px solid var(--edge-2); border-radius: var(--radius); box-shadow: 0 18px 40px -28px rgba(0, 0, 0, 0.7);
+}
+:root[data-theme='light'] .cx-panel, :root[data-theme='light'] .cx-card, :root[data-theme='light'] .cx-shot,
+:root[data-theme='light'] .settings__pop, :root[data-theme='light'] .reward__card { box-shadow: 0 18px 40px -30px rgba(90, 70, 20, 0.35); }
+.cx-card { overflow: hidden; }
+.callout { border-radius: var(--radius-sm); box-shadow: none; border: 1.5px solid var(--edge-2); border-left: 4px solid var(--brand); }
+.callout--challenge { border-left-color: var(--accent); }
+.cx-row, .cx-row__icon, .cx-stat__icon, .cx-me__avatar, .cx-final-card { border-radius: 10px; }
+.cx-chapter__num { border-radius: 12px; border: 1.5px solid var(--edge); box-shadow: none; }
+.cx-chapter__num.is-done { border-color: var(--green); box-shadow: none; }
+
+/* Controls */
+.btn--primary, .cx-btn { font-family: var(--font-body, Inter, sans-serif); font-weight: 700; font-size: 15px; letter-spacing: 0; border-radius: 10px; box-shadow: 0 3px 0 0 #3d2fb0; }
+.btn--primary:hover, .cx-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 0 0 #3d2fb0; }
+.btn--primary:active, .cx-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 0 #3d2fb0; }
+.cx-btn--lg, .btn--lg { font-size: 16px; }
+.btn--ghost, .cx-btn--ghost { border: 1.5px solid var(--edge); box-shadow: none; }
+.btn--ghost:hover, .cx-btn--ghost:hover, .btn--ghost:active, .cx-btn--ghost:active { box-shadow: none; transform: none; }
+.cx-rowbtn, .ide__btn, .ide__run, .ide__select, .cx-search, .cx-chip, .settings__btn, .settings__seg, .qcard__opt, .cx-shot__opt, .quiz__option, .cx-tab {
+  border: 1.5px solid var(--edge); border-radius: 10px; box-shadow: none;
+}
+.cx-rowbtn, .ide__run { font-family: var(--font-body, Inter, sans-serif); font-weight: 700; }
+.ide__run { border-color: transparent; }
+.cx-rowbtn.is-start { border-color: transparent; box-shadow: 0 2px 0 0 #3d2fb0; }
+.cx-tab.is-on, .cx-chip.is-on { border-color: var(--brand); box-shadow: none; }
+.qcard__opt:hover:not(:disabled), .cx-shot__opt:hover:not(:disabled), .quiz__option:hover:not(:disabled) { border-color: var(--brand); box-shadow: none; }
+.account__signup { border-radius: 10px; box-shadow: 0 2px 0 0 #3d2fb0; }
+.account__avatar { border-radius: 50%; box-shadow: none; border: 1.5px solid var(--edge); }
+.cx-meter, .workspace__progress { border-radius: 6px; overflow: hidden; }
+
+/* Home: where to start, and one two-column course grid */
+.cx-start__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; max-width: 1100px; margin: 28px auto 0; }
+.cx-start__card { display: flex; flex-direction: column; gap: 8px; padding: 24px; background: var(--surface); border: 1.5px solid var(--edge-2); border-radius: var(--radius); color: var(--text); transition: border-color 0.15s, transform 0.15s; }
+.cx-start__card:hover { border-color: var(--brand); transform: translateY(-2px); }
+.cx-start__icon { width: 44px; height: 44px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; background: var(--brand-wash); color: var(--brand-soft); margin-bottom: 6px; }
+.cx-start__when { font-size: 13px; font-weight: 700; color: var(--accent); }
+.cx-start__title { font-family: var(--font-display); font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+.cx-start__text { color: var(--text-2); line-height: 1.6; font-size: 15px; flex: 1; }
+.cx-start__go { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--brand-soft); margin-top: 6px; }
+.cx-start__card:hover .cx-start__go .icon { transform: translateX(3px); }
+.cx-start__go .icon { transition: transform 0.15s; }
+.cx-grid--two { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; max-width: 1000px; margin-left: auto; margin-right: auto; }
+.cx-card--extra .cx-card__art::after { filter: saturate(0.65) brightness(0.62) hue-rotate(-18deg); }
+.cx-card--extra .cx-card__art::before { content: 'Data structures & algorithms'; position: absolute; left: 16px; bottom: 14px; z-index: 2; font-size: 13px; font-weight: 700; color: #fff; background: rgba(124, 108, 255, 0.85); padding: 5px 10px; border-radius: 8px; }
+.cx-card__tag { font-weight: 700; }
+.cx-pill { white-space: nowrap; }
+@media (max-width: 820px) {
+  .cx-start__grid { grid-template-columns: 1fr; gap: 14px; margin-top: 20px; }
+  .cx-start__card { padding: 20px; }
+  .cx-grid--two { grid-template-columns: 1fr !important; }
+}
+#courses .cx-filters { max-width: 1000px; margin-left: auto; margin-right: auto; }

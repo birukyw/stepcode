@@ -135,6 +135,12 @@ function Shot({ tab }) {
   );
 }
 
+const START_PATHS = [
+  { when: 'Python still feels shaky', title: 'Learn Python', text: 'Rebuild the basics properly, from your first print() to functions, lists, dictionaries and files. Nothing skipped.', go: 'Start from zero', to: '/python', icon: 'code' },
+  { when: 'Python is fine, data structures are not', title: 'Speak Python', text: 'Big-O, linked lists, stacks and queues, trees and heaps, graphs and dynamic programming, built up step by step.', go: 'Go to data structures', to: '/further', icon: 'graph' },
+  { when: 'Your class is in Java', title: 'Learn Java', text: 'Java for complete beginners: variables and loops first, then classes, objects and collections.', go: 'Start Java', to: '/java', icon: 'layers' },
+];
+
 export default function Home() {
   const [tab, setTab] = useState('learn');
   const [query, setQuery] = useState('');
@@ -156,8 +162,6 @@ export default function Home() {
   const courses = [
     { id: 'python', open: true, to: learn.path, art: 'python', title: learn.title, text: learn.tagline + '. Variables, loops, functions, data and a real project.', level: learn.level, meta: stats(learn), soon: isSoon(learn) },
     { id: 'java', open: true, to: learnJava.path, art: 'java', title: learnJava.title, text: learnJava.tagline + '. Variables, loops, methods, classes and collections, from zero.', level: learnJava.level, meta: stats(learnJava), soon: isSoon(learnJava) },
-  ].filter(matches);
-  const extras = [
     { id: 'further', open: true, to: speak.path, art: 'python', title: speak.title, text: speak.tagline + '.', level: speak.level, meta: stats(speak), soon: isSoon(speak) },
     { id: 'java-further', open: true, to: speakJava.path, art: 'java', title: speakJava.title, text: speakJava.tagline + ', with the collections interviewers expect.', level: speakJava.level, meta: stats(speakJava), soon: isSoon(speakJava) },
   ].filter(matches);
@@ -169,7 +173,7 @@ export default function Home() {
           <Ambient kind={c.art} />
         </div>
         <div className="cx-card__body">
-          <span className={`cx-card__tag ${c.soon ? 'cx-card__tag--soon' : ''}`}>{c.soon ? 'Coming soon' : c.id.includes('further') ? 'Extra' : 'Course'}</span>
+          <span className={`cx-card__tag ${c.soon ? 'cx-card__tag--soon' : ''}`}>{c.soon ? 'Coming soon' : c.id.includes('further') ? 'Next step' : 'Start here'}</span>
           <h3>{c.title}</h3>
           <p>{c.text}</p>
           <div className="cx-card__foot">
@@ -180,7 +184,7 @@ export default function Home() {
       </>
     );
     return c.open ? (
-      <Link key={c.id} to={c.to} className="cx-card">{inner}</Link>
+      <Link key={c.id} to={c.to} className={`cx-card ${c.id.includes('further') ? 'cx-card--extra' : ''}`}>{inner}</Link>
     ) : (
       <div key={c.id} className="cx-card cx-card--soon" aria-disabled="true">{inner}</div>
     );
@@ -188,17 +192,17 @@ export default function Home() {
 
   return (
     <main className="home cx">
-      <section className="hero" data-say="bit|Welcome. I'm Bit, your guide. Drag me anywhere you like.">
+      <section className="hero">
         <div className="hero__copy">
-          <p className="eyebrow">An interactive coding school</p>
-          <h1>Learn to code by writing code.</h1>
+          <p className="eyebrow">For students learning Python, Java and data structures</p>
+          <h1>Coding class not clicking yet? Start here.</h1>
           <p className="hero__lede">
-            Short lessons with a live editor beside every one, quizzes that explain themselves, and a project at the end of each
-            module. It all runs in your browser, so there is nothing to install.
+            StepCode teaches Python and Java from zero, then the data structures and algorithms your course expects. Short
+            lessons with a live editor beside every one, quizzes that explain themselves, and real projects. Nothing to install.
           </p>
           <div className="hero__actions">
-            <a className="btn btn--primary btn--lg" href="#courses" onClick={(e) => { e.preventDefault(); document.getElementById('courses')?.scrollIntoView({ behavior: 'smooth' }); }}>Browse courses</a>
-            <a className="btn btn--ghost btn--lg" href="#how" onClick={(e) => { e.preventDefault(); document.getElementById('how')?.scrollIntoView({ behavior: 'smooth' }); }}>How it works</a>
+            <Link className="btn btn--primary btn--lg" to="/python">Start Python for free</Link>
+            <a className="btn btn--ghost btn--lg" href="#start" onClick={(e) => { e.preventDefault(); document.getElementById('start')?.scrollIntoView({ behavior: 'smooth' }); }}>Where should I start?</a>
           </div>
           <ul className="hero__facts">
             <li><strong>{site.lessons}</strong> lessons</li>
@@ -208,6 +212,22 @@ export default function Home() {
           </ul>
         </div>
         <HeroArt />
+      </section>
+
+      <section className="cx-sec cx-start" id="start" data-say="bit|Pick the one that sounds like you. You can always switch later.">
+        <h2 className="cx-h2">Where should you start?</h2>
+        <p className="cx-sub">Pick the one that sounds like you. Your progress is saved either way.</p>
+        <div className="cx-start__grid">
+          {START_PATHS.map((p) => (
+            <Link key={p.to} to={p.to} className="cx-start__card">
+              <span className="cx-start__icon"><Icon name={p.icon} size={22} /></span>
+              <span className="cx-start__when">{p.when}</span>
+              <span className="cx-start__title">{p.title}</span>
+              <span className="cx-start__text">{p.text}</span>
+              <span className="cx-start__go">{p.go} <Icon name="arrow" size={15} /></span>
+            </Link>
+          ))}
+        </div>
       </section>
 
       <section className="cx-band" data-say="bit|Whatever you want to become, it starts with one first lesson.">
@@ -231,35 +251,25 @@ export default function Home() {
       </section>
 
       <section className="cx-sec" id="courses" data-say="bit|This is the first course. Open it and we'll start with lesson 1.1.1.">
-        <h2 className="cx-h2">Guided paths for your goals in tech</h2>
-        <p className="cx-sub">Beginner-friendly courses written from scratch, with a live editor, quizzes and projects built in.</p>
+        <h2 className="cx-h2">All courses</h2>
+        <p className="cx-sub">Written from scratch for beginners, with a live editor, quizzes and projects built in. Start with a Learn course, then take the next step.</p>
         <div className="cx-filters">
           <label className="cx-search">
             <Icon name="search" size={16} />
             <input type="search" placeholder="Search" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search courses" />
           </label>
         </div>
-        <div className="cx-grid">
+        <div className="cx-grid cx-grid--two">
           {courses.map(renderCard)}
-          {!courses.length && !extras.length && <p className="cx-empty">No course matches that search.</p>}
+          {!courses.length && <p className="cx-empty">No course matches that search.</p>}
         </div>
       </section>
-
-      {extras.length > 0 && (
-        <section className="cx-sec cx-sec--extras" id="extras" data-say="bit|Extras are for later. Finish the basics first, then come back here.">
-          <h2 className="cx-h2">Extras: go further</h2>
-          <p className="cx-sub">Pick these up once the basics feel comfortable. Each one continues a course above, with harder topics and bigger projects.</p>
-          <div className="cx-grid">
-            {extras.map(renderCard)}
-          </div>
-        </section>
-      )}
 
       <section className="cx-final" data-say="bit|Ready when you are. Pick a course above.">
         <div className="cx-final__copy">
           <h2>Ready when you are</h2>
-          <p>Bit will tag along and point things out.</p>
-          <Link className="cx-btn" to="/python">Start Learn Python</Link>
+          <p>Your first lesson takes about ten minutes. Bit will tag along.</p>
+          <Link className="cx-btn" to="/python">Start Python for free</Link>
         </div>
       </section>
 
