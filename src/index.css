@@ -2275,3 +2275,12 @@ pre { max-width: 100%; overflow-x: auto; }
 .pgrid__cell.is-block { background: var(--ink); color: var(--dim); }
 .pgrid__cell.is-given { color: var(--text-2); background: var(--surface-3); }
 .pgrid__cell.is-now { box-shadow: inset 0 0 0 3px var(--accent); }
+
+/* Interval timeline (2.6.2) */
+.timeline { width: 100%; display: grid; gap: 4px; }
+.timeline__row { height: 24px; }
+.timeline__bar { display: flex; align-items: center; justify-content: center; height: 100%; font-family: var(--font-mono, monospace); font-size: 11.5px; color: var(--text); background: var(--surface-2); box-shadow: inset 0 0 0 2px var(--edge-2); }
+.timeline__bar.is-on { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
+.timeline__bar.is-off { opacity: 0.35; text-decoration: line-through; }
+.timeline__bar.is-now { box-shadow: inset 0 0 0 3px var(--accent); }
+.timeline__axis { display: flex; justify-content: space-between; font-family: var(--font-pixel); font-size: 10px; color: var(--dim); }
