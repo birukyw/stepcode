@@ -14,6 +14,10 @@ function rng(seed) {
 }
 
 const SCENES = {
+  home: [
+    { type: 'bit', n: 26, x: [2, 98], y: [8, 92], dur: [8, 15] },
+    { type: 'fly', n: 10, x: [40, 98], y: [10, 95], dur: [6, 11] },
+  ],
   hero: [
     { type: 'bit', n: 34, x: [8, 96], y: [10, 62], dur: [7, 14] },
     { type: 'fly', n: 14, x: [4, 96], y: [58, 96], dur: [5, 9] },

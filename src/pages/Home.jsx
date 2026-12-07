@@ -1,8 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Bit from '../components/art/Bit';
 import Ambient from '../components/art/Ambient';
-import { Icon, HeroArt } from '../components/art/Illustrations';
+import { Icon } from '../components/art/Illustrations';
+import LiveHero from '../components/home/LiveHero';
+import TopicTicker from '../components/home/TopicTicker';
+import TryIt from '../components/home/TryIt';
+import DemoShot from '../components/home/DemoShot';
 import { COURSES, getCourse } from '../data/curriculum';
 import { courseStats, siteStats } from '../data/availability';
 import useTitle from '../utils/useTitle';
@@ -40,99 +44,36 @@ const TABS = [
 ];
 
 
-const FACE = { read: 'read', think: 'think', cheer: 'cheer', sad: 'sad' };
-const CHECKS = ['hours is 27', 'minutes is 26', 'duration is 27h 26m 05s', 'fuel_cost is 49.35', 'receipt prints correctly'];
 
-/** The product panel. Each tab shows a different view, and Bit changes face to match. */
-function Shot({ tab }) {
-  const [face, setFace] = useState('read');
-  const [picked, setPicked] = useState(null);
-  const [checks, setChecks] = useState(0);
-
+function CountUp({ to, ms = 1100 }) {
+  const [n, setN] = useState(0);
   useEffect(() => {
-    setPicked(null);
-    setChecks(0);
-    if (tab === 'learn') { setFace('read'); return undefined; }
-    if (tab === 'practice') { setFace('think'); return undefined; }
-    setFace('think');
-    let n = 0;
-    const iv = setInterval(() => {
-      n += 1;
-      setChecks(n);
-      if (n >= CHECKS.length) { clearInterval(iv); setFace('cheer'); }
-    }, 520);
-    return () => clearInterval(iv);
-  }, [tab]);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setN(to); return undefined; }
+    let raf;
+    const t0 = performance.now();
+    const tick = (now) => {
+      const k = Math.min(1, (now - t0) / ms);
+      setN(Math.round(to * (1 - (1 - k) ** 3)));
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [to, ms]);
+  return n;
+}
 
-  const answer = (i) => {
-    if (picked !== null) return;
-    setPicked(i);
-    setFace(i === 0 ? 'cheer' : 'sad');
-  };
-
-  const title = { learn: '1.1.1 The Sequential Machine', practice: 'Module 1.1 quiz · Question 3 of 10', build: 'Project: Trip Receipt' }[tab];
-  const chips = {
-    learn: ['Opens with a challenge', 'Short parts', 'Quick check inside'],
-    practice: ['Instant feedback', 'Wrong answers explain themselves'],
-    build: ['Automatic checks', '+50 XP'],
-  }[tab];
-
-  return (
-    <div className="cx-shot" role="img" aria-label={`${tab} preview`}>
-      <div className="cx-shot__bar"><i /><i /><i /><span>{title}</span></div>
-
-      {tab === 'learn' && (
-        <div className="cx-shot__body">
-          <div className="cx-shot__left">
-            <b />
-            <div className="cx-shot__hook"><em>Challenge</em><p /><p className="s" /></div>
-            <p /><p /><p className="s" />
-            <div className="cx-shot__code">print("Hello")</div>
-          </div>
-          <div className="cx-shot__right">
-            <div className="cx-shot__ed"><span><em>def</em> greet(name):</span><span>{'    '}<em>return</em> f"Hello, {'{'}name{'}'}"</span><span>print(greet("Ada"))</span></div>
-            <div className="cx-shot__term">Hello, Ada</div>
-          </div>
-        </div>
-      )}
-
-      {tab === 'practice' && (
-        <div className="cx-shot__quiz">
-          <p className="cx-shot__qlabel">Quick check</p>
-          <p className="cx-shot__q">What does this print?</p>
-          <div className="cx-shot__code">print(2 + 3 * 4)</div>
-          {['14', '20', '24'].map((o, i) => (
-            <button key={o} type="button" disabled={picked !== null} onClick={() => answer(i)}
-              className={`cx-shot__opt ${picked === null ? '' : i === 0 ? 'is-right' : i === picked ? 'is-wrong' : 'is-dim'}`}>
-              <span>{'ABC'[i]}</span>{o}
-            </button>
-          ))}
-          <p className="cx-shot__hint">{picked === null ? 'Tap an answer.' : picked === 0 ? 'Correct. Multiplication runs first, so it is 2 + 12.' : 'Not quite. Multiplication runs first: 2 + (3 * 4) = 14.'}</p>
-        </div>
-      )}
-
-      {tab === 'build' && (
-        <div className="cx-shot__body">
-          <div className="cx-shot__left">
-            <b />
-            <p /><p /><p className="s" />
-            <div className="cx-shot__code">duration = f"{'{'}hours{'}'}h ..."</div>
-            <p /><p className="s" />
-          </div>
-          <div className="cx-shot__right">
-            <div className="cx-shot__runbar"><span>Run checks</span><i style={{ width: `${(checks / CHECKS.length) * 100}%` }} /></div>
-            <div className="cx-shot__checks">
-              {CHECKS.slice(0, checks).map((c) => <div key={c}><em>PASS</em> {c}</div>)}
-              {checks >= CHECKS.length && <div className="cx-shot__done">ALL CHECKS PASSED</div>}
-            </div>
-          </div>
-        </div>
-      )}
-
-      <ul className="cx-shot__chips">{chips.map((c) => <li key={c}>{c}</li>)}</ul>
-      <span className="cx-shot__bit" key={`${tab}-${face}`}><Bit mood={FACE[face]} size={76} /></span>
-    </div>
-  );
+// Sections step in as they scroll into view (pixel-style stepped motion; nothing hides for reduced motion).
+function useReveal() {
+  useEffect(() => {
+    const els = [...document.querySelectorAll('.home .cx-sec, .home .cx-band, .home .cx-final')];
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return undefined;
+    els.forEach((el) => el.classList.add('reveal'));
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -12% 0px' });
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
 }
 
 const START_PATHS = [
@@ -143,9 +84,26 @@ const START_PATHS = [
 
 export default function Home() {
   const [tab, setTab] = useState('learn');
+  const [auto, setAuto] = useState(true); // tabs advance by themselves until the visitor picks one
+  const [runId, setRunId] = useState(0);
+  const [howVisible, setHowVisible] = useState(false);
+  const howRef = useRef(null);
+  useEffect(() => {
+    const el = howRef.current;
+    if (!el || !('IntersectionObserver' in window)) { setHowVisible(true); return undefined; }
+    const io = new IntersectionObserver(([e]) => setHowVisible(e.isIntersecting), { threshold: 0.35 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  const nextTab = () => {
+    if (!auto) return;
+    setTab((cur) => TABS[(TABS.findIndex((t) => t.id === cur) + 1) % TABS.length].id);
+  };
+  const pickTab = (id) => { setAuto(false); setTab(id); setRunId((n) => n + 1); };
   const [query, setQuery] = useState('');
   const site = siteStats(COURSES);
   useTitle(null);
+  useReveal();
   const active = TABS.find((t) => t.id === tab);
 
   const learn = getCourse('python');
@@ -192,7 +150,8 @@ export default function Home() {
 
   return (
     <main className="home cx">
-      <section className="hero">
+      <section className="hero hero--live">
+        <Ambient kind="home" className="hero__amb" />
         <div className="hero__copy">
           <p className="eyebrow">For students learning Python, Java and data structures</p>
           <h1>Coding class not clicking yet? Start here.</h1>
@@ -205,14 +164,16 @@ export default function Home() {
             <a className="btn btn--ghost btn--lg" href="#start" onClick={(e) => { e.preventDefault(); document.getElementById('start')?.scrollIntoView({ behavior: 'smooth' }); }}>Where should I start?</a>
           </div>
           <ul className="hero__facts">
-            <li><strong>{site.lessons}</strong> lessons</li>
-            <li><strong>{site.modules}</strong> modules</li>
-            <li><strong>{site.courses}</strong> courses</li>
+            <li><strong><CountUp to={site.lessons} /></strong> lessons</li>
+            <li><strong><CountUp to={site.modules} /></strong> modules</li>
+            <li><strong><CountUp to={site.courses} /></strong> courses</li>
             <li>No install</li>
           </ul>
         </div>
-        <HeroArt />
+        <LiveHero />
       </section>
+
+      <TopicTicker />
 
       <section className="cx-sec cx-start" id="start" data-say="bit|Pick the one that sounds like you. You can always switch later.">
         <h2 className="cx-h2">Where should you start?</h2>
@@ -230,17 +191,19 @@ export default function Home() {
         </div>
       </section>
 
+      <TryIt />
+
       <section className="cx-band" data-say="bit|Whatever you want to become, it starts with one first lesson.">
         <Typewriter />
         <p className="cx-band__sub">Beginner-friendly courses with an editor built in, so you learn by doing from the first minute.</p>
       </section>
 
-      <section className="cx-sec" id="how" data-solo="bit" data-say="bit|Learn, practice, build. That is the whole loop. Try the tabs.">
+      <section className="cx-sec" id="how" ref={howRef} data-solo="bit" data-say="bit|Learn, practice, build. That is the whole loop. Watch, or pick a tab.">
         <div className="cx-tabs">
-          <div className="cx-tabs__shot"><Shot tab={tab} /></div>
+          <div className="cx-tabs__shot"><DemoShot tab={tab} playing={howVisible} runId={runId} onDone={nextTab} /></div>
           <div className="cx-tabs__list" role="tablist">
             {TABS.map((t) => (
-              <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} className={`cx-tab ${tab === t.id ? 'is-on' : ''}`} onClick={() => setTab(t.id)}>
+              <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} className={`cx-tab ${tab === t.id ? 'is-on' : ''}`} onClick={() => pickTab(t.id)}>
                 <span className="cx-tab__label">{t.label}</span>
                 <span className="cx-tab__title">{t.title}</span>
                 {tab === t.id && <span className="cx-tab__text">{t.text}</span>}

@@ -43,7 +43,7 @@ Python: Tracks 1-3 complete (Track 4 not started). Java: Learn Java (J1.1-J1.8 +
 - StepCode Pro: `src/data/plans.js` (config, `needsPro`, `isProUser`), `components/ProGate.jsx` wraps lesson/quiz/project/final routes, `pages/ProPage.jsx` (`/pro` and the lock screen). Pro = `app_metadata.pro` (+ optional `pro_until`), set by hand in Supabase; ships OFF until price, telebirr number and contact are filled in. LAUNCH.md has the activation SQL.
 - `src/data/site.js`: public contact details for footer and `/privacy`, `/terms`, `/contact` (`pages/LegalPage.jsx`). Shared `components/Footer.jsx` on all non-lesson pages; `pages/NotFound.jsx` for unknown URLs; `utils/useTitle.js` sets every page title.
 - Bit (`Companion.jsx`): greets once per kind of page, one section comment per page, quiet in lessons and on phones unless tapped (tips), bottom-right; on/off in Settings (`settings.bit`).
-- Style: "restrained pixel" block at the end of `index.css`: Bricolage headings, rounded surfaces; pixel font only for the wordmark, the typer and small numbers.
+- Style: the pixel art look (Pixelify Sans headings, notched frames, hard shadows) is what the user wants. Do not replace it with a "cleaner" font or style; build on it.
 - Link previews: `public/images/og.jpg` (1200x630) + Open Graph tags in `index.html`.
 
 ## UI notes
