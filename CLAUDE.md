@@ -64,3 +64,10 @@ Python: Tracks 1-3 complete (Track 4 not started). Java: Learn Java (J1.1-J1.8 +
 - Engines (`engines/`): `slots` (fill blanks; `{id}` in a line is a blank only if it is a key of `slots`), `stepper` (step through with predictions), `reorder` (order cards, Run), `memory` (wire names to objects; steps may relabel objects), `drive` (learner makes each move of an algorithm; `correct` may return a list; `render(state, act)` for clickable pictures; exports `Cells` and `Grid`).
 - `node tools/check-puzzles.mjs` checks every config (solutions solve, starts do not, drive puzzles finish by playing the algorithm's own moves; `SHOW=1` prints the end states). Run it after editing puzzles. The CodeQuest playbook PDF is loose inspiration only (its Track 3 is StepCode Track 2).
 - Cream light theme: `:root[data-theme='light']` tokens at the end of `src/index.css`; puzzle CSS uses theme tokens only, so it works in both themes.
+
+## Progress, numbering and new lessons (Dec 2026)
+- Lesson progress is saved by stable id (`lesson:2.2.6`, `src/data/progressKeys.js`); old position keys (`m2-2-lesson-3`) are migrated with the frozen `src/data/legacyLessonOrder.js` (never edit it). Quiz/project/final keys are unchanged.
+- Lessons can be inserted anywhere in a module: give the new lesson the next free id (file `2.2.6.md`), place it in `curriculum.js` where it belongs. Numbers learners see come from position (`lessonNumber(id)` in curriculum.js), so then run `python3 tools/renumber-refs.py 2.2.4=2.2.5 ...` to shift prose references (outside code fences).
+- Track 2 added: Recursion from Scratch (id 2.2.6, shown 2.2.4), Simple Sorts (id 2.3.6, shown 2.3.2), DP Problem Clinic (id 2.6.5, shown 2.6.4).
+- `/puzzles` page (`pages/PuzzlesPage.jsx`): puzzle of the day, all puzzles by module, solved tracking. Called puzzles only there; in lessons they are TRY THIS.
+- Course banners are simple pixel art drawn by `tools/pixel-banners.py` (64x36 grid, flat colours) into `public/images/banner-*.png`.
