@@ -229,23 +229,27 @@ def heart(img, x, y, color=(226, 52, 72)):
 
 
 def learn_java():
-    """A giant coffee mug used as a hot tub, with people bathing in it."""
+    """A giant coffee mug used as a hot tub, with people bathing in it and I <3 / JAVA printed on it like the I <3 NY shirts."""
     img = sky([(232, 140, 70), (220, 122, 58), (206, 108, 48)])
     d = ImageDraw.Draw(img)
     for y in range(3, 22, 5):                                       # wooden planks behind
         d.line([0, y, W, y], fill=(196, 98, 42))
-    d.rectangle([0, 23, W, H], fill=(120, 66, 30))
-    stamp(img, mug(11, 11, 24, 12))                                 # the hot tub
-    for i, (bx, by) in enumerate([(13, 7), (20, 8), (27, 7)]):
+    d.rectangle([0, 24, W, H], fill=(120, 66, 30))
+    stamp(img, mug(10, 9, 24, 15, big=True))                        # the hot tub, with a tall handle
+    for i, (bx, by) in enumerate([(12, 5), (19, 6), (26, 5)]):
         stamp(img, bather(bx, by, SKINS[i], HAIR[i], wave_arm=(i == 2)))
         face(img, bx, by)
-    d.rectangle([12, 11, 33, 12], fill=COFFEE)                      # coffee up to their chins
-    steam(img, [16, 24, 31], 0, 5)
+    d.rectangle([11, 9, 32, 10], fill=COFFEE)                       # coffee up to their chins
+    ink = (29, 35, 80)
+    pixel_text(img, 16, 12, 'I', ink)
+    heart(img, 20, 12)
+    pixel_text(img, 14, 18, 'JAVA', ink)
+    steam(img, [15, 23, 30], 0, 3)
     return img
 
 
 def speak_java():
-    """A stack of mugs (last in, first out) printed I <3 / JAVA like the I <3 NY shirts, and a diver going in."""
+    """A stack of mugs (last in, first out), and a diver going into the top one."""
     stars = [(28, 2), (33, 4), (44, 2), (46, 12), (40, 14), (30, 12)]
     img = sky([(36, 26, 66), (52, 36, 88), (70, 46, 104)], stars)
     d = ImageDraw.Draw(img)
@@ -253,10 +257,6 @@ def speak_java():
     for i in range(3):                                              # bottom, middle, top
         top = i == 2
         stamp(img, mug(6, 18 - i * 6, 18, 6, coffee=top, handle=top, side='left', big=True, coffee_rows=1))
-    ink = (29, 35, 80)
-    pixel_text(img, 10, 7, 'I', ink)
-    heart(img, 15, 7)
-    pixel_text(img, 8, 13, 'JAVA', ink)
     # a ladder and a diving board on the right
     wood = (176, 130, 84)
     stamp(img, lambda dd: (dd.rectangle([36, 8, 36, 23], fill=wood), dd.rectangle([39, 8, 39, 23], fill=wood),
