@@ -349,6 +349,10 @@ const SECTIONS = [
             "title": "1D Dynamic Programming: Memoization vs. Tabulation"
           },
           {
+            "id": "2.6.5",
+            "title": "DP Problem Clinic: From Brute Force to Table"
+          },
+          {
             "id": "2.6.4",
             "title": "2D Dynamic Programming: Knapsack, Grids & Edit Distance"
           }

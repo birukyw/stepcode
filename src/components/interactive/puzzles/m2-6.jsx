@@ -2,6 +2,16 @@ import { Cells, Grid } from '../engines/Drive';
 
 // Module 2.6 puzzles: Backtracking, greedy, 1D and 2D dynamic programming.
 
+/* ---------- 2.6.5 subset sum, one row ---------- */
+const SUB = [1, 5, 11, 5];
+const SUB_T = 11;
+const newReach = (s) => {
+  const x = SUB[s.k];
+  const out = [];
+  for (let t = SUB_T; t >= x; t -= 1) if (s.reach.includes(t - x) && !s.reach.includes(t) && !s.added.includes(t)) out.push(t);
+  return out;
+};
+
 /* ---------- 2.6.1 four queens ---------- */
 const N = 4;
 const safe = (cols, r, c) => cols.every((q, i) => q !== c && Math.abs(q - c) !== Math.abs(i - r));
@@ -53,6 +63,36 @@ const TODO = [];
 for (let r = 1; r < ROWS; r += 1) for (let c = 1; c < COLS; c += 1) if (`${r},${c}` !== BLOCK) TODO.push([r, c]);
 
 export default {
+  '2.6.5': {
+    engine: 'drive',
+    kind: 'Be the table',
+    title: 'Can it split in half?',
+    goal: 'The numbers 1, 5, 11, 5 add up to 22. Can some of them make exactly 11? Lit cells are totals you can already make. For each number, click every new total it makes reachable, then move on to the next number.',
+    prompt: 'A total t becomes reachable with x if t - x was reachable before this number. Each number may be used only once.',
+    hint: 'Only use totals that were lit before this number arrived. That is why the code loops downwards.',
+    win: '11 is reachable (1 + 5 + 5), so the list splits into [1, 5, 5] and [11]. One row of 12 cells did the work of trying all 16 subsets.',
+    clickOnly: true,
+    init: () => ({ k: 0, reach: [0], added: [] }),
+    actions: () => [{ id: 'next', label: 'done with this number' }],
+    correct: (s) => { const n = newReach(s); return n.length ? n.map((t) => `t${t}`) : 'next'; },
+    apply: (s, id) => (id === 'next'
+      ? { k: s.k + 1, reach: [...s.reach, ...s.added], added: [] }
+      : { ...s, added: [...s.added, Number(id.slice(1))] }),
+    done: (s) => (s.k === SUB.length ? (s.reach.includes(SUB_T) ? 'reach[11] is True' : 'reach[11] is False') : null),
+    why: (s, id) => {
+      if (id === 'next') return `Not yet: ${newReach(s).join(', ')} can still be made with ${SUB[s.k]}.`;
+      const t = Number(id.slice(1)); const x = SUB[s.k];
+      if (s.reach.includes(t) || s.added.includes(t)) return `${t} is already lit.`;
+      return `${t} needs ${t - x} to have been reachable before this ${x}. It was not.`;
+    },
+    status: (s) => (s.k < SUB.length ? `number ${s.k + 1} of 4: x = ${SUB[s.k]} · new this round: ${s.added.join(', ') || 'none yet'}` : ''),
+    render: (s, act) => (
+      <Grid onPick={act} cells={[Array.from({ length: SUB_T + 1 }, (_, t) => ({
+        id: `t${t}`, text: t,
+        cls: s.reach.includes(t) ? 'is-lit' : s.added.includes(t) ? 'is-queen' : t === SUB_T ? 'is-goal' : '',
+      }))]} />
+    ),
+  },
   '2.6.1': {
     engine: 'drive',
     kind: 'Be the algorithm',

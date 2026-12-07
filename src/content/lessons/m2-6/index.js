@@ -2,6 +2,7 @@ import b261 from './2.6.1.md?raw';
 import b262 from './2.6.2.md?raw';
 import b263 from './2.6.3.md?raw';
 import b264 from './2.6.4.md?raw';
+import b265 from './2.6.5.md?raw';
 import projectBody from './project.md?raw';
 
 const javaClass = (body) => `public class Main {
@@ -106,6 +107,39 @@ print(coin_change([4, 3, 1], 6))
         fib[1] = 1;
         for (int i = 2; i <= 80; i++) fib[i] = fib[i - 1] + fib[i - 2];
         System.out.println(fib[80]);
+    }`),
+      },
+    },
+    '2.6.5': {
+      body: b265,
+      starter: {
+        python: `def decode_ways(s):
+    n = len(s)
+    dp = [0] * (n + 1)
+    dp[n] = 1
+    for i in range(n - 1, -1, -1):
+        if s[i] != "0":
+            dp[i] += dp[i + 1]
+        if i + 1 < n and 10 <= int(s[i:i + 2]) <= 26:
+            dp[i] += dp[i + 2]
+    return dp[0]
+
+
+print(decode_ways("226"))
+`,
+        java: javaClass(`    public static void main(String[] args) {
+        String s = "226";
+        int n = s.length();
+        int[] dp = new int[n + 1];
+        dp[n] = 1;
+        for (int i = n - 1; i >= 0; i--) {
+            if (s.charAt(i) != '0') dp[i] += dp[i + 1];
+            if (i + 1 < n) {
+                int two = Integer.parseInt(s.substring(i, i + 2));
+                if (two >= 10 && two <= 26) dp[i] += dp[i + 2];
+            }
+        }
+        System.out.println(dp[0]);
     }`),
       },
     },
