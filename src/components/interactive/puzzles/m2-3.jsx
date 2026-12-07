@@ -2,6 +2,9 @@ import { Cells } from '../engines/Drive';
 
 // Module 2.3 puzzles: Binary search, sorting, hashing, LRU cache, bitmasks.
 
+/* ---------- 2.3.6 be insertion sort ---------- */
+const INS = [5, 2, 4, 6, 1, 3];
+
 /* ---------- 2.3.1 binary search ---------- */
 const SORTED = [2, 5, 8, 12, 16, 23, 38, 45, 56, 67, 72, 78, 84, 91, 99];
 const TARGETS = [67, 40];
@@ -26,6 +29,28 @@ const bin3 = (n) => n.toString(2).padStart(3, '0');
 const BITOPS = { '|': (p, m) => p | m, '& ~': (p, m) => p & ~m & 7, '^': (p, m) => p ^ m, '&': (p, m) => p & m };
 
 export default {
+  '2.3.6': {
+    engine: 'drive',
+    kind: 'Be the algorithm',
+    title: 'Slide each card into place',
+    goal: 'Sort the list with insertion sort. The highlighted card is in your hand: shift it left past a bigger neighbour, or drop it when its left neighbour is not bigger.',
+    prompt: 'Only look at the card immediately to the left. Bigger? Shift past it. Not bigger, or no card left? Drop here.',
+    hint: 'Equal cards stay where they are: dropping next to an equal card keeps the sort stable.',
+    win: 'Sorted with 9 shifts, exactly the number of out-of-order pairs in the list. That is why insertion sort loves nearly sorted data.',
+    init: () => ({ a: [...INS], i: 1, j: 1, shifts: 0 }),
+    actions: () => [{ id: 'shift', label: '← shift left' }, { id: 'drop', label: 'drop here' }],
+    correct: (s) => (s.j > 0 && s.a[s.j - 1] > s.a[s.j] ? 'shift' : 'drop'),
+    apply: (s, id) => {
+      if (id === 'shift') { const a = [...s.a]; [a[s.j - 1], a[s.j]] = [a[s.j], a[s.j - 1]]; return { ...s, a, j: s.j - 1, shifts: s.shifts + 1 }; }
+      return { ...s, i: s.i + 1, j: s.i + 1 };
+    },
+    done: (s) => (s.i >= INS.length ? `[${s.a.join(', ')}] after ${s.shifts} shifts` : null),
+    why: (s, id) => (id === 'shift'
+      ? (s.j === 0 ? 'The card is already at the front.' : `${s.a[s.j - 1]} is not bigger than ${s.a[s.j]}, so the card has found its spot.`)
+      : `${s.a[s.j - 1]} is bigger than ${s.a[s.j]}, so the card must slide past it.`),
+    status: (s) => (s.i < INS.length ? `card in hand: ${s.a[s.j]} · sorted part: first ${s.i} cards · shifts ${s.shifts}` : ''),
+    render: (s) => <Cells values={s.a} ptrs={s.i < INS.length ? { '✋': s.j } : {}} range={[0, Math.min(s.i, INS.length) - 1]} marks={s.i < INS.length ? { [s.j]: 'pick' } : {}} />,
+  },
   '2.3.1': {
     engine: 'drive',
     kind: 'Be the algorithm',

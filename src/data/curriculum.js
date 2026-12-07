@@ -255,6 +255,10 @@ const SECTIONS = [
             "title": "Binary Search on Arrays & Answer Spaces"
           },
           {
+            "id": "2.3.6",
+            "title": "Simple Sorts: Selection, Insertion & Bubble"
+          },
+          {
             "id": "2.3.2",
             "title": "Divide & Conquer Sorting: Merge, Quick & Timsort"
           },

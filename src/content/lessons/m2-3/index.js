@@ -3,6 +3,7 @@ import b232 from './2.3.2.md?raw';
 import b233 from './2.3.3.md?raw';
 import b234 from './2.3.4.md?raw';
 import b235 from './2.3.5.md?raw';
+import b236 from './2.3.6.md?raw';
 import projectBody from './project.md?raw';
 
 const javaClass = (body) => `public class Main {
@@ -41,6 +42,38 @@ print(first_at_least(nums, 8))
             else hi = mid;
         }
         System.out.println(lo);
+    }`),
+      },
+    },
+    '2.3.6': {
+      body: b236,
+      starter: {
+        python: `def insertion_sort(items):
+    items = list(items)
+    for i in range(1, len(items)):
+        current = items[i]
+        j = i - 1
+        while j >= 0 and items[j] > current:
+            items[j + 1] = items[j]
+            j -= 1
+        items[j + 1] = current
+    return items
+
+
+print(insertion_sort([5, 2, 4, 6, 1, 3]))
+`,
+        java: javaClass(`    public static void main(String[] args) {
+        int[] a = {5, 2, 4, 6, 1, 3};
+        for (int i = 1; i < a.length; i++) {
+            int current = a[i];
+            int j = i - 1;
+            while (j >= 0 && a[j] > current) {
+                a[j + 1] = a[j];
+                j--;
+            }
+            a[j + 1] = current;
+        }
+        System.out.println(java.util.Arrays.toString(a));
     }`),
       },
     },
