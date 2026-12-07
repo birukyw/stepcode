@@ -2114,3 +2114,13 @@ pre { max-width: 100%; overflow-x: auto; }
   .memory__canvas { gap: 20px; }
   .puzzle__foot { flex-wrap: wrap; }
 }
+
+/* Grade ladder (1.2.3) */
+.ladder { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-start; }
+.ladder__code { flex: 1 1 220px; margin: 0; padding: 10px 12px; background: var(--ink); font-family: var(--font-mono, monospace); font-size: 13.5px; color: var(--text); white-space: pre-wrap; }
+.ladder__code span { display: block; padding: 1px 4px; }
+.ladder__code span.is-hit { background: rgba(255, 194, 51, 0.22); box-shadow: -3px 0 0 0 var(--accent); }
+.ladder__rows { flex: 0 1 200px; width: auto; }
+.ladder__rows tr.is-ok td:nth-child(2) { color: var(--green); }
+.ladder__rows tr.is-bad td { background: rgba(255, 112, 131, 0.16); }
+.ladder__err { flex: 1 1 200px; margin: 0; padding: 10px 12px; background: var(--ink); font-family: var(--font-mono, monospace); font-size: 13px; color: var(--red, #ff7083); }
