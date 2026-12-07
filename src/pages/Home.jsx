@@ -7,6 +7,7 @@ import LiveHero from '../components/home/LiveHero';
 import TopicTicker from '../components/home/TopicTicker';
 import TryIt from '../components/home/TryIt';
 import DemoShot from '../components/home/DemoShot';
+import InsideLesson from '../components/home/InsideLesson';
 import { COURSES, getCourse } from '../data/curriculum';
 import { courseStats, siteStats } from '../data/availability';
 import useTitle from '../utils/useTitle';
@@ -157,7 +158,8 @@ export default function Home() {
           <h1>Coding class not clicking yet? Start here.</h1>
           <p className="hero__lede">
             StepCode teaches Python and Java from zero, then the data structures and algorithms your course expects. Short
-            lessons with a live editor beside every one, quizzes that explain themselves, and real projects. Nothing to install.
+            lessons with a live editor beside every one, hands-on moments where you trace the code or run the algorithm
+            yourself, quizzes that explain themselves, and real projects. Nothing to install.
           </p>
           <div className="hero__actions">
             <Link className="btn btn--primary btn--lg" to="/python">Start Python for free</Link>
@@ -197,6 +199,8 @@ export default function Home() {
         <Typewriter />
         <p className="cx-band__sub">Beginner-friendly courses with an editor built in, so you learn by doing from the first minute.</p>
       </section>
+
+      <InsideLesson />
 
       <section className="cx-sec" id="how" ref={howRef} data-solo="bit" data-say="bit|Learn, practice, build. That is the whole loop. Watch, or pick a tab.">
         <div className="cx-tabs">

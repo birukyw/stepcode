@@ -2285,3 +2285,14 @@ pre { max-width: 100%; overflow-x: auto; }
 .timeline__bar.is-now { box-shadow: inset 0 0 0 3px var(--accent); }
 .timeline__axis { display: flex; justify-content: space-between; font-family: var(--font-pixel); font-size: 10px; color: var(--dim); }
 .drive__tap { margin: 0; font-family: var(--font-pixel); font-size: 12px; color: var(--accent); }
+
+/* Home: real in-lesson interactives */
+.inside__wrap { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr); gap: 28px; align-items: start; }
+.inside__list { display: grid; gap: 12px; }
+.inside__tab { cursor: default; }
+.inside__pick { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.inside__link { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; font-family: var(--font-pixel); font-size: 13px; color: var(--accent); text-decoration: none; }
+.inside__link:hover { text-decoration: underline; }
+.inside__stage { min-width: 0; }
+.inside__stage .puzzle { margin: 0; }
+@media (max-width: 860px) { .inside__wrap { grid-template-columns: 1fr; } }
