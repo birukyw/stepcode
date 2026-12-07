@@ -34,7 +34,7 @@ function FinalPanel({ section, progress, user }) {
             <p>{fin.tagline}</p>
           </div>
           {ready ? (
-            <Link to={`/final/${fin.id}`} className={`cx-rowbtn ${pro ? 'is-pro' : done ? 'is-done' : 'is-start'}`}>{pro ? <><Icon name="lock" size={13} /> Pro</> : done ? 'Review' : 'Start'}</Link>
+            <Link to={`/final/${fin.id}`} className={`cx-rowbtn ${pro ? 'is-pro' : done ? 'is-done' : ''}`}>{pro ? <><Icon name="lock" size={13} /> Pro</> : done ? 'Review' : 'Open'}</Link>
           ) : (
             <span className="cx-rowbtn is-locked" aria-label="Coming soon">Soon</span>
           )}
@@ -112,7 +112,6 @@ export default function CoursePage({ slug = 'python' }) {
                   items.push({ kind: 'project', icon: 'folder', id: `${mod.id}-project`, title: extra?.project ? extra.project.title : 'Module project', url: `/project/${mod.id}`, ready: !!extra?.project, done: !!progress[`${mod.id}-project`], label: 'Project' });
                   const pro = lockedFor(user, mod.id);
                   const doneCount = items.filter((x) => x.done).length;
-                  const firstTodo = items.find((x) => x.ready && !x.done);
                   const isOpen = open.has(mod.id);
                   const complete = doneCount === items.length;
                   return (
@@ -143,7 +142,7 @@ export default function CoursePage({ slug = 'python' }) {
                                     pro ? (
                                       <Link to={it.url} className="cx-rowbtn is-pro" aria-label={`${it.title}: part of StepCode Pro`}><Icon name="lock" size={13} /> Pro</Link>
                                     ) : (
-                                      <Link to={it.url} className={`cx-rowbtn ${it.done ? 'is-done' : it === firstTodo ? 'is-start' : ''}`}>{it.done ? 'Review' : it === firstTodo ? 'Start' : 'Open'}</Link>
+                                      <Link to={it.url} className={`cx-rowbtn ${it.done ? 'is-done' : nextUp && it.url === nextUp.url ? 'is-start' : ''}`}>{it.done ? 'Review' : nextUp && it.url === nextUp.url ? (xp.earned === 0 ? 'Start' : 'Continue') : 'Open'}</Link>
                                     )
                                   ) : (
                                     <span className="cx-rowbtn is-locked" aria-label="Coming soon">Soon</span>
@@ -220,13 +219,6 @@ export default function CoursePage({ slug = 'python' }) {
                 </div>
               </div>
             ))}
-            <div className="cx-stat">
-              <span className="cx-stat__icon cx-stat__icon--xp"><Icon name="bolt" size={17} /></span>
-              <div className="cx-stat__main">
-                <p><span>XP earned</span><b>{xp.earned} / {xp.total}</b></p>
-                <div className="cx-meter cx-meter--sm cx-meter--xp"><i style={{ width: `${xp.pct}%` }} /></div>
-              </div>
-            </div>
             <p className="cx-note">Lessons are worth {XP.lesson} XP, quizzes {XP.quiz}, projects {XP.project} and final projects {XP.final}.</p>
           </div>
         </aside>
