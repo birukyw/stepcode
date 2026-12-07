@@ -240,6 +240,10 @@ def learn_java():
         stamp(img, bather(bx, by, SKINS[i], HAIR[i], wave_arm=(i == 2)))
         face(img, bx, by)
     d.rectangle([11, 9, 32, 10], fill=COFFEE)                       # coffee up to their chins
+    # a line of coffee spilling over the rim and dripping down the side
+    d.rectangle([29, 11, 29, 17], fill=COFFEE)
+    d.rectangle([29, 18, 30, 19], fill=COFFEE)
+    d.point((30, 17), fill=COFFEE)
     ink = (29, 35, 80)
     pixel_text(img, 16, 12, 'I', ink)
     heart(img, 20, 12)
@@ -254,22 +258,22 @@ def speak_java():
     img = sky([(36, 26, 66), (52, 36, 88), (70, 46, 104)], stars)
     d = ImageDraw.Draw(img)
     d.rectangle([0, 24, W, H], fill=(30, 22, 54))
-    for i in range(3):                                              # bottom, middle, top
-        top = i == 2
-        stamp(img, mug(6, 18 - i * 6, 18, 6, coffee=top, handle=top, side='left', big=True, coffee_rows=1))
+    # one big mug, deep enough to dive into, with a huge handle like the beginner's mug
+    stamp(img, mug(6, 12, 18, 12, coffee=True, handle=True, side='left', big=True, coffee_rows=1))
     # a ladder and a diving board on the right
     wood = (176, 130, 84)
     stamp(img, lambda dd: (dd.rectangle([36, 8, 36, 23], fill=wood), dd.rectangle([39, 8, 39, 23], fill=wood),
                            [dd.rectangle([36, yy, 39, yy], fill=wood) for yy in range(10, 23, 3)],
                            dd.rectangle([26, 7, 39, 7], fill=(230, 180, 90))))
-    # the diver: hands first, head, swimsuit, legs, from the board down into the top mug
-    stamp(img, lambda dd: (dd.point((19, 4), fill=SKINS[1]),
-                           dd.rectangle([20, 2, 21, 3], fill=SKINS[1]),
-                           dd.rectangle([22, 1, 23, 2], fill=(70, 140, 230)),
-                           dd.rectangle([24, 0, 25, 0], fill=SKINS[1])))
-    for x, y in ((27, 3), (26, 5)):
+    # the diver: hands first, head, swimsuit, legs, falling from the board down into the mug
+    stamp(img, lambda dd: (dd.point((20, 10), fill=SKINS[1]),
+                           dd.rectangle([21, 8, 22, 9], fill=SKINS[1]),
+                           dd.rectangle([23, 6, 24, 7], fill=(70, 140, 230)),
+                           dd.rectangle([25, 5, 26, 5], fill=SKINS[1]),
+                           dd.point((27, 4), fill=SKINS[1])))
+    for x, y in ((29, 5), (28, 8), (26, 9)):
         d.point((x, y), fill=WHITE)
-    steam(img, [10, 16], 3, 4, color=(255, 216, 77))
+    steam(img, [10, 15], 8, 10, color=(255, 216, 77))
     return img
 
 
