@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../components/AuthProvider';
 import Bit from '../components/art/Bit';
+import useTitle from '../utils/useTitle';
 
 const MIN_PASSWORD = 8;
 
@@ -19,6 +20,7 @@ export default function Login() {
   const [notice, setNotice] = useState('');
 
   useEffect(() => { setError(''); setNotice(''); }, [mode]);
+  useTitle(mode === 'signup' ? 'Sign up' : mode === 'reset' ? 'Reset password' : 'Log in');
 
   if (!configured) {
     return (

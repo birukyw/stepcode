@@ -4,6 +4,7 @@ import { useAuth } from '../components/AuthProvider';
 import { Icon } from '../components/art/Illustrations';
 import Bit from '../components/art/Bit';
 import { PRO, paywallActive, proUntil } from '../data/plans';
+import useTitle from '../utils/useTitle';
 
 const fmtDate = (d) => d.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -32,6 +33,7 @@ export default function ProPage({ lockedTitle = null, backTo = null }) {
   const [checkMsg, setCheckMsg] = useState('');
   const active = paywallActive();
   const until = proUntil(user);
+  useTitle(lockedTitle || 'StepCode Pro');
 
   const check = async () => {
     setChecking(true);

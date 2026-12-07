@@ -5,6 +5,7 @@ import Ambient from '../components/art/Ambient';
 import { Icon, HeroArt } from '../components/art/Illustrations';
 import { COURSES, getCourse } from '../data/curriculum';
 import { courseStats, siteStats } from '../data/availability';
+import useTitle from '../utils/useTitle';
 
 const WORDS = ['computer scientist', 'software engineer', 'data scientist', 'game designer', 'problem solver'];
 
@@ -138,6 +139,7 @@ export default function Home() {
   const [tab, setTab] = useState('learn');
   const [query, setQuery] = useState('');
   const site = siteStats(COURSES);
+  useTitle(null);
   const active = TABS.find((t) => t.id === tab);
 
   const learn = getCourse('python');

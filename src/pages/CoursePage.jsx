@@ -13,6 +13,7 @@ import Bit from '../components/art/Bit';
 import LevelRing from '../components/LevelRing';
 import Ambient from '../components/art/Ambient';
 import { Icon } from '../components/art/Illustrations';
+import useTitle from '../utils/useTitle';
 
 const TRACK_ICONS = ['code', 'graph', 'layers', 'cpu'];
 
@@ -47,6 +48,7 @@ export default function CoursePage({ slug = 'python' }) {
   const { progress } = useContext(AppContext);
   const { user } = useAuth();
   const course = getCourse(slug);
+  useTitle(course?.title);
   const seq = useMemo(() => buildSequence(slug), [slug]);
   const xp = xpSummary(progress, seq);
   const total = xpSummary(progress, useMemo(() => buildSequence(), []));

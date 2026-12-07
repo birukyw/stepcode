@@ -9,6 +9,7 @@ import Bit from '../components/art/Bit';
 import Reward from '../components/Reward';
 import { xpSummary, XP, XP_PER_LEVEL } from '../data/xp';
 import { getStreak } from '../utils/activity';
+import useTitle from '../utils/useTitle';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
 
@@ -18,6 +19,7 @@ export default function QuizPage() {
   const { progress, completeLesson } = useContext(AppContext);
   const mod = getModule(moduleId);
   const quiz = getModuleContent(moduleId)?.quiz;
+  useTitle(mod ? `${mod.title} quiz` : 'Quiz');
   const seq = useMemo(() => buildSequence(), []);
   const at = seq.findIndex((e) => e.url === `/quiz/${moduleId}`);
   const prev = at > 0 ? seq[at - 1] : null;

@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, createContext } from 'react';
-import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Home from './pages/Home';
 import CoursePage from './pages/CoursePage';
@@ -11,6 +11,7 @@ import QuizPage from './pages/QuizPage';
 import Login from './pages/Login';
 import ProPage from './pages/ProPage';
 import ProGate from './components/ProGate';
+import NotFound from './pages/NotFound';
 import { useAuth } from './components/AuthProvider';
 import { readLocal, writeLocal, clearLocal, mergeData, loadCloud, saveCloud } from './utils/cloudSync';
 
@@ -101,7 +102,7 @@ export default function App() {
           <Route path="/final/:trackId" element={<ProGate kind="final"><LessonPage /></ProGate>} />
           <Route path="/quiz/:moduleId" element={<ProGate kind="quiz"><QuizPage /></ProGate>} />
           <Route path="/pro" element={<ProPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
         <Companion />
       </div>

@@ -19,6 +19,7 @@ import { buildCheckScript } from '../utils/checkHarness';
 import { buildJavaCheckScript } from '../utils/javaCheckHarness';
 import { splitPages } from '../utils/pages';
 import { wrapJava } from '../utils/javaSnippet';
+import useTitle from '../utils/useTitle';
 
 const DEFAULT_STARTER = {
   python: '# Write your code here\nprint("Hello, world!")\n',
@@ -49,6 +50,7 @@ export default function LessonPage() {
   const entryId = finalDef ? `${params.trackId}-final` : isProject ? `${moduleId}-project` : lesson?.id;
   const progressKey = finalDef ? `${params.trackId}-final` : isProject ? `${moduleId}-project` : `${moduleId}-lesson-${idx}`;
   const title = isProject ? project?.title : lesson?.title;
+  useTitle(title);
 
   const courseLang = courseLanguage(moduleId);
   const seq = useMemo(() => buildSequence(null, courseLang), [courseLang]);
