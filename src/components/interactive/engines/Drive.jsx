@@ -47,13 +47,16 @@ export default function Drive({ config, onSolve, onMood }) {
       {config.status && <p className="drive__status">{config.status(state)}</p>}
       {finished ? (
         <p className="drive__done">{finished}</p>
-      ) : config.actions(state).length === 0 ? null : (
+      ) : config.actions(state).length === 0 ? (
+        <p className="drive__tap">Click the picture to make your move.</p>
+      ) : (
         <div className="drive__actions" role="group" aria-label="Your move">
           {config.actions(state).map((a) => (
             <button key={a.id} type="button" className={`token ${wrong?.id === a.id ? 'is-bad' : ''}`} onClick={() => act(a.id)}>{a.label}</button>
           ))}
         </div>
       )}
+      {config.clickOnly && config.actions(state).length > 0 && !finished && <p className="drive__tap">Click the picture to make your move, or use the button.</p>}
       {wrong && !finished && <p className="drive__why">{wrong.text}</p>}
       <p className="drive__meta">
         <span>{moves} move{moves === 1 ? '' : 's'}{misses ? `, ${misses} miss${misses === 1 ? '' : 'es'}` : ''}</span>
