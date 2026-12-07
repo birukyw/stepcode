@@ -70,12 +70,51 @@ const relax = (dist, done, u) => {
 };
 const fmt = (n) => (n === Infinity ? '∞' : n);
 
+/* ---------- 2.5.7 Bellman-Ford rounds ---------- */
+const G7 = { S: [0, 50], A: [45, 0], B: [45, 100], C: [100, 50] };
+const E7 = [['S', 'A', 2], ['S', 'B', 5], ['B', 'A', -4], ['A', 'C', 3]];
+
 /* ---------- 2.5.6 Kruskal with union-find ---------- */
 const G6 = { A: [0, 20], B: [35, 0], C: [40, 70], D: [80, 40], E: [100, 95] };
 const E6 = [['A', 'B', 1], ['B', 'C', 2], ['A', 'C', 3], ['C', 'D', 4], ['B', 'D', 5], ['D', 'E', 6], ['C', 'E', 7]];
 const find = (par, x) => (par[x] === x ? x : find(par, par[x]));
 
 export default {
+  '2.5.7': {
+    engine: 'drive',
+    kind: 'Be the algorithm',
+    title: 'Relax every road, round after round',
+    goal: 'Run Bellman-Ford from S. Go through the roads in the listed order and decide for each one: does going through its start town improve the distance at its end? Keep doing rounds until a full round changes nothing.',
+    prompt: 'Relax a road a → b with weight w: if dist[a] + w is smaller than dist[b], update dist[b].',
+    hint: 'Infinity plus anything is still infinity. A negative road can lower a town that already has a distance.',
+    win: 'A ends at 1 (S → B → A), even though the direct road gave 2 first. Round 2 changed nothing, so every distance is final. Dijkstra would have stopped at 2.',
+    init: () => ({ dist: { S: 0, A: Infinity, B: Infinity, C: Infinity }, e: 0, round: 1, changed: false, finished: false }),
+    actions: (s) => {
+      const [a, b, w] = E7[s.e];
+      const nd = s.dist[a] + w;
+      return [{ id: 'improve', label: `improve ${b} to ${nd === Infinity ? '∞' : nd}` }, { id: 'keep', label: `keep ${b} at ${s.dist[b] === Infinity ? '∞' : s.dist[b]}` }];
+    },
+    correct: (s) => { const [a, b, w] = E7[s.e]; return s.dist[a] + w < s.dist[b] ? 'improve' : 'keep'; },
+    apply: (s, id) => {
+      const [a, b, w] = E7[s.e];
+      const dist = id === 'improve' ? { ...s.dist, [b]: s.dist[a] + w } : s.dist;
+      const changed = s.changed || id === 'improve';
+      if (s.e < E7.length - 1) return { ...s, dist, e: s.e + 1, changed };
+      return changed ? { dist, e: 0, round: s.round + 1, changed: false, finished: false } : { ...s, dist, finished: true };
+    },
+    done: (s) => (s.finished ? `final after round ${s.round}: S 0 · A ${s.dist.A} · B ${s.dist.B} · C ${s.dist.C}` : null),
+    why: (s) => {
+      const [a, b, w] = E7[s.e];
+      const nd = s.dist[a] + w; const fmt = (x) => (x === Infinity ? '∞' : x);
+      return nd < s.dist[b] ? `${fmt(s.dist[a])} + (${w}) = ${fmt(nd)} is smaller than ${fmt(s.dist[b])}.` : `${fmt(s.dist[a])} + (${w}) = ${fmt(nd)} is not smaller than ${fmt(s.dist[b])}.`;
+    },
+    status: (s) => `round ${s.round} · road ${s.e + 1} of ${E7.length}: ${E7[s.e][0]} → ${E7[s.e][1]} (${E7[s.e][2]})${s.changed ? ' · something changed this round' : ''}`,
+    render: (s) => (
+      <Graph nodes={G7} edges={E7} directed
+        tags={Object.fromEntries(Object.entries(s.dist).map(([k, v]) => [k, v === Infinity ? '∞' : v]))}
+        edgeMarks={s.finished ? {} : { [`${E7[s.e][0]}-${E7[s.e][1]}`]: 'next' }} />
+    ),
+  },
   '2.5.1': {
     engine: 'slots',
     kind: 'Fill the blanks',

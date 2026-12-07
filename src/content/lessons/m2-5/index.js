@@ -4,6 +4,7 @@ import b253 from './2.5.3.md?raw';
 import b254 from './2.5.4.md?raw';
 import b255 from './2.5.5.md?raw';
 import b256 from './2.5.6.md?raw';
+import b257 from './2.5.7.md?raw';
 import projectBody from './project.md?raw';
 
 const javaClass = (body) => `public class Main {
@@ -188,6 +189,36 @@ print(dijkstra(graph, "A"))
         heap.add(new int[]{5, 1});
         heap.add(new int[]{2, 0});
         System.out.println(heap.poll()[0]);
+    }`),
+      },
+    },
+    '2.5.7': {
+      body: b257,
+      starter: {
+        python: `def bellman_ford(nodes, edges, start):
+    dist = {n: float("inf") for n in nodes}
+    dist[start] = 0
+    for _ in range(len(nodes) - 1):
+        for a, b, w in edges:
+            if dist[a] + w < dist[b]:
+                dist[b] = dist[a] + w
+    return dist
+
+
+edges = [("S", "A", 2), ("S", "B", 5), ("B", "A", -4)]
+print(bellman_ford(["S", "A", "B"], edges, "S"))
+`,
+        java: javaClass(`    public static void main(String[] args) {
+        String[] names = {"S", "A", "B"};
+        int[][] edges = {{0, 1, 2}, {0, 2, 5}, {2, 1, -4}};
+        long INF = Long.MAX_VALUE / 4;
+        long[] dist = {0, INF, INF};
+        for (int round = 0; round < names.length - 1; round++) {
+            for (int[] e : edges) {
+                if (dist[e[0]] + e[2] < dist[e[1]]) dist[e[1]] = dist[e[0]] + e[2];
+            }
+        }
+        for (int i = 0; i < names.length; i++) System.out.println(names[i] + " " + dist[i]);
     }`),
       },
     },

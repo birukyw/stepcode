@@ -324,7 +324,11 @@ const SECTIONS = [
           },
           {
             "id": "2.5.5",
-            "title": "Weighted Shortest Paths (Dijkstra & Bellman-Ford)"
+            "title": "Weighted Shortest Paths: Dijkstra"
+          },
+          {
+            "id": "2.5.7",
+            "title": "Negative Edges: Bellman-Ford & Floyd-Warshall"
           },
           {
             "id": "2.5.6",
