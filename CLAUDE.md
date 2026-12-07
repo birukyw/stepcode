@@ -56,3 +56,10 @@ Python: Tracks 1-3 complete (Track 4 not started). Java: Learn Java (J1.1-J1.8 +
 - Banner motion: `src/components/art/Ambient.jsx` layers stepped particles (binary digits, fireflies, waterfall, steam, campfire glow) over the three photos; photos also pan slowly (`kenburns`). Respects `prefers-reduced-motion`.
 - Project checks for speed use `timed(name, *args, limit=2.5)` (perf_counter; Pyodide has no SIGALRM) inside the check script; see `m2-1/index.js`.
 - Home hero is the editorial one (`HeroArt` floating cards, no pixel scene). Photos (`python-hero.webp`, `java-card.webp`) are full resolution and never pixelated.
+
+## Interactive puzzles (in-lesson)
+- Every Track 1 (1.1-1.7, except 1.7.7) and Track 2 (2.1-2.6) lesson has one puzzle placed mid-text: a lead-in sentence starting "Think of it like this:" followed by a ```puzzle fence holding the lesson id. No separate interactive mode; no puzzle pages.
+- `src/components/interactive/`: `Puzzle.jsx` (frame: TRY IT badge, goal, hint, reset, solved state in localStorage `stepcode_puzzles_solved`), `registry.js` (lesson id -> config), `puzzles/<module>.jsx` (configs), `puzzles/Tree.jsx` and `Graph.jsx` (drawings).
+- Engines (`engines/`): `slots` (fill blanks; `{id}` in a line is a blank only if it is a key of `slots`), `stepper` (step through with predictions), `reorder` (order cards, Run), `memory` (wire names to objects; steps may relabel objects), `drive` (learner makes each move of an algorithm; `correct` may return a list; `render(state, act)` for clickable pictures; exports `Cells` and `Grid`).
+- `node tools/check-puzzles.mjs` checks every config (solutions solve, starts do not, drive puzzles finish by playing the algorithm's own moves; `SHOW=1` prints the end states). Run it after editing puzzles. The CodeQuest playbook PDF is loose inspiration only (its Track 3 is StepCode Track 2).
+- Cream light theme: `:root[data-theme='light']` tokens at the end of `src/index.css`; puzzle CSS uses theme tokens only, so it works in both themes.
