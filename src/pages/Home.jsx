@@ -8,6 +8,8 @@ import TopicTicker from '../components/home/TopicTicker';
 import TryIt from '../components/home/TryIt';
 import DemoShot from '../components/home/DemoShot';
 import InsideLesson from '../components/home/InsideLesson';
+import DsaArt from '../components/home/DsaArt';
+import Roadmap from '../components/home/Roadmap';
 import { COURSES, getCourse } from '../data/curriculum';
 import { courseStats, siteStats } from '../data/availability';
 import useTitle from '../utils/useTitle';
@@ -128,9 +130,13 @@ export default function Home() {
   const renderCard = (c) => {
     const inner = (
       <>
-        <div className={`cx-card__art cx-card__art--${c.id}`}>
-          <Ambient kind={c.art} />
-        </div>
+        {c.id.includes('further') ? (
+          <div className="cx-card__art cx-card__art--dsa"><DsaArt kind={c.id === 'further' ? 'graph' : 'bars'} /></div>
+        ) : (
+          <div className={`cx-card__art cx-card__art--${c.id}`}>
+            <Ambient kind={c.art} />
+          </div>
+        )}
         <div className="cx-card__body">
           <span className={`cx-card__tag ${c.soon ? 'cx-card__tag--soon' : ''}`}>{c.soon ? 'Coming soon' : c.id.includes('further') ? 'Next step' : 'Start here'}</span>
           <h3>{c.title}</h3>
@@ -216,6 +222,8 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <Roadmap />
 
       <section className="cx-sec" id="courses" data-say="bit|This is the first course. Open it and we'll start with lesson 1.1.1.">
         <h2 className="cx-h2">All courses</h2>

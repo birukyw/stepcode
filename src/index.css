@@ -2296,3 +2296,33 @@ pre { max-width: 100%; overflow-x: auto; }
 .inside__stage { min-width: 0; }
 .inside__stage .puzzle { margin: 0; }
 @media (max-width: 860px) { .inside__wrap { grid-template-columns: 1fr; } }
+
+/* Data-structures course art (home cards) */
+.cx-card__art--dsa { background: radial-gradient(90% 120% at 20% 0%, rgba(124, 108, 255, 0.28), transparent 60%), radial-gradient(1px 1px at 1px 1px, rgba(255, 255, 255, 0.12) 1px, transparent 0) 0 0 / 14px 14px, #0d1024; }
+.cx-card__art--dsa::after { content: none; }
+.dsa-art__wrap { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.dsa-art { width: 86%; height: auto; }
+.dsa-art__edge { stroke: rgba(190, 200, 255, 0.28); stroke-width: 3; animation: dsaEdge 6s steps(1) infinite; animation-delay: var(--d); }
+.dsa-art__node { fill: #1c2142; stroke: #6b74c9; stroke-width: 3; animation: dsaNode 6s steps(1) infinite; animation-delay: var(--d); }
+@keyframes dsaNode { 0% { fill: #1c2142; stroke: #6b74c9; } 8% { fill: #ffc233; stroke: #fff1c4; } 55% { fill: #3ddc97; stroke: #b9ffe0; } 85%, 100% { fill: #1c2142; stroke: #6b74c9; } }
+@keyframes dsaEdge { 0% { stroke: rgba(190, 200, 255, 0.28); } 8%, 80% { stroke: rgba(255, 194, 51, 0.7); } 85%, 100% { stroke: rgba(190, 200, 255, 0.28); } }
+.dsa-art__bar { fill: #7c6cff; transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(var(--from)); animation: dsaSort 7s steps(4) infinite; animation-delay: var(--d); }
+.dsa-art__floor { fill: rgba(190, 200, 255, 0.25); }
+@keyframes dsaSort { 0%, 25% { transform: scaleY(var(--from)); fill: #7c6cff; } 40%, 80% { transform: scaleY(var(--to)); fill: #ffc233; } 95%, 100% { transform: scaleY(var(--from)); fill: #7c6cff; } }
+@media (prefers-reduced-motion: reduce) { .dsa-art__edge, .dsa-art__node, .dsa-art__bar { animation: none; } }
+
+/* Home: the Python road */
+.road__track { margin-top: 26px; }
+.road__head { margin: 0 0 10px; font-size: 14px; color: var(--text-2); }
+.road__badge { display: inline-block; margin-right: 6px; padding: 2px 8px; font-family: var(--font-pixel); font-size: 12px; color: var(--accent-ink); background: var(--accent); }
+.road__stops { position: relative; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.road__stops li { position: relative; z-index: 1; }
+.road__stop { display: flex; flex-direction: column; gap: 4px; height: 100%; padding: 12px 12px 10px; text-decoration: none; color: var(--text); background: var(--panel); box-shadow: 0 -2px 0 0 var(--edge-2), 0 2px 0 0 var(--edge-2), -2px 0 0 0 var(--edge-2), 2px 0 0 0 var(--edge-2), 4px 5px 0 0 rgba(0, 0, 0, 0.25); transition: transform 0.15s steps(2); }
+.road__stop:hover { transform: translateY(-3px); box-shadow: 0 -2px 0 0 var(--accent), 0 2px 0 0 var(--accent), -2px 0 0 0 var(--accent), 2px 0 0 0 var(--accent), 4px 5px 0 0 rgba(0, 0, 0, 0.25); }
+.road__num { font-family: var(--font-pixel); font-size: 13px; color: var(--accent); }
+.road__name { font-weight: 600; font-size: 14.5px; line-height: 1.25; }
+.road__meta { margin-top: auto; font-size: 12px; color: var(--dim); }
+.road__final .road__stop { background: var(--accent); color: var(--accent-ink); }
+.road__final .road__num, .road__final .road__meta { color: var(--accent-ink); }
+.road li.is-soon .road__stop { opacity: 0.55; }
+@media (max-width: 700px) { .road__stops { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
