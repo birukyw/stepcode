@@ -512,7 +512,7 @@ const SECTIONS = [
   {
     "id": "phase-py-aiml",
     "title": "Track 4: Data Science, Machine Learning & Deep Learning",
-    "subtitle": "NumPy Vectorization, Classical ML from Scratch, Autograd, CNNs & Transformers",
+    "subtitle": "NumPy, Data, Classical ML from Scratch, Autograd, CNNs, Transformers & PyTorch",
     "modules": [
       {
         "id": "m4-1",
@@ -643,6 +643,32 @@ const SECTIONS = [
             "title": "Self-Attention & Transformers"
           }
         ]
+      },
+      {
+        "id": "m4-6",
+        "title": "Deep Learning with PyTorch — From Scratch to Real Frameworks",
+        "lessons": [
+          {
+            "id": "4.6.1",
+            "title": "Tensors & Autograd in PyTorch: Your Micro-Autograd, Industrial Strength"
+          },
+          {
+            "id": "4.6.2",
+            "title": "nn.Module, Datasets, DataLoaders & the Training Loop"
+          },
+          {
+            "id": "4.6.3",
+            "title": "Training a CNN on Real Images (and Using a GPU)"
+          },
+          {
+            "id": "4.6.4",
+            "title": "Transfer Learning: Fine-Tuning a Pretrained Model"
+          },
+          {
+            "id": "4.6.5",
+            "title": "A Tiny Language Model with a Transformer"
+          }
+        ]
       }
     ]
   }
@@ -753,7 +779,7 @@ export const COURSES = [
     title: 'AI & Machine Learning',
     short: 'AI & ML',
     tagline: 'From numbers to a neural network you build yourself',
-    description: 'Python for AI: NumPy, data, the maths behind learning, classic machine learning and a neural network written from scratch, all running in your browser.',
+    description: 'Python for AI: NumPy, data, the maths behind learning and classic machine learning, then a neural network you write from scratch, and finally the same ideas in PyTorch, the framework real AI teams use.',
     level: 'Advanced',
     language: 'python',
     sections: [SECTIONS[3]],

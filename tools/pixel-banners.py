@@ -208,6 +208,13 @@ FONT = {   # 3 x 5 pixel letters
     'V': ['#.#', '#.#', '#.#', '#.#', '.#.'],
     'H': ['#.#', '#.#', '###', '#.#', '#.#'],
     '!': ['.#.', '.#.', '.#.', '...', '.#.'],
+    'C': ['###', '#..', '#..', '#..', '###'],
+    '+': ['...', '.#.', '###', '.#.', '...'],
+    'G': ['###', '#..', '#.#', '#.#', '###'],
+    'O': ['###', '#.#', '#.#', '#.#', '###'],
+    'S': ['###', '#..', '###', '..#', '###'],
+    'Q': ['.#.', '#.#', '#.#', '#.#', '.##'],
+    'L': ['#..', '#..', '#..', '#..', '###'],
 }
 HEART = ['.#.#.', '#####', '#####', '.###.', '..#..']
 
@@ -333,6 +340,126 @@ def learn_ai():
     return img
 
 
+# ------------------------------------------------------------------ coming-soon courses
+def learn_sql():
+    """A database (a stack of disks) and the table of rows a query brings back."""
+    img = sky([(120, 200, 190), (104, 188, 178), (90, 176, 166)])
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 23, W, H], fill=(60, 140, 130))
+    def db(dd):
+        for k, y in enumerate((16, 11, 6)):
+            dd.ellipse([8, y, 20, y + 5], fill=(240, 246, 255) if k % 2 == 0 else (200, 220, 245))
+        dd.rectangle([8, 9, 20, 18], fill=(220, 234, 252))
+        dd.ellipse([8, 6, 20, 11], fill=(250, 252, 255))
+    stamp(img, db)
+    for y in (12, 16):
+        d.line([9, y, 19, y], fill=(150, 180, 220))
+    def table(dd):
+        dd.rectangle([26, 7, 41, 20], fill=WHITE)
+        dd.rectangle([26, 7, 41, 9], fill=(29, 35, 80))
+    stamp(img, table)
+    for y in (12, 15, 18):
+        d.line([27, y, 40, y], fill=(190, 196, 220))
+    for x in (31, 36):
+        d.line([x, 10, x, 20], fill=(190, 196, 220))
+    d.point((34, 13), fill=(255, 216, 77)); d.point((35, 13), fill=(255, 216, 77))   # the matching row
+    for x in range(21, 25):                                   # the query arrow
+        d.point((x, 13), fill=(29, 35, 80))
+    d.point((24, 12), fill=(29, 35, 80)); d.point((24, 14), fill=(29, 35, 80))
+    pixel_text(img, 27, 1, 'SQL', (29, 35, 80))
+    return img
+
+
+def learn_cpp():
+    """A microchip with C++ on it: code that talks straight to the machine."""
+    img = sky([(70, 96, 150), (60, 84, 136), (52, 74, 122)])
+    d = ImageDraw.Draw(img)
+    for x in range(0, W, 6):                                  # circuit traces
+        d.line([x, 0, x, H], fill=(64, 90, 142))
+    d.line([0, 13, W, 13], fill=(80, 110, 170))
+    def chip(dd):
+        dd.rectangle([15, 5, 32, 21], fill=(40, 44, 58))
+        for k in range(4):
+            for y in (2, 22):
+                dd.rectangle([17 + k * 4, y, 18 + k * 4, y + 2], fill=(220, 200, 120))
+            for x in (12, 33):
+                dd.rectangle([x, 7 + k * 4, x + 2, 8 + k * 4], fill=(220, 200, 120))
+    stamp(img, chip)
+    pixel_text(img, 18, 11, 'C++', (255, 216, 77))
+    return img
+
+
+def learn_go():
+    """A traffic light showing green, with speed lines: Go is built to be fast and simple."""
+    img = sky([(170, 214, 255), (150, 200, 250), (132, 188, 244)])
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 23, W, H], fill=(90, 96, 110))
+    for x in range(2, W, 8):
+        d.line([x, 25, x + 3, 25], fill=(240, 240, 240))       # road markings
+    stamp(img, lambda dd: (dd.rectangle([11, 4, 18, 20], fill=(40, 44, 58)), dd.rectangle([14, 21, 15, 23], fill=(60, 64, 78))))
+    for k, (y, c) in enumerate(((6, (90, 30, 30)), (11, (100, 80, 20)), (16, (80, 230, 120)))):
+        d.rectangle([13, y, 16, y + 3], fill=c)
+    pixel_text(img, 26, 9, 'GO', (0, 110, 160))
+    for y in (8, 11, 14):                                      # speed lines
+        d.line([35, y, 41, y], fill=WHITE)
+    return img
+
+
+def learn_rust():
+    """An orange crab holding a gear: Rust is about safe, solid machinery."""
+    img = sky([(130, 200, 240), (110, 186, 232), (240, 214, 160)])
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 21, W, H], fill=(236, 204, 140))
+    for x in range(3, W, 7):
+        d.point((x, 23), fill=(214, 180, 116))
+    orange = (238, 110, 50)
+    def crab(dd):
+        dd.ellipse([15, 12, 32, 21], fill=orange)               # shell
+        for x in (18, 22, 25, 29):                              # legs
+            dd.line([x, 20, x - 1, 22], fill=orange)
+        dd.rectangle([13, 8, 15, 12], fill=orange)              # left claw arm
+        dd.rectangle([11, 5, 15, 8], fill=orange)
+        dd.rectangle([32, 8, 34, 12], fill=orange)              # right claw arm
+        dd.rectangle([32, 5, 36, 8], fill=orange)
+        dd.rectangle([20, 9, 20, 12], fill=orange); dd.rectangle([27, 9, 27, 12], fill=orange)   # eye stalks
+    stamp(img, crab)
+    for x in (20, 27):
+        d.point((x, 9), fill=WHITE)
+    pupil(img, 20, 10); pupil(img, 27, 10)
+    d.point((12, 6), fill=(170, 60, 20)); d.point((35, 6), fill=(170, 60, 20))      # claw notches
+    def gear(dd):
+        dd.ellipse([38, 9, 45, 16], fill=(150, 156, 170))
+        for gx, gy in ((41, 7), (41, 17), (36, 12), (46, 12)):
+            dd.rectangle([gx, gy, gx + 1, gy + 1], fill=(150, 156, 170))
+    stamp(img, gear)
+    d.rectangle([41, 12, 42, 13], fill=(110, 116, 130))
+    return img
+
+
+def learn_spring():
+    """A boot bouncing on a coil spring, with a leaf sprouting: Spring Boot, to build real web services in Java."""
+    img = sky([(190, 236, 170), (170, 224, 150), (150, 212, 132)])
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 23, W, H], fill=(90, 160, 80))
+    def spring(dd):
+        for k, y in enumerate(range(16, 23, 2)):
+            dd.line([17 + (k % 2) * 2, y, 29 - (k % 2) * 2, y + 1], fill=(170, 176, 190), width=1)
+    stamp(img, spring)
+    def boot(dd):
+        dd.rectangle([18, 4, 25, 12], fill=(140, 86, 46))      # shaft
+        dd.rectangle([18, 12, 32, 15], fill=(140, 86, 46))     # foot
+        dd.rectangle([17, 15, 33, 16], fill=(70, 44, 26))      # sole
+        dd.rectangle([18, 6, 25, 6], fill=(110, 66, 34))       # stitching
+    stamp(img, boot)
+    def leaf(dd):
+        dd.line([21, 3, 22, 1], fill=(60, 150, 60))
+        dd.ellipse([22, 0, 27, 3], fill=(110, 200, 90))
+    stamp(img, leaf)
+    for x, y in ((12, 6), (36, 8), (38, 12)):                  # bounce marks
+        d.point((x, y), fill=WHITE)
+    return img
+
+
 def save_both(img, name):
     """The card banner, plus a wide version for the course page header: the scene on the right,
     and the background (taken from the scene's empty left column) stretched out behind the title."""
@@ -352,3 +479,8 @@ save_both(learn_java(), 'banner-java')
 save_both(speak_java(), 'banner-java-dsa')
 save_both(learn_web(), 'banner-web')
 save_both(learn_ai(), 'banner-ai')
+save_both(learn_sql(), 'banner-sql')
+save_both(learn_cpp(), 'banner-cpp')
+save_both(learn_go(), 'banner-go')
+save_both(learn_rust(), 'banner-rust')
+save_both(learn_spring(), 'banner-spring')

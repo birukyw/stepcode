@@ -2401,3 +2401,9 @@ a.cx-mini:hover { transform: translateY(-3px); box-shadow: 0 -2px 0 0 var(--acce
 .cx-mini__art--ai { background-image: url('/images/banner-ai.png?v=20261207b'); }
 .cx-course-hero--ai .cx-course-hero__art::before { background-image: url('/images/banner-ai-wide.png?v=20261207b'); }
 .cx-course-hero--ai .cx-course-hero__art { background: none; filter: none; }
+/* Coming-soon course art */
+.cx-mini__art--sql { background-image: url('/images/banner-sql.png?v=20261208'); }
+.cx-mini__art--cpp { background-image: url('/images/banner-cpp.png?v=20261208'); }
+.cx-mini__art--go { background-image: url('/images/banner-go.png?v=20261208'); }
+.cx-mini__art--rust { background-image: url('/images/banner-rust.png?v=20261208'); }
+.cx-mini__art--spring { background-image: url('/images/banner-spring.png?v=20261208'); }
