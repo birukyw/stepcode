@@ -83,7 +83,15 @@ class ErrorBoundary extends React.Component {
   }
 }
 
-ReactDOM.createRoot(document.getElementById('root')).render(
+// index.html shows a pixel Bit loading screen inside #root until this script arrives: clear it first,
+// so React owns an empty container (and a hot reload never mounts twice).
+if (!window.__stepcodeRoot) {
+  const rootEl = document.getElementById('root');
+  rootEl.replaceChildren();
+  window.__stepcodeRoot = ReactDOM.createRoot(rootEl);
+}
+const root = window.__stepcodeRoot;
+root.render(
   <React.StrictMode>
     <ErrorBoundary>
       <BrowserRouter>

@@ -708,10 +708,25 @@ const JAVA_SECTIONS = [
       jmod('j2-6', 'Recursion, Greedy & Dynamic Programming', ['Backtracking', 'Greedy Algorithms', 'Dynamic Programming in 1D', 'Dynamic Programming in 2D', 'Java for Interviews & Contests']),
     ],
   },
+  {
+    id: 'phase-java-spring',
+    title: 'Spring Boot',
+    level: 'Advanced',
+    subtitle: 'Build real web services in Java: Maven, REST APIs, databases with JPA, validation, security and tests, the way companies do',
+    modules: [
+      jmod('j3-1', 'Java for the Web — Tools Before Frameworks', ['How the Web Talks: HTTP, JSON & REST', 'Maven, Dependencies & Project Layout', 'Your First Spring Boot App', 'Dependency Injection & Beans', 'Configuration & Profiles']),
+      jmod('j3-2', 'REST APIs with Spring MVC', ['Controllers & Routes', 'Request Bodies, Path & Query Parameters', 'Validation & Error Responses', 'DTOs & Mapping', 'Designing a Clean API']),
+      jmod('j3-3', 'Data with Spring Data JPA', ['Databases & SQL for Java Developers', 'Entities & Repositories', 'Relationships: One-to-Many & Many-to-Many', 'Queries, Paging & Sorting', 'Transactions & Migrations']),
+      jmod('j3-4', 'Security & Users', ['Passwords, Hashing & Spring Security', 'Login with JWT Tokens', 'Roles & Protected Routes', 'CORS & Common Attacks']),
+      jmod('j3-5', 'Testing & Quality', ['Unit Tests with JUnit & Mockito', 'Testing Controllers & Repositories', 'Logging & Error Handling', 'Clean Architecture: Layers & Packages']),
+      jmod('j3-6', 'Shipping It', ['Docker for Java Apps', 'Deploying to the Cloud', 'Caching & Performance', 'Your API in Production: Monitoring']),
+    ],
+  },
 ];
 const JAVA_FINALS = [
   { id: 'java-track-1', title: 'The Pocket Bank', tagline: 'A bank system with accounts, transactions, interfaces, exceptions and collections, all tested.' },
   { id: 'java-track-2', title: 'Route & Autocomplete Engine in Java', tagline: 'Trie autocomplete, Dijkstra shortest paths and an LRU cache, built with Java collections.' },
+  { id: 'java-track-3', title: 'The Campus Market API', tagline: 'A Spring Boot backend for buying and selling between students: users, listings, orders, security and tests.' },
 ];
 JAVA_FINALS.forEach((f, i) => { JAVA_SECTIONS[i].final = f; });
 
@@ -802,11 +817,11 @@ export const COURSES = [
     path: '/java-further',
     title: 'Speak Java',
     short: 'Speak Java',
-    tagline: 'Data structures and algorithms in Java',
-    description: 'For when Java feels comfortable. Complexity, linked structures, searching and sorting, trees, graphs, recursion and dynamic programming, written with the Java collections interviewers expect.',
-    level: 'Intermediate',
+    tagline: 'Data structures and algorithms in Java, then real backends with Spring Boot',
+    description: 'For when Java feels comfortable. First data structures and algorithms with the Java collections interviewers expect, then Spring Boot: REST APIs, databases, security and tests, the way companies build backends.',
+    level: 'Intermediate to advanced',
     language: 'java',
-    sections: [JAVA_SECTIONS[1]],
+    sections: [JAVA_SECTIONS[1], JAVA_SECTIONS[2]],
   },
 ];
 export const getCourse = (slug) => COURSES.find((c) => c.slug === slug);

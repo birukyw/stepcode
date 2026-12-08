@@ -122,12 +122,11 @@ export default function Home() {
   ];
   const ADVANCE = [
     card(speak, 'python-dsa', 'Big-O, linked lists, stacks, trees, heaps, graphs and dynamic programming, step by step.'),
-    card(speakJava, 'java-dsa', 'The same data structures and algorithms in Java, with the collections interviewers expect.'),
+    card(speakJava, 'java-dsa', 'Data structures and algorithms in Java, then real web backends with Spring Boot.'),
     card(ai, 'ai', 'NumPy, data, classic machine learning, a neural network you write yourself, then PyTorch.'),
     { id: 'cpp', art: 'cpp', title: 'C & C++', text: 'How programs really use memory: pointers, arrays and classes, then data structures in C++.', level: 'Intermediate', meta: null, soon: true },
     { id: 'go', art: 'go', title: 'Go', text: 'Simple, fast programs and servers: Go types, slices, maps, goroutines and channels.', level: 'Intermediate', meta: null, soon: true },
     { id: 'rust', art: 'rust', title: 'Rust', text: 'Safe, fast systems code: ownership, borrowing, traits and fearless concurrency.', level: 'Advanced', meta: null, soon: true },
-    { id: 'spring', art: 'spring', title: 'Spring Boot', text: 'Build real web services in Java: REST APIs, databases and tests, the way companies do.', level: 'Advanced', meta: null, soon: true },
   ];
 
   const renderCard = (c) => {
