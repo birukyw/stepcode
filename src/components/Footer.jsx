@@ -21,6 +21,7 @@ export default function Footer() {
           <Link to="/java">Learn Java</Link>
           <Link to="/further">Speak Python</Link>
           <Link to="/java-further">Speak Java</Link>
+          <Link to="/ai">AI &amp; Machine Learning</Link>
         </nav>
         <nav className="sitefoot__col" aria-label="StepCode">
           <h2>StepCode</h2>

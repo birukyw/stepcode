@@ -18,7 +18,7 @@ export const PRO = {
   contact: '', // where to send the receipt: a Telegram @handle, a phone number or an email
   contactUrl: '', // optional link for the contact, e.g. 'https://t.me/yourhandle'
   // How many modules at the start of each course are free. A course not listed here is fully free.
-  freeModules: { python: 3, java: 3, further: 0, 'java-further': 0 },
+  freeModules: { python: 3, java: 3, further: 0, 'java-further': 0, ai: 0 },
 };
 
 export const paywallActive = () => PRO.enabled && !!PRO.priceBirr && !!PRO.telebirrNumber && !!PRO.contact;

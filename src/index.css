@@ -2397,3 +2397,7 @@ a.cx-mini:hover { transform: translateY(-3px); box-shadow: 0 -2px 0 0 var(--acce
 .page-loading { min-height: 60vh; display: flex; align-items: center; justify-content: center; }
 .page-loading__dot { width: 14px; height: 14px; background: var(--accent); animation: termFlash 0.9s steps(2) infinite; }
 .lesson-loading p { color: var(--dim); font-family: var(--font-pixel); }
+/* AI & Machine Learning course art */
+.cx-mini__art--ai { background-image: url('/images/banner-ai.png?v=20261207b'); }
+.cx-course-hero--ai .cx-course-hero__art::before { background-image: url('/images/banner-ai-wide.png?v=20261207b'); }
+.cx-course-hero--ai .cx-course-hero__art { background: none; filter: none; }

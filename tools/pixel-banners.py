@@ -297,6 +297,42 @@ def learn_web():
     return img
 
 
+# ------------------------------------------------------------------ AI & ML
+BIT_ROWS = ['.....yy.....', '.....dd.....', '..dddddddd..', '.dppppppppd.', '.dpeeppeepd.', '.dpkkppkkpd.',
+            '.dpkkppkkpd.', '.dppkkkkppd.', '.dppppppppd.', '..dddddddd..', '...dd..dd...', '..ddd..ddd..']
+BIT_PAL = {'d': INK, 'k': (26, 21, 48), 'y': (255, 216, 77), 'p': (139, 108, 255), 'e': WHITE}
+
+
+def learn_ai():
+    """Bit, the StepCode robot, watching a neural network light up: a machine learning to think."""
+    stars = [(3, 2), (11, 4), (19, 1), (44, 2), (46, 24), (2, 12)]
+    img = sky([(14, 34, 52), (18, 44, 64), (22, 54, 76)], stars)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 24, W, H], fill=(12, 28, 42))
+    # a small network: 3 inputs -> 4 hidden -> 2 outputs
+    layers = [[(22, 6), (22, 12), (22, 18)], [(31, 3), (31, 9), (31, 15), (31, 21)], [(40, 9), (40, 15)]]
+    for (x0, y0), (x1, y1) in (((22, 6), (31, 3)), ((22, 18), (31, 21)), ((31, 21), (40, 15)), ((31, 3), (40, 9))):
+        d.line([(x0 + 1, y0 + 1), (x1 + 1, y1 + 1)], fill=(52, 96, 120))     # a few quiet connections
+    lit = {(22, 12), (31, 9), (31, 15), (40, 9)}               # the path that "fires"
+    for (x0, y0), (x1, y1) in (((22, 12), (31, 9)), ((22, 12), (31, 15)), ((31, 9), (40, 9)), ((31, 15), (40, 9))):
+        d.line([(x0 + 1, y0 + 1), (x1 + 1, y1 + 1)], fill=(126, 240, 216))
+    for layer in layers:
+        for (x, y) in layer:
+            c = (126, 240, 216) if (x, y) in lit else (88, 120, 150)
+            stamp(img, lambda dd, x=x, y=y, c=c: dd.rectangle([x, y, x + 2, y + 2], fill=c))
+    sparkle_c = (255, 216, 77)
+    for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
+        d.point((45 + dx, 10 + dy), fill=sparkle_c)            # the answer it found
+    # Bit, standing on the ground, looking up at the network
+    for y, row in enumerate(BIT_ROWS):
+        for x, ch in enumerate(row):
+            if ch in BIT_PAL:
+                img.putpixel((4 + x, 12 + y), BIT_PAL[ch] + (255,))
+    for x, y in ((16, 10), (18, 8), (19, 11)):                 # little thought dots from Bit to the net
+        d.point((x, y), fill=WHITE)
+    return img
+
+
 def save_both(img, name):
     """The card banner, plus a wide version for the course page header: the scene on the right,
     and the background (taken from the scene's empty left column) stretched out behind the title."""
@@ -315,3 +351,4 @@ save_both(speak_python(), 'banner-python-dsa')
 save_both(learn_java(), 'banner-java')
 save_both(speak_java(), 'banner-java-dsa')
 save_both(learn_web(), 'banner-web')
+save_both(learn_ai(), 'banner-ai')

@@ -107,6 +107,7 @@ export default function Home() {
   const speak = getCourse('further');
   const learnJava = getCourse('java');
   const speakJava = getCourse('java-further');
+  const ai = getCourse('ai');
   const stats = (c) => {
     const st = courseStats(c);
     if (!st.open) return null;
@@ -121,6 +122,7 @@ export default function Home() {
   const ADVANCE = [
     card(speak, 'python-dsa', 'Big-O, linked lists, stacks, trees, heaps, graphs and dynamic programming, step by step.'),
     card(speakJava, 'java-dsa', 'The same data structures and algorithms in Java, with the collections interviewers expect.'),
+    card(ai, 'ai', 'NumPy, data, classic machine learning and a neural network you write yourself, in Python.'),
   ];
 
   const renderCard = (c) => {
