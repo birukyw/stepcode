@@ -2463,3 +2463,5 @@ a.cx-mini:hover { transform: translateY(-3px); box-shadow: 0 -2px 0 0 var(--acce
 .preview--empty p { font-family: var(--font-pixel); font-size: 20px; margin: 0; color: var(--text); }
 .ide__select--static { cursor: default; }
 @media (prefers-reduced-motion: reduce) { .flipcard__inner { transition: none; } }
+.cx-paths__extras { margin-top: 28px; }
+.cx-paths__extras .cx-paths__cards { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }

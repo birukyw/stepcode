@@ -124,6 +124,9 @@ export default function Home() {
   const ADVANCE = [
     card(speak, 'python-dsa', 'Big-O, linked lists, stacks, trees, heaps, graphs and dynamic programming, step by step.'),
     card(speakJava, 'java-dsa', 'Data structures and algorithms in Java, then real web backends with Spring Boot.'),
+  ];
+  // Extras: courses beyond the two main paths.
+  const EXTRAS = [
     card(ai, 'ai', 'NumPy, data, classic machine learning, a neural network you write yourself, then PyTorch.'),
     { id: 'cpp', art: 'cpp', title: 'C & C++', text: 'How programs really use memory: pointers, arrays and classes, then data structures in C++.', level: 'Intermediate', meta: null, soon: true },
     { id: 'go', art: 'go', title: 'Go', text: 'Simple, fast programs and servers: Go types, slices, maps, goroutines and channels.', level: 'Intermediate', meta: null, soon: true },
@@ -214,6 +217,12 @@ export default function Home() {
             <p className="cx-paths__lede">Basics feel easy? Data structures and algorithms come next.</p>
             <div className="cx-paths__cards">{ADVANCE.map(renderCard)}</div>
           </div>
+        </div>
+        <div className="cx-paths__col cx-paths__extras">
+          <p className="cx-paths__kicker">import more_languages</p>
+          <h3 className="cx-paths__title">Extras</h3>
+          <p className="cx-paths__lede">Machine learning, and new languages once you know one well.</p>
+          <div className="cx-paths__cards">{EXTRAS.map(renderCard)}</div>
         </div>
       </section>
 
