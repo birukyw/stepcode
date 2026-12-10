@@ -40,12 +40,13 @@ const MODULES = {
 };
 
 // Track final projects, by the folder that holds them. Tracks without one appear locked.
-const FINALS = { 'track-1': 'final-1', 'track-2': 'final-2', 'track-3': 'final-3', 'java-track-1': 'final-j1' };
+const FINALS = { 'track-1': 'final-1', 'track-2': 'final-2', 'track-3': 'final-3', 'java-track-1': 'final-j1', 'web-track-1': 'final-w1' };
 const FINAL_LOADERS = {
   'final-1': () => import('./final-1/index.js'),
   'final-2': () => import('./final-2/index.js'),
   'final-3': () => import('./final-3/index.js'),
   'final-j1': () => import('./final-j1/index.js'),
+  'final-w1': () => import('./final-w1/index.js'),
 };
 
 const WRITTEN = new Set(manifest.lessons);

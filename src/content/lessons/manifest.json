@@ -294,6 +294,10 @@
   "java-track-1": {
    "title": "The Pocket Bank",
    "moduleId": "j1-8"
+  },
+  "web-track-1": {
+   "title": "Your Profile Page",
+   "moduleId": "w1-5"
   }
  }
 }
