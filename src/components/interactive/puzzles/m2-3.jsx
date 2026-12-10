@@ -28,6 +28,16 @@ const PERMS = [0b000, 0b101, 0b111, 0b010];
 const bin3 = (n) => n.toString(2).padStart(3, '0');
 const BITOPS = { '|': (p, m) => p | m, '& ~': (p, m) => p & ~m & 7, '^': (p, m) => p ^ m, '&': (p, m) => p & m };
 
+
+/* ---------- 2.3.7 KMP ---------- */
+const KT = 'abababcab';
+const KP = 'ababc';
+const KFAIL = [0, 0, 1, 2, 0];
+const kmpMove = (s) => {
+  if (s.k === KP.length) return 'found';
+  return KT[s.i] === KP[s.k] ? 'match' : s.k > 0 ? 'fall' : 'skip';
+};
+
 export default {
   '2.3.6': {
     engine: 'drive',
@@ -206,5 +216,42 @@ export default {
       });
       return { output: rows.join('\n'), solved: pass === 4, tone: 'bad', note: `${pass} of 4 permission numbers right.` };
     },
+  },
+
+  '2.3.7': {
+    engine: 'drive',
+    kind: 'Be the algorithm',
+    title: 'Never step back',
+    goal: 'Find "ababc" in "abababcab" the KMP way. The text pointer i only moves forward. On a mismatch, fall back inside the pattern using the fail table (the small numbers under the pattern).',
+    prompt: 'Compare text[i] with pattern[k]. Equal: match. Different with k > 0: fall back to k = fail[k - 1]. Different with k = 0: move on.',
+    hint: 'When text[4] = a meets pattern[4] = c, the "ab" just read is still the start of the pattern: fail[3] = 2, so keep 2 letters matched.',
+    win: 'Found at index 2, and i never went back: the text was scanned once. That is O(n + m).',
+    init: () => ({ i: 0, k: 0, found: [] }),
+    actions: () => [
+      { id: 'match', label: 'match: i + 1, k + 1' },
+      { id: 'fall', label: 'mismatch: k = fail[k - 1]' },
+      { id: 'skip', label: 'mismatch at k = 0: i + 1' },
+      { id: 'found', label: 'whole pattern matched' },
+    ],
+    correct: kmpMove,
+    apply: (s, id) => {
+      if (id === 'match') return { ...s, i: s.i + 1, k: s.k + 1 };
+      if (id === 'fall') return { ...s, k: KFAIL[s.k - 1] };
+      if (id === 'skip') return { ...s, i: s.i + 1 };
+      return { ...s, k: KFAIL[s.k - 1], found: [...s.found, s.i - KP.length] };
+    },
+    done: (s) => (s.i >= KT.length && s.k < KP.length ? `found at index ${s.found.join(', ')}` : null),
+    why: (s) => {
+      if (s.k === KP.length) return 'All 5 letters of the pattern have matched.';
+      if (KT[s.i] === KP[s.k]) return `text[${s.i}] and pattern[${s.k}] are both "${KT[s.i]}".`;
+      return s.k > 0 ? `"${KT[s.i]}" is not "${KP[s.k]}", and ${s.k} letters were matched: fall back, do not move i.` : `"${KT[s.i]}" is not "${KP[s.k]}", and nothing is matched yet: move i on.`;
+    },
+    status: (s) => (s.k === KP.length ? `i ${s.i} · k ${s.k}: complete` : s.i < KT.length ? `i ${s.i} → "${KT[s.i]}" · k ${s.k} → "${KP[s.k]}"` : ''),
+    render: (s) => (
+      <div className="cells-stack">
+        <Cells values={[...KT]} ptrs={s.i < KT.length ? { i: s.i } : {}} marks={Object.fromEntries([...KT].map((_, n) => [n, n >= s.i - s.k && n < s.i ? 'done' : n === s.i ? 'pick' : '']))} />
+        <Cells values={[...KP]} ptrs={s.k < KP.length ? { k: s.k } : {}} marks={Object.fromEntries([...KP].map((_, n) => [n, n < s.k ? 'done' : '']))} below={KFAIL} />
+      </div>
+    ),
   },
 };

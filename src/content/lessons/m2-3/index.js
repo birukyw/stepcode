@@ -4,6 +4,7 @@ import b233 from './2.3.3.md?raw';
 import b234 from './2.3.4.md?raw';
 import b235 from './2.3.5.md?raw';
 import b236 from './2.3.6.md?raw';
+import b237 from './2.3.7.md?raw';
 import projectBody from './project.md?raw';
 
 const javaClass = (body) => `public class Main {
@@ -217,6 +218,48 @@ print(count_bits(0b10110111))
     }`),
       },
     },
+    '2.3.7': {
+      body: b237,
+      starter: {
+        python: `def failure(pattern):
+    fail = [0] * len(pattern)
+    k = 0
+    for j in range(1, len(pattern)):
+        while k > 0 and pattern[j] != pattern[k]:
+            k = fail[k - 1]
+        if pattern[j] == pattern[k]:
+            k += 1
+        fail[j] = k
+    return fail
+
+
+def kmp(text, pattern):
+    fail = failure(pattern)
+    found, k = [], 0
+    for i, ch in enumerate(text):
+        while k > 0 and ch != pattern[k]:
+            k = fail[k - 1]
+        if ch == pattern[k]:
+            k += 1
+        if k == len(pattern):
+            found.append(i - k + 1)
+            k = fail[k - 1]
+    return found
+
+
+print(failure("ababc"))
+print(kmp("abababcabc", "ababc"))
+`,
+        java: javaClass(`    public static void main(String[] args) {
+        String text = "abracadabra", pattern = "abra";
+        int idx = text.indexOf(pattern);
+        while (idx != -1) {
+            System.out.println(idx);
+            idx = text.indexOf(pattern, idx + 1);
+        }
+    }`),
+      },
+    },
   },
 
   quiz: {
@@ -232,6 +275,9 @@ print(count_bits(0b10110111))
       q('Why must dictionary keys be immutable?', ['To save memory', 'A changed key would change its hash and get lost in the wrong bucket', 'Python is old', 'Mutable objects have no type'], 1, 'The table finds an item by recomputing the hash, so the hash must never change.'),
       q('In an LRU cache, why combine a hash map with a doubly linked list?', ['To make the cache bigger', 'The map finds a node in O(1) and the list reorders in O(1)', 'Lists are faster than dictionaries', 'To avoid using memory'], 1, 'Neither structure alone can both find a key and move it to the front in O(1).'),
       q('What does `n & (n - 1)` do?', ['Doubles n', 'Clears the lowest set bit', 'Flips every bit', 'Returns the highest bit'], 1, 'Subtracting 1 flips the lowest 1 and the zeros below it, so ANDing removes that 1.'),
+      q('Which simple sort makes the fewest comparisons on a list that is already sorted?', ['Selection sort', 'Insertion sort', 'Bubble sort without the early stop'], 1, 'Each card is compared with its left neighbour once and stays put: about n comparisons. Selection sort always makes about n * n / 2.'),
+      q('Rabin-Karp finds a window whose hash equals the pattern hash. What must it do next?', ['Report a match at once', 'Compare the window with the pattern letter by letter', 'Recompute the hash with a new prime'], 1, 'Different strings can share a hash (a collision), so equal hashes only mean maybe.'),
+      q('Why is KMP\'s search O(n + m)?', ['It skips half the text each step', 'The text pointer never moves backwards, and each fall-back undoes an earlier step', 'It hashes the pattern first'], 1, 'k grows by at most 1 per text letter, and every fall-back makes k smaller, so there are at most n fall-backs.'),
     ],
   },
 

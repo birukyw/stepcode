@@ -226,6 +226,7 @@ print(edit_distance("kitten", "sitting"))
       q('In 1D 0/1 knapsack, why iterate the capacity backwards?', ['It is faster', 'So each item is used at most once', 'To sort the items', 'Python requires it'], 1, 'Going forwards would let the same item be reused within one pass.'),
       q('What does `dp[i][j]` mean in edit distance?', ['The i-th and j-th characters', 'The edits needed to turn the first i characters of a into the first j of b', 'The longest common substring', 'The number of matches'], 1, 'The table holds answers for every pair of prefixes.'),
       q('What is the time complexity of the LCS table for strings of length n and m?', ['O(n + m)', 'O(n * m)', 'O(2^n)', 'O(log n)'], 1, 'There are (n + 1) * (m + 1) cells, each filled in constant time.'),
+      q('You face a new DP problem. Where should the state come from?', ['Guess a table shape', 'The changing arguments of a brute-force recursive solution', 'Always dp[i][j] over two strings'], 1, 'Write the brute force first; the arguments that change between calls are the state. Then memoize and tabulate.'),
     ],
   },
 

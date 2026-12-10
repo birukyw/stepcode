@@ -247,6 +247,7 @@ print(next_greater([4, 5, 2, 25, 7, 8]))
       q('Why is `list.pop(0)` a poor queue?', ['It returns the wrong item', 'It shifts every remaining item, so it is O(n)', 'It is not allowed', 'It deletes the list'], 1, '`collections.deque.popleft()` does the same job in O(1).'),
       q('What does `deque(maxlen=3)` do when a fourth item is appended?', ['Raises an error', 'Grows to 4', 'Drops the oldest item', 'Ignores the new item'], 2, 'It is a ring buffer: the oldest item is pushed out the other end.'),
       q('Why is the monotonic stack `next_greater` O(n) despite its nested `while`?', ['Python optimizes it', 'Each index is pushed once and popped at most once', 'The inner loop never runs', 'The list is sorted'], 1, 'The total number of pops can never exceed the total number of pushes.'),
+      q('A recursive function never reaches its base case. What happens in Python?', ['It returns None', 'It raises RecursionError after about 1000 frames', 'It runs forever without error', 'Python turns it into a loop'], 1, 'Every call adds a frame. Python stops at its recursion limit (about 1000) and raises RecursionError.'),
     ],
   },
 

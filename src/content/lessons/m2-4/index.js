@@ -3,6 +3,7 @@ import b242 from './2.4.2.md?raw';
 import b243 from './2.4.3.md?raw';
 import b244 from './2.4.4.md?raw';
 import b245 from './2.4.5.md?raw';
+import b246 from './2.4.6.md?raw';
 import projectBody from './project.md?raw';
 
 const javaClass = (body) => `public class Main {
@@ -200,6 +201,53 @@ print(t.starts_with("ca"), t.starts_with("cat"))
     }`),
       },
     },
+    '2.4.6': {
+      body: b246,
+      starter: {
+        python: `class Fenwick:
+    def __init__(self, n):
+        self.tree = [0] * (n + 1)
+
+    def add(self, i, delta):
+        while i < len(self.tree):
+            self.tree[i] += delta
+            i += i & -i
+
+    def prefix(self, i):
+        total = 0
+        while i > 0:
+            total += self.tree[i]
+            i -= i & -i
+        return total
+
+
+sales = [1, 3, 5, 5, 2, 8, 9, 3]
+fw = Fenwick(len(sales))
+for i, v in enumerate(sales, start=1):
+    fw.add(i, v)
+print(fw.prefix(7) - fw.prefix(2))
+fw.add(6, 34)
+print(fw.prefix(7) - fw.prefix(2))
+`,
+        java: javaClass(`    static int[] tree = new int[9];
+
+    static void add(int i, int d) {
+        for (; i < tree.length; i += i & -i) tree[i] += d;
+    }
+
+    static int prefix(int i) {
+        int s = 0;
+        for (; i > 0; i -= i & -i) s += tree[i];
+        return s;
+    }
+
+    public static void main(String[] args) {
+        int[] sales = {1, 3, 5, 5, 2, 8, 9, 3};
+        for (int i = 0; i < sales.length; i++) add(i + 1, sales[i]);
+        System.out.println(prefix(7) - prefix(2));
+    }`),
+      },
+    },
   },
 
   quiz: {
@@ -215,6 +263,8 @@ print(t.starts_with("ca"), t.starts_with("cat"))
       q('What happens to a BST if you insert 1, 2, 3, ... n in order?', ['It stays balanced', 'It becomes a chain with height n', 'It rejects duplicates', 'It sorts itself'], 1, 'Every new key goes to the right, so the tree degenerates into a linked list and operations cost O(n).'),
       q('Which item does `heapq` return first from `heappop`?', ['The largest', 'The smallest', 'The newest', 'The oldest'], 1, '`heapq` is a min-heap. Negate values to get a max-heap.'),
       q('What does a trie let you do quickly that a set of words does not?', ['Exact lookups', 'Find all words that start with a prefix', 'Sort numbers', 'Count characters'], 1, 'Walking to the prefix node costs only the prefix length, and everything below it shares that prefix.'),
+      q('Values in a list change often, and you also need many range sums. Which is the best fit?', ['Prefix sums', 'A Fenwick or segment tree', 'Sorting the list first'], 1, 'Prefix sums need O(n) work after each change. Fenwick and segment trees do both the update and the query in O(log n).'),
+      q('Why can a Fenwick tree not answer range minimum queries?', ['It is too slow', 'A minimum cannot be undone by subtraction', 'It only works on sorted lists'], 1, 'A Fenwick range answer is prefix(r) minus prefix(l - 1). Subtraction works for sums, not for minimums; a segment tree combines halves instead.'),
     ],
   },
 

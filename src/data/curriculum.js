@@ -273,6 +273,10 @@ const SECTIONS = [
           {
             "id": "2.3.5",
             "title": "Bitwise Algebra & Bitmasks"
+          },
+          {
+            "id": "2.3.7",
+            "title": "String Matching: Rolling Hash & KMP"
           }
         ]
       },
@@ -299,6 +303,10 @@ const SECTIONS = [
           {
             "id": "2.4.5",
             "title": "Prefix Trees (Tries) & Autocomplete"
+          },
+          {
+            "id": "2.4.6",
+            "title": "Range Queries: Segment Trees & Fenwick Trees"
           }
         ]
       },

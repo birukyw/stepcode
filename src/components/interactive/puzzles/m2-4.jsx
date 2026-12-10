@@ -52,6 +52,25 @@ function TrieView({ trie, at }) {
   return <ul className="trie"><li className="trie__root"><span>·</span>{top.length > 0 && <ul>{top.map(branch)}</ul>}</li></ul>;
 }
 
+
+/* ---------- 2.4.6 segment tree query ---------- */
+const SEG_VALUES = [1, 3, 5, 5, 2, 8, 9, 3];
+const SEG = [];
+(function build(i, lo, hi) {
+  if (lo === hi) { SEG[i] = { lo, hi, sum: SEG_VALUES[lo] }; return; }
+  const m = Math.floor((lo + hi) / 2);
+  build(2 * i + 1, lo, m); build(2 * i + 2, m + 1, hi);
+  SEG[i] = { lo, hi, sum: SEG[2 * i + 1].sum + SEG[2 * i + 2].sum };
+}(0, 0, SEG_VALUES.length - 1));
+const QL = 2;
+const QR = 6;
+const segKind = (i) => {
+  const { lo, hi } = SEG[i];
+  if (hi < QL || QR < lo) return 'skip';
+  return QL <= lo && hi <= QR ? 'take' : 'split';
+};
+const segLabel = (i) => (SEG[i].lo === SEG[i].hi ? `${SEG[i].lo}` : `${SEG[i].lo}-${SEG[i].hi}`);
+
 export default {
   '2.4.1': {
     ...visitPuzzle(PRE),
@@ -177,5 +196,48 @@ export default {
     why: (s, id) => (id === 'create' ? `"${WORDS[s.w].slice(0, s.i + 1)}" already exists in the trie. Reuse it.` : `There is no "${WORDS[s.w][s.i]}" under "${WORDS[s.w].slice(0, s.i) || 'the root'}" yet.`),
     status: (s) => (s.w < WORDS.length ? `word "${WORDS[s.w]}" · letter ${s.i + 1}: ${WORDS[s.w][s.i]} · nodes so far ${s.trie.length}` : ''),
     render: (s) => <TrieView trie={s.trie} at={s.w < WORDS.length ? WORDS[s.w].slice(0, s.i) : ''} />,
+  },
+
+  '2.4.6': {
+    engine: 'drive',
+    kind: 'Be the segment tree',
+    title: 'Answer a range with a few nodes',
+    goal: 'Each box covers a range of [1, 3, 5, 5, 2, 8, 9, 3] and stores its sum (under the box). Find the sum of indexes 2 to 6 by visiting nodes from the root.',
+    prompt: 'For the highlighted node: is its range outside 2..6, fully inside it, or partly inside?',
+    hint: 'Outside: skip it. Fully inside: take its stored sum and do not look below. Partly inside: split into its two children.',
+    win: 'Sum 29 from just three stored sums (2-3, 4-5 and 6), with only the edge nodes split. That is why a query is O(log n).',
+    init: () => ({ stack: [0], seen: {}, total: 0 }),
+    actions: () => [
+      { id: 'skip', label: 'outside: skip' },
+      { id: 'take', label: 'inside: take its sum' },
+      { id: 'split', label: 'partly: split in two' },
+    ],
+    correct: (s) => segKind(s.stack[0]),
+    apply: (s, id) => {
+      const [i, ...rest] = s.stack;
+      const seen = { ...s.seen, [i]: id };
+      if (id === 'split') return { ...s, seen, stack: [2 * i + 1, 2 * i + 2, ...rest] };
+      return { ...s, seen, stack: rest, total: s.total + (id === 'take' ? SEG[i].sum : 0) };
+    },
+    done: (s) => (s.stack.length === 0 ? `sum of [${QL}..${QR}] = ${s.total}` : null),
+    why: (s, id) => {
+      const i = s.stack[0]; const { lo, hi } = SEG[i];
+      const right = segKind(i);
+      if (right === 'skip') return `${lo}..${hi} does not touch ${QL}..${QR}.`;
+      if (right === 'take') return `${lo}..${hi} lies completely inside ${QL}..${QR}: its sum is ready to use.`;
+      return id === 'take' ? `Only part of ${lo}..${hi} is inside ${QL}..${QR}; its sum would include extra values.` : `Part of ${lo}..${hi} is inside ${QL}..${QR}, so it cannot be skipped.`;
+    },
+    status: (s) => (s.stack.length ? `node ${segLabel(s.stack[0])} · sum so far ${s.total}` : ''),
+    render: (s) => (
+      <div className="cells-stack">
+        <Tree
+          nodes={SEG.map((_, i) => segLabel(i))}
+          width={360}
+          marks={Object.fromEntries(SEG.map((_, i) => [i, i === s.stack[0] ? 'pick' : s.seen[i] === 'take' ? 'done' : s.seen[i] === 'skip' ? 'gone' : '']))}
+          tags={Object.fromEntries(SEG.map((n, i) => [i, n.sum]))}
+        />
+        <Cells values={SEG_VALUES} range={[QL, QR]} />
+      </div>
+    ),
   },
 };
