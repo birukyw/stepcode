@@ -62,8 +62,16 @@ document.addEventListener('click', function(e){
   var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
   if (!a || e.defaultPrevented) return;
   var href = a.getAttribute('href') || '';
-  if (href.charAt(0) === '#' || /^javascript:/i.test(href)) return;
+  if (/^javascript:/i.test(href)) return;
   e.preventDefault();
+  // In-page links scroll here instead of navigating (a base tag would turn them into links to another page).
+  if (href.charAt(0) === '#') {
+    var id = href.slice(1), t = null;
+    try { id = decodeURIComponent(id); } catch (x) {}
+    t = id ? document.getElementById(id) : document.documentElement;
+    if (t && t.scrollIntoView) t.scrollIntoView();
+    return;
+  }
   if (/^(https?:)?\\/\\//i.test(href)) send({ kind: 'log', text: '[preview] This link goes to ' + href + '. Links to other sites do not open inside the preview.' });
   else send({ kind: 'log', text: '[preview] This link goes to ' + href + '. Only this one page exists in the preview, so it stays here.' });
 });

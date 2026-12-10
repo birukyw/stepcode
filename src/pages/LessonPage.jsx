@@ -28,7 +28,7 @@ import { isAdmin } from '../data/plans';
 import { lessonTasks, parseTask, taskKey } from '../utils/tasks';
 import { blockerOf } from '../data/locks';
 import PreviewPane from '../components/PreviewPane';
-import { buildPage } from '../utils/webPage';
+import { buildPage, assetBase } from '../utils/webPage';
 import { runtimeFor } from '../utils/webRuntime';
 import { runWebChecks } from '../utils/webCheck';
 import { parseWeb, joinWeb } from '../utils/webFiles';
@@ -185,7 +185,7 @@ export default function LessonPage() {
   const webSeedKey = `stepcode_webstore_${entryId}`;
   const webSeed = () => { try { return JSON.parse(store.get(webSeedKey) || '{}'); } catch { return {}; } };
   const runWeb = () => {
-    const { doc, notes } = buildPage(code, { runtime: runtimeFor({ seed: webSeed() }) });
+    const { doc, notes } = buildPage(code, { runtime: runtimeFor({ seed: webSeed() }), base: assetBase() });
     setPreviewDoc(doc);
     setRunId((r) => r + 1);
     setFlipped(true);

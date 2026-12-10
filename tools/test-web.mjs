@@ -130,6 +130,19 @@ test('a link to another page is stopped and explained', async () => {
   const msgs = await runPage(page('<a href="about.html">About</a>'), { checks: 'click($("a"))' });
   assert.ok(msgs.some((m) => m.kind === 'log' && /about\.html/.test(m.text)));
 });
+test('base option puts a base tag before the runtime, so images resolve to the course assets', () => {
+  const { doc } = buildPage(sample, { runtime: 'window.RT=1;', base: 'https://x.test/web-assets/' });
+  assert.match(doc, /<head><base href="https:\/\/x\.test\/web-assets\/"><script>window\.RT=1;/);
+});
+test('a page with its own base tag keeps it', () => {
+  const { doc } = buildPage('<html><head><base href="/mine/"></head><body></body></html>', { base: '/web-assets/' });
+  assert.ok(!doc.includes('/web-assets/'));
+});
+test('a #link stays on the page without a log and cancels the navigation', async () => {
+  const msgs = await runPage(page('<a href="#menu">Menu</a><h2 id="menu">Menu</h2>'), { checks: 'const ev = new MouseEvent("click", { bubbles: true, cancelable: true }); $("a").dispatchEvent(ev); check("cancelled", () => ev.defaultPrevented)' });
+  assert.ok(!msgs.some((m) => m.kind === 'log' && /preview/.test(m.text)));
+  assert.equal(msgs.find((m) => m.kind === 'checks').results[0].ok, true);
+});
 test('a form submit without a handler is stopped and shows its data', async () => {
   const msgs = await runPage(page('<form><input name="who" value="Sara"><button>Send</button></form>'), { checks: 'click($("button"))' });
   assert.ok(msgs.some((m) => m.kind === 'log' && /who=Sara/.test(m.text)));

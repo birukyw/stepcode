@@ -122,7 +122,7 @@ const scriptRe = /<script\b[^>]*\bsrc\s*=\s*["']?(?:\.\/)?script\.js["']?[^>]*>\
  * runtime: JS placed first in <head>; checks: JS placed at the end of <body>.
  * Returns { doc, notes, jsLine } where jsLine is the document line on which script.js starts (0 if not linked).
  */
-export function buildPage(code, { runtime = '', checks = null } = {}) {
+export function buildPage(code, { runtime = '', checks = null, base = '' } = {}) {
   const { html, css, js } = parseWeb(code);
   const notes = [];
   let doc = html;
@@ -133,8 +133,10 @@ export function buildPage(code, { runtime = '', checks = null } = {}) {
   if (hasScript) doc = doc.replace(scriptRe, () => `<script>${inlineJs}</script>`);
   else if (js.trim()) notes.push('script.js is not linked from index.html');
 
-  if (runtime) {
-    const tag = `<script>${runtime}</script>`;
+  // base: where relative paths like images/cup.png load from (the course's example files), unless the page sets its own.
+  const baseTag = base && !/<base\b/i.test(doc) ? `<base href="${base}">` : '';
+  if (runtime || baseTag) {
+    const tag = baseTag + (runtime ? `<script>${runtime}</script>` : '');
     if (/<head\b[^>]*>/i.test(doc)) doc = doc.replace(/<head\b[^>]*>/i, (m) => `${m}${tag}`);
     else if (/<html\b[^>]*>/i.test(doc)) doc = doc.replace(/<html\b[^>]*>/i, (m) => `${m}${tag}`);
     else doc = tag + doc;
@@ -152,3 +154,6 @@ export function buildPage(code, { runtime = '', checks = null } = {}) {
   doc = doc.replace('/*__CT_JSLINE__*/0', String(jsLine)); // the runtime maps error lines to script.js
   return { doc, notes, jsLine };
 }
+
+// Example files (images, sounds) for web lessons live in public/web-assets/; the preview loads relative paths from there.
+export const assetBase = () => (typeof location !== 'undefined' ? new URL('/web-assets/', location.href).href : '');

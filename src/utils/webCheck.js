@@ -1,14 +1,14 @@
 // Runs a web program's checks in a hidden sandboxed iframe (browser only) and returns terminal-style text:
 // "PASS  name" / "FAIL  name  (hint)" lines and "ALL CHECKS PASSED", like the Python and Java check harnesses,
 // so lessons parse the result the same way.
-import { buildPage } from './webPage';
+import { buildPage, assetBase } from './webPage';
 import { runtimeFor, checkScript } from './webRuntime';
 
 export const SANDBOX = 'allow-scripts allow-forms allow-modals';
 
 export function runWebChecks(code, checks, { seed = {}, timeoutMs = 8000 } = {}) {
   return new Promise((resolve) => {
-    const { doc, notes } = buildPage(code, { runtime: runtimeFor({ seed }), checks: checkScript(checks, code) });
+    const { doc, notes } = buildPage(code, { runtime: runtimeFor({ seed }), checks: checkScript(checks, code), base: assetBase() });
     const frame = document.createElement('iframe');
     frame.setAttribute('sandbox', SANDBOX);
     frame.setAttribute('aria-hidden', 'true');
