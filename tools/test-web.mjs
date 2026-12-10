@@ -3,6 +3,17 @@
 import assert from 'node:assert/strict';
 import { parseWeb, joinWeb, WEB_FILES } from '../src/utils/webFiles.js';
 import { buildPage, protectLoops } from '../src/utils/webPage.js';
+import { runtimeFor, checkScript } from '../src/utils/webRuntime.js';
+import { JSDOM, VirtualConsole } from 'jsdom';
+
+// Run a web program like the preview does, in jsdom; resolves with every message the page posted.
+function runPage(code, { checks = null, seed = {}, wait = 300 } = {}) {
+  const { doc } = buildPage(code, { runtime: runtimeFor({ seed }), checks: checks ? checkScript(checks, code) : null });
+  const msgs = [];
+  const dom = new JSDOM(doc, { runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: new VirtualConsole(), beforeParse(w) { w.__ctPost = (m) => msgs.push(JSON.parse(JSON.stringify(m))); } });
+  return new Promise((res) => setTimeout(() => { dom.window.close(); res(msgs); }, wait));
+}
+const page = (html, css = '', js = '') => joinWeb({ html: `<!DOCTYPE html><html><head><link rel="stylesheet" href="style.css"></head><body>\n${html}\n<script src="script.js"></script></body></html>`, css, js });
 
 const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
@@ -69,6 +80,48 @@ test('normal loops still work', () => {
 test('strings and comments are untouched', () => {
   const js = 'const s = "while (x) {";\n// for (;;) {\nreturn s;';
   assert.equal(new Function(protectLoops(js))(), 'while (x) {');
+});
+
+test('console.log reaches the terminal', async () => {
+  const msgs = await runPage(page('<h1>x</h1>', '', 'console.log("hi", 2, [1, 2], { a: 1 });'));
+  assert.deepEqual(msgs.filter((m) => m.kind === 'log').map((m) => m.text), ['hi 2 [1, 2] { a: 1 }']);
+});
+test('a check passes on the right page and fails on an empty one', async () => {
+  const checks = 'check("h1 says Hi", () => $("h1")?.textContent === "Hi", "Write <h1>Hi</h1>");';
+  const ok = (await runPage(page('<h1>Hi</h1>'), { checks })).find((m) => m.kind === 'checks');
+  assert.deepEqual(ok.results, [{ name: 'h1 says Hi', ok: true, hint: 'Write <h1>Hi</h1>' }]);
+  const bad = (await runPage(page(''), { checks })).find((m) => m.kind === 'checks');
+  assert.equal(bad.results[0].ok, false);
+});
+test('checks can click, type and read logs', async () => {
+  const js = 'document.querySelector("button").addEventListener("click", () => { document.querySelector("p").textContent = document.querySelector("input").value; console.log("clicked"); });';
+  const checks = 'type($("input"), "Abebe"); click($("button")); check("shows the name", () => $("p").textContent === "Abebe"); check("logs", () => logs.includes("clicked"));';
+  const r = (await runPage(page('<input><button>Go</button><p></p>', '', js), { checks })).find((m) => m.kind === 'checks');
+  assert.deepEqual(r.results.map((x) => x.ok), [true, true]);
+});
+test('checks see the source files', async () => {
+  const r = (await runPage(page('<h1>x</h1>', 'h1 { color: red; }'), { checks: 'check("css", () => files.css.includes("color"))' })).find((m) => m.kind === 'checks');
+  assert.equal(r.results[0].ok, true);
+});
+test('a script error reports its script.js line', async () => {
+  const msgs = await runPage(page('<h1>x</h1>', '', 'let a = 1;\nlet b = 2;\nnope();'));
+  const err = msgs.find((m) => m.kind === 'error');
+  assert.ok(err, 'no error message');
+  assert.match(err.text, /nope/);
+  assert.equal(err.line, 3);
+});
+test('localStorage works in the sandbox and reports changes', async () => {
+  const msgs = await runPage(page('<p></p>', '', 'localStorage.setItem("n", "2"); document.querySelector("p").textContent = localStorage.getItem("seen");'), { seed: { seen: 'yes' }, checks: 'check("seed", () => $("p").textContent === "yes")' });
+  assert.deepEqual(msgs.filter((m) => m.kind === 'storage').pop().data, { seen: 'yes', n: '2' });
+  assert.equal(msgs.find((m) => m.kind === 'checks').results[0].ok, true);
+});
+test('a link to another page is stopped and explained', async () => {
+  const msgs = await runPage(page('<a href="about.html">About</a>'), { checks: 'click($("a"))' });
+  assert.ok(msgs.some((m) => m.kind === 'log' && /about\.html/.test(m.text)));
+});
+test('a form submit without a handler is stopped and shows its data', async () => {
+  const msgs = await runPage(page('<form><input name="who" value="Sara"><button>Send</button></form>'), { checks: 'click($("button"))' });
+  assert.ok(msgs.some((m) => m.kind === 'log' && /who=Sara/.test(m.text)));
 });
 
 let failed = 0;

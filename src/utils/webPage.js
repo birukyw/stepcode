@@ -149,5 +149,6 @@ export function buildPage(code, { runtime = '', checks = null } = {}) {
     const at = doc.indexOf(`<script>${inlineJs}`);
     if (at >= 0) jsLine = doc.slice(0, at).split('\n').length;
   }
+  doc = doc.replace('/*__CT_JSLINE__*/0', String(jsLine)); // the runtime maps error lines to script.js
   return { doc, notes, jsLine };
 }
