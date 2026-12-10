@@ -6,7 +6,7 @@
 // environment, and keep the limits below. Never expose it on a machine you care about.
 //
 // Optional login gate: set REQUIRE_LOGIN=1 with SUPABASE_URL and SUPABASE_ANON_KEY and only
-// people with a valid StepCode session can run code. Strangers then cannot use the server at all.
+// people with a valid CodeTemar session can run code. Strangers then cannot use the server at all.
 import express from 'express';
 import cors from 'cors';
 import fs from 'fs';

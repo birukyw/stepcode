@@ -47,6 +47,7 @@ export default function Reward({ reward, onContinue, onStay }) {
       </div>
       <div className="reward__card">
         <Bit mood="cheer" size={112} float />
+        <p className="reward__gobez" lang="am">Gobez! ጎበዝ!</p>
         <h2>{TITLES[kind] || TITLES.lesson}</h2>
         <p className="reward__xp"><Icon name="bolt" size={20} /> +{count} XP</p>
 

@@ -1,6 +1,6 @@
-# Launching StepCode
+# Launching CodeTemar
 
-How to run StepCode Pro by hand, and what to check before telling people about the site.
+How to run CodeTemar Pro by hand, and what to check before telling people about the site.
 
 ## Before you share the link
 
@@ -10,7 +10,7 @@ These need you; everything else is done.
    has no Contact link and the privacy page says "the contact details on this site", which points nowhere.
 2. **Read the privacy and terms pages** (`/privacy`, `/terms`). They describe what the code really does today
    (what is stored, where Java code goes, which services are used), but they are plain-language pages, not
-   legal advice. Change anything that does not match how you will run StepCode.
+   legal advice. Change anything that does not match how you will run CodeTemar.
 3. **Pro, when you are ready to charge:** fill in `src/data/plans.js` (below). Until then every lesson is free and
    `/pro` says so.
 4. **Java runner speed:** on Render's free plan the runner sleeps when unused, so the first Java run after a quiet
@@ -18,7 +18,7 @@ These need you; everything else is done.
 5. **Try the whole path on your phone:** open the site, sign up, finish lesson 1.1.1, and share the link in a chat
    to see the preview card.
 
-## StepCode Pro (manual telebirr payments)
+## CodeTemar Pro (manual telebirr payments)
 
 The first modules of Learn Python and Learn Java are free. Everything after them, the Speak tracks and the
 track finals need Pro. Payment is manual for now: no payment gateway, no fees.
@@ -105,7 +105,7 @@ Pro lives in `app_metadata`, which only the Supabase dashboard and SQL can chang
 themselves Pro from the browser (unlike `user_metadata`, which any signed-in user can edit).
 
 The limit: lesson text is shipped inside the website's JavaScript, so a determined programmer could still
-dig it out without paying. For a class of beginners that is fine. If StepCode grows beyond people you know,
+dig it out without paying. For a class of beginners that is fine. If CodeTemar grows beyond people you know,
 the next step is serving Pro lessons from the server only to Pro accounts.
 
 ### Later: a payment gateway

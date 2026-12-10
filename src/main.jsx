@@ -26,7 +26,7 @@ class ErrorBoundary extends React.Component {
   }
 
   componentDidCatch(error, errorInfo) {
-    console.error('StepCode runtime error:', error, errorInfo);
+    console.error('CodeTemar runtime error:', error, errorInfo);
   }
 
   handleReset = () => {

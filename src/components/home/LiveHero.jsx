@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 // The home hero's floating editor: it types a short program, "runs" it in the terminal card, then moves on
-// to the next one. Python, Java and a data-structures snippet, so visitors see everything StepCode covers.
+// to the next one. Python, Java and a data-structures snippet, so visitors see everything CodeTemar covers.
 
 const DEMOS = [
   {

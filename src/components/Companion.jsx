@@ -21,7 +21,7 @@ const routeKind = (path) => {
 };
 
 const GREETING = {
-  home: 'Hi, I am Bit. Pick a course below and I will tag along.',
+  home: 'Selam! I am Bit. Pick a course below and I will tag along.',
   course: 'Open a module to see its lessons, quiz and project. Start with the first one.',
   lesson: 'Read a part, then try it in the editor. Tap me any time for a tip.',
   project: 'Build it in small steps, and press Check whenever you want feedback.',

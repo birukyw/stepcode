@@ -311,7 +311,7 @@ BIT_PAL = {'d': INK, 'k': (26, 21, 48), 'y': (255, 216, 77), 'p': (139, 108, 255
 
 
 def learn_ai():
-    """Bit, the StepCode robot, watching a neural network light up: a machine learning to think."""
+    """Bit, the CodeTemar robot, watching a neural network light up: a machine learning to think."""
     stars = [(3, 2), (11, 4), (19, 1), (44, 2), (46, 24), (2, 12)]
     img = sky([(14, 34, 52), (18, 44, 64), (22, 54, 76)], stars)
     d = ImageDraw.Draw(img)

@@ -149,7 +149,7 @@ export default function CoursePage({ slug = 'python' }) {
                                   <span className="cx-row__xp">{it.ready ? `${XP[it.kind]} XP` : ''}</span>
                                   {it.ready ? (
                                     pro ? (
-                                      <Link to={it.url} className="cx-rowbtn is-pro" aria-label={`${it.title}: part of StepCode Pro`}><Icon name="lock" size={13} /> Pro</Link>
+                                      <Link to={it.url} className="cx-rowbtn is-pro" aria-label={`${it.title}: part of CodeTemar Pro`}><Icon name="lock" size={13} /> Pro</Link>
                                     ) : lockedBy(it.url) ? (
                                       <Link to={it.url} className="cx-rowbtn is-locked" title={`Finish ${lockedBy(it.url).title} first`} aria-label={`${it.title}: locked. Finish ${lockedBy(it.url).title} first`}><Icon name="lock" size={13} /> Locked</Link>
                                     ) : (

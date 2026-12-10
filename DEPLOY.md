@@ -1,4 +1,4 @@
-# Putting StepCode online
+# Putting CodeTemar online
 
 Two pieces, both free to start:
 
@@ -47,7 +47,7 @@ Supabase's built-in email sender is rate limited (a few emails per hour). Before
 
 ## Only let signed-in users run Java (recommended)
 
-The Java runner executes code that people type into the site, so the safest setup is to let **only logged-in StepCode users** use it. Strangers who find the server address then get a `401` and nothing runs.
+The Java runner executes code that people type into the site, so the safest setup is to let **only logged-in CodeTemar users** use it. Strangers who find the server address then get a `401` and nothing runs.
 
 1. In Render, open the `stepcode-runner` service, **Environment**, and set:
    - `REQUIRE_LOGIN` = `1`

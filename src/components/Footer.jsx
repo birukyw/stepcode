@@ -9,11 +9,11 @@ export default function Footer() {
     <footer className="sitefoot">
       <div className="sitefoot__inner">
         <div className="sitefoot__brand">
-          <Link to="/" className="sitefoot__logo" aria-label="StepCode home">
+          <Link to="/" className="sitefoot__logo" aria-label="CodeTemar home">
             <Bit mood="idle" size={26} />
-            <span className="wordmark">StepCode</span>
+            <span className="wordmark">Code<span className="wordmark__accent">Temar</span><span className="wordmark__am" lang="am">ተማር</span></span>
           </Link>
-          <p>Learn to code by writing code. Short lessons, a live editor, and a guide called Bit.</p>
+          <p>Temar (ተማር) means "learn!" in Amharic. Learn to code by writing code: short lessons, a live editor, and a guide called Bit.</p>
         </div>
         <nav className="sitefoot__col" aria-label="Courses">
           <h2>Courses</h2>
@@ -23,9 +23,9 @@ export default function Footer() {
           <Link to="/java-further">Speak Java</Link>
           <Link to="/ai">AI &amp; Machine Learning</Link>
         </nav>
-        <nav className="sitefoot__col" aria-label="StepCode">
-          <h2>StepCode</h2>
-          {paywallActive() && <Link to="/pro">StepCode Pro</Link>}
+        <nav className="sitefoot__col" aria-label="CodeTemar">
+          <h2>CodeTemar</h2>
+          {paywallActive() && <Link to="/pro">CodeTemar Pro</Link>}
           {hasContact() && <Link to="/contact">Contact</Link>}
           <Link to="/privacy">Privacy</Link>
           <Link to="/terms">Terms</Link>

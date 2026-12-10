@@ -1,4 +1,4 @@
-# StepCode: Python, from noob to master
+# CodeTemar: Python, from noob to master
 
 One course. Lesson page = article (left) + IDE and terminal (right), both splits draggable.
 IDE languages: Python and Java only. Interactive (Brilliant-style) mode is announced as "coming soon" and lives under the Python course.
@@ -40,7 +40,7 @@ Python: Tracks 1-3 complete. Track 4 (Teach a Machine) is its own course, AI & M
 
 ## Launch features (December 2026)
 - `src/data/availability.js`: counts only written lessons/modules; unwritten courses and modules show "Coming soon". Use it for any number shown to visitors.
-- StepCode Pro: `src/data/plans.js` (config, `needsPro`, `isProUser`), `components/ProGate.jsx` wraps lesson/quiz/project/final routes, `pages/ProPage.jsx` (`/pro` and the lock screen). Pro = `app_metadata.pro` (+ optional `pro_until`), set by hand in Supabase; ships OFF until price, telebirr number and contact are filled in. LAUNCH.md has the activation SQL.
+- CodeTemar Pro: `src/data/plans.js` (config, `needsPro`, `isProUser`), `components/ProGate.jsx` wraps lesson/quiz/project/final routes, `pages/ProPage.jsx` (`/pro` and the lock screen). Pro = `app_metadata.pro` (+ optional `pro_until`), set by hand in Supabase; ships OFF until price, telebirr number and contact are filled in. LAUNCH.md has the activation SQL.
 - `src/data/site.js`: public contact details for footer and `/privacy`, `/terms`, `/contact` (`pages/LegalPage.jsx`). Shared `components/Footer.jsx` on all non-lesson pages; `pages/NotFound.jsx` for unknown URLs; `utils/useTitle.js` sets every page title.
 - Bit (`Companion.jsx`): greets once per kind of page, one section comment per page, quiet in lessons and on phones unless tapped (tips), bottom-right; on/off in Settings (`settings.bit`).
 - Style: the pixel art look (Pixelify Sans headings, notched frames, hard shadows) is what the user wants. Do not replace it with a "cleaner" font or style; build on it.
@@ -62,7 +62,7 @@ Python: Tracks 1-3 complete. Track 4 (Teach a Machine) is its own course, AI & M
 - Every Track 1 (1.1-1.7, except 1.7.7) and Track 2 (2.1-2.6) lesson has one puzzle placed mid-text: a lead-in sentence starting "Think of it this way:" followed by a ```puzzle fence holding the lesson id. No separate interactive mode; no puzzle pages.
 - `src/components/interactive/`: `Puzzle.jsx` (frame: TRY THIS badge, goal, hint, reset, solved state in localStorage `stepcode_puzzles_solved`), `registry.js` (lesson id -> config), `puzzles/<module>.jsx` (configs), `puzzles/Tree.jsx` and `Graph.jsx` (drawings).
 - Engines (`engines/`): `slots` (fill blanks; `{id}` in a line is a blank only if it is a key of `slots`), `stepper` (step through with predictions), `reorder` (order cards, Run), `memory` (wire names to objects; steps may relabel objects), `drive` (learner makes each move of an algorithm; `correct` may return a list; `render(state, act)` for clickable pictures; exports `Cells` and `Grid`).
-- `node tools/check-puzzles.mjs` checks every config (solutions solve, starts do not, drive puzzles finish by playing the algorithm's own moves; `SHOW=1` prints the end states). Run it after editing puzzles. The CodeQuest playbook PDF is loose inspiration only (its Track 3 is StepCode Track 2).
+- `node tools/check-puzzles.mjs` checks every config (solutions solve, starts do not, drive puzzles finish by playing the algorithm's own moves; `SHOW=1` prints the end states). Run it after editing puzzles. The CodeQuest playbook PDF is loose inspiration only (its Track 3 is CodeTemar Track 2).
 - Cream light theme: `:root[data-theme='light']` tokens at the end of `src/index.css`; puzzle CSS uses theme tokens only, so it works in both themes.
 
 ## Progress, numbering and new lessons (Dec 2026)

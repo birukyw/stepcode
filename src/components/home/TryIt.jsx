@@ -11,7 +11,7 @@ const CHALLENGES = [
     id: 'hello',
     label: 'Say hello',
     task: 'Change the name to yours, then press Run.',
-    code: 'name = "Ada"\nprint("Hello, " + name + "!")\nprint("Welcome to StepCode.")\n',
+    code: 'name = "Ada"\nprint("Hello, " + name + "!")\nprint("Welcome to CodeTemar.")\n',
   },
   {
     id: 'stairs',

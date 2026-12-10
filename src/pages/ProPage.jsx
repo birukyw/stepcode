@@ -33,7 +33,7 @@ export default function ProPage({ lockedTitle = null, backTo = null }) {
   const [checkMsg, setCheckMsg] = useState('');
   const active = paywallActive();
   const until = proUntil(user);
-  useTitle(lockedTitle || 'StepCode Pro');
+  useTitle(lockedTitle || 'CodeTemar Pro');
 
   const check = async () => {
     setChecking(true);
@@ -57,13 +57,13 @@ export default function ProPage({ lockedTitle = null, backTo = null }) {
         <div className="pro__bit" aria-hidden="true"><Bit mood={isPro ? 'cheer' : lockedTitle ? 'wink' : 'happy'} size={72} /></div>
         {lockedTitle ? (
           <>
-            <p className="pro__kicker"><Icon name="lock" size={14} /> Part of StepCode Pro</p>
+            <p className="pro__kicker"><Icon name="lock" size={14} /> Part of CodeTemar Pro</p>
             <h1>{lockedTitle}</h1>
             <p className="pro__lede">You have finished the free part of this course. Nice work getting here. Pro unlocks this and everything after it.</p>
           </>
         ) : (
           <>
-            <p className="pro__kicker"><Icon name="star" size={14} /> StepCode Pro</p>
+            <p className="pro__kicker"><Icon name="star" size={14} /> CodeTemar Pro</p>
             <h1>Learn the whole thing, not just the start.</h1>
             <p className="pro__lede">The first modules of every beginner course are free, forever. Pro opens the rest: every module, the data structures and algorithms track, and the final projects.</p>
           </>
@@ -73,7 +73,7 @@ export default function ProPage({ lockedTitle = null, backTo = null }) {
       {!active && (
         <section className="pro__card pro__card--note">
           <h2>Everything is free right now</h2>
-          <p>StepCode is in its launch period, so every lesson is open. Enjoy it, and tell a friend.</p>
+          <p>CodeTemar is in its launch period, so every lesson is open. Enjoy it, and tell a friend.</p>
           <Link className="cx-btn" to="/python">Start learning</Link>
         </section>
       )}
@@ -122,7 +122,7 @@ export default function ProPage({ lockedTitle = null, backTo = null }) {
                   <span className="pro__step">2</span>
                   <div>
                     <strong>Send the receipt</strong>
-                    <p>telebirr texts you a confirmation with a transaction number. Send that number and your StepCode email to {contactLink}.</p>
+                    <p>telebirr texts you a confirmation with a transaction number. Send that number and your CodeTemar email to {contactLink}.</p>
                     <CopyChip text={user.email} label="your email" />
                   </div>
                 </li>

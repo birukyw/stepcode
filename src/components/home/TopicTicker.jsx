@@ -1,4 +1,4 @@
-// A slow, endless strip of the topics StepCode teaches. Pauses on hover; static for reduced motion.
+// A slow, endless strip of the topics CodeTemar teaches. Pauses on hover; static for reduced motion.
 const TOPICS = [
   'print()', 'variables', 'if / else', 'loops', 'functions', 'lists', 'dictionaries', 'recursion', 'Big-O',
   'two pointers', 'linked lists', 'stacks', 'queues', 'binary trees', 'heaps', 'graphs', 'dynamic programming',

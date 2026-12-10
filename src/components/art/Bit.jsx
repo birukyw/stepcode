@@ -1,4 +1,4 @@
-/* Bit, the StepCode guide: the original pixel-art robot. Rows of characters, '.' is transparent.
+/* Bit, the CodeTemar guide: the original pixel-art robot. Rows of characters, '.' is transparent.
    mood: idle | happy | wink | think | read | cheer | sad */
 
 const PAL = { d: '#0a0b17', k: '#1a1530', y: '#ffd84d', p: '#8b6cff', e: '#ffffff', P: '#5b3fd1', m: '#7ef0d8' };

@@ -45,9 +45,9 @@ export default function Navbar() {
   const showStats = !!user || xp.earned > 0 || streak > 0;
   return (
     <header className="topnav">
-      <Link to="/" className="topnav__brand" aria-label="StepCode home">
+      <Link to="/" className="topnav__brand" aria-label="CodeTemar home">
         <Bit mood="idle" size={30} />
-        <span className="wordmark">StepCode</span>
+        <span className="wordmark">Code<span className="wordmark__accent">Temar</span><span className="wordmark__am" lang="am">ተማር</span></span>
       </Link>
       <nav className="topnav__links" aria-label="Main">
         <NavLink to="/python">Courses</NavLink>

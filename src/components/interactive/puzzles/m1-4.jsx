@@ -29,7 +29,7 @@ function Train({ cars, picks }) {
 }
 
 /* ---------- 1.4.2 slicing: cut points ---------- */
-const WORD = 'STEPCODE';
+const WORD = 'TEMARCODE';
 const pySlice = (s, a, b, step = 1) => {
   const n = s.length;
   const norm = (x, dflt) => (x === undefined ? dflt : x < 0 ? Math.max(0, n + x) : Math.min(n, x));
@@ -114,20 +114,20 @@ export default {
     engine: 'slots',
     kind: 'Fill the blanks',
     title: 'Cut out CODE',
-    goal: 'Slice "CODE" out of "STEPCODE", then print the whole word backwards.',
+    goal: 'Slice "CODE" out of "TEMARCODE", then print the whole word backwards.',
     prompt: 'The numbers are cut points between letters. s[a:b] keeps what sits between cut a and cut b.',
-    hint: 'C sits right after cut 4. The word ends at cut 8, and a slice may even run past the end. A step of -1 walks backwards.',
-    win: 'Cut cleanly. s[4:8] keeps letters 4 to 7, and s[::-1] walks the whole string backwards.',
+    hint: 'C sits right after cut 5. The word ends at cut 9, and a slice may even run past the end. A step of -1 walks backwards.',
+    win: 'Cut cleanly. s[5:9] keeps letters 5 to 8, and s[::-1] walks the whole string backwards.',
     outLabel: 'Output',
-    lines: ['s = "STEPCODE"', 'print(s[{a}:{b}])', 'print(s[::{c}])'],
-    slots: { a: ['3', '4', '5', '-4'], b: ['7', '8', '9', '-1'], c: ['1', '-1', '2'] },
-    solution: { a: '4', b: '8', c: '-1' },
+    lines: ['s = "TEMARCODE"', 'print(s[{a}:{b}])', 'print(s[::{c}])'],
+    slots: { a: ['4', '5', '6', '-4'], b: ['8', '9', '10', '-1'], c: ['1', '-1', '2'] },
+    solution: { a: '5', b: '9', c: '-1' },
     visual: (ch) => <Cuts a={ch.a === undefined ? undefined : +ch.a} b={ch.b === undefined ? undefined : +ch.b} />,
     evaluate: (ch) => {
       const one = pySlice(WORD, +ch.a, +ch.b);
       const two = pySlice(WORD, undefined, undefined, +ch.c);
-      const solved = one === 'CODE' && two === 'EDOCPETS';
-      return { output: `${one}\n${two}`, solved, tone: 'bad', note: solved ? '' : 'Wanted CODE, then EDOCPETS.' };
+      const solved = one === 'CODE' && two === 'EDOCRAMET';
+      return { output: `${one}\n${two}`, solved, tone: 'bad', note: solved ? '' : 'Wanted CODE, then EDOCRAMET.' };
     },
   },
 

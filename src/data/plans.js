@@ -1,7 +1,7 @@
-// StepCode Pro: which content is free, and how a learner unlocks the rest.
+// CodeTemar Pro: which content is free, and how a learner unlocks the rest.
 //
 // Payment is manual for now: a learner sends money by Telebirr, then sends the receipt number and the
-// email of their StepCode account. You check the payment on your own phone and mark the account Pro in
+// email of their CodeTemar account. You check the payment on your own phone and mark the account Pro in
 // Supabase (see LAUNCH.md). Pro status lives in the user's app_metadata, which only the Supabase dashboard
 // or SQL can change: learners cannot give themselves Pro from the browser.
 //

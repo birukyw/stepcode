@@ -156,7 +156,7 @@ export default function Home() {
           <p className="eyebrow">For students learning Python, Java and data structures</p>
           <h1>Coding class not clicking yet? Start here.</h1>
           <p className="hero__lede">
-            StepCode teaches Python and Java from zero, then the data structures and algorithms your course expects. Short
+            CodeTemar teaches Python and Java from zero, then the data structures and algorithms your course expects. Short
             lessons with a live editor beside every one, hands-on moments where you trace the code or run the algorithm
             yourself, quizzes that explain themselves, and real projects. Nothing to install.
           </p>

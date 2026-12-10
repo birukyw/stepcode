@@ -287,7 +287,7 @@ export default function LessonPage() {
     <div className="workspace">
       {reward && <Reward reward={reward} onContinue={() => { setReward(null); leave(); }} onStay={() => setReward(null)} />}
       <header className="workspace__bar">
-        <Link to="/" className="workspace__brand" aria-label="StepCode home"><Bit mood="idle" size={30} /><span className="wordmark">StepCode</span></Link>
+        <Link to="/" className="workspace__brand" aria-label="CodeTemar home"><Bit mood="idle" size={30} /><span className="wordmark">Code<span className="wordmark__accent">Temar</span><span className="wordmark__am" lang="am">ተማር</span></span></Link>
         <Link to={home} className="workspace__crumb"><span>{courseOfModule(moduleId)?.short || 'Python'}</span><i>/</i><b>{mod.title.split('—')[0].trim()}</b></Link>
         <div className="workspace__xp" title={`${xp.earned} of ${xp.total} XP`}>
           <div className="workspace__progress" role="progressbar" aria-valuenow={xp.pct} aria-valuemin={0} aria-valuemax={100} aria-label="XP earned"><span style={{ width: `${xp.pct}%` }} /></div>

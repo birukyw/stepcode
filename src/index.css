@@ -1,4 +1,4 @@
-/* StepCode: dark, editorial reading mode with a live IDE. Plain CSS only. */
+/* CodeTemar: dark, editorial reading mode with a live IDE. Plain CSS only. */
 
 :root {
   --bg: #090b13;
@@ -1560,7 +1560,7 @@ pre { max-width: 100%; overflow-x: auto; }
   .cx-final h2 { font-size: 26px; }
 }
 
-/* ═══ Phone pass 3: tiny Bit, StepCode name in the header ═══ */
+/* ═══ Phone pass 3: tiny Bit, CodeTemar name in the header ═══ */
 @media (max-width: 820px) {
   /* Header shows the name, not the mascot */
   .topnav__brand .bit-svg, .workspace__brand .bit-svg { display: none; }
@@ -1590,7 +1590,7 @@ pre { max-width: 100%; overflow-x: auto; }
 .cx-card__tag--soon { color: #f5b642; }
 
 /* ═══════════════════════════════════════════════════════════════════
-   StepCode Pro: lock tags on course pages, and the unlock page
+   CodeTemar Pro: lock tags on course pages, and the unlock page
    ═══════════════════════════════════════════════════════════════════ */
 .cx-pro-tag { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; color: var(--accent); background: rgba(255, 194, 51, 0.1); border: 1.5px solid rgba(255, 194, 51, 0.35); border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
 .cx-rowbtn.is-pro { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); border-color: rgba(255, 194, 51, 0.4); }
@@ -2438,3 +2438,9 @@ a.cx-mini:hover { transform: translateY(-3px); box-shadow: 0 -2px 0 0 var(--acce
 .cx-lock { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-dim, var(--text)); }
 .admin-chip { font-family: var(--font-pixel); font-size: 12px; padding: 2px 8px; background: var(--accent); color: #fff; }
 .workspace__gate { font-style: normal; color: var(--accent); }
+
+/* CodeTemar wordmark: "Code" + accented "Temar" + small Ge'ez ተማር */
+.wordmark__accent { color: var(--brand); }
+.wordmark__am { font-family: 'Noto Sans Ethiopic', 'Abyssinica SIL', 'Nyala', sans-serif; font-size: 0.55em; font-weight: 700; margin-left: 0.35em; opacity: 0.75; vertical-align: middle; letter-spacing: 0; }
+.reward__gobez { margin: 4px 0 -4px; font-weight: 700; color: var(--accent, #ffd23f); font-size: 15px; }
+@media (max-width: 420px) { .wordmark__am { display: none; } }
