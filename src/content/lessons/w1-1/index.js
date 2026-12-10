@@ -4,24 +4,7 @@ import b3 from './w1.1.3.md?raw';
 import b4 from './w1.1.4.md?raw';
 import b5 from './w1.1.5.md?raw';
 import projectBody from './project.md?raw';
-import { joinWeb } from '../../../utils/webFiles';
-
-// A whole page around some body lines, linked to style.css and script.js.
-const page = (body, title = 'My page') => `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>${title}</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-${body.split('\n').map((l) => (l ? `  ${l}` : l)).join('\n')}
-
-  <script src="script.js"></script>
-</body>
-</html>
-`;
-const web = (body, css = '', js = '', title) => joinWeb({ html: page(body, title), css, js });
+import { web } from '../webStarter';
 
 export default {
   lessons: {
