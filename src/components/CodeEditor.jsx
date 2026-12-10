@@ -7,6 +7,9 @@ import { indentUnit, HighlightStyle, syntaxHighlighting } from '@codemirror/lang
 import { tags as t } from '@lezer/highlight';
 import { java } from '@codemirror/lang-java';
 import { python } from '@codemirror/lang-python';
+import { html } from '@codemirror/lang-html';
+import { css } from '@codemirror/lang-css';
+import { javascript } from '@codemirror/lang-javascript';
 import { oneDark } from '@codemirror/theme-one-dark';
 import { useSettings } from './Settings';
 
@@ -34,7 +37,9 @@ const creamHighlight = HighlightStyle.define([
 ]);
 const cream = [creamView, syntaxHighlighting(creamHighlight)];
 
-const LANGS = { python, java };
+// html, css and javascript are the three files of a web lesson (IdePanel passes the file's mode).
+const LANGS = { python, java, html, css, javascript };
+const TWO_SPACES = new Set(['html', 'css', 'javascript']);
 
 export default function CodeEditor({ code, language = 'python', onChange }) {
   const hostRef = useRef(null);
@@ -54,7 +59,7 @@ export default function CodeEditor({ code, language = 'python', onChange }) {
       extensions: [
         basicSetup,
         keymap.of([indentWithTab]),          // Tab indents instead of leaving the editor
-        indentUnit.of('    '),               // four spaces, as in the lessons
+        indentUnit.of(TWO_SPACES.has(language) ? '  ' : '    '), // four spaces for Python/Java, two for web files
         (LANGS[language] || python)(),
         themeSlot.current.of(lookRef.current),
         EditorView.updateListener.of((u) => {

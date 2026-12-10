@@ -4,6 +4,9 @@ import CodeEditor from './CodeEditor';
 import { Icon } from './art/Illustrations';
 import Bit from './art/Bit';
 import { isJavaFileName, joinFiles, newClassFile, parseFiles } from '../utils/javaFiles';
+import { WEB_FILES, keyOfFile, parseWeb, joinWeb } from '../utils/webFiles';
+
+const WEB_MODES = { 'index.html': 'html', 'style.css': 'css', 'script.js': 'javascript' };
 
 const LANGUAGES = [
   { id: 'python', label: 'Python', file: 'main.py' },
@@ -29,6 +32,11 @@ export default function IdePanel({
   const [active, setActive] = useState(null);
   const [naming, setNaming] = useState(null);           // { mode: 'add' | 'rename', from, value }
   const shown = files ? (files.find((f) => f.name === active) || files[0]) : null;
+  // Web lessons: three fixed files (utils/webFiles.js), one tab each.
+  const isWeb = language === 'web';
+  const web = isWeb ? parseWeb(code) : null;
+  const [webTab, setWebTab] = useState('index.html');
+  const editWeb = (content) => onCodeChange(joinWeb({ ...web, [keyOfFile(webTab)]: content }));
   useEffect(() => { if (files && !files.some((f) => f.name === active)) setActive(files[0].name); }, [code, language]); // eslint-disable-line react-hooks/exhaustive-deps
   const setFiles = (next) => onCodeChange(joinFiles(next));
   const editFile = (content) => setFiles(files.map((f) => (f.name === shown.name ? { ...f, content } : f)));
@@ -62,10 +70,12 @@ export default function IdePanel({
 
   const toolbar = (
     <div className="ide__bar">
-      <span className="ide__file">{files ? `${files.length} file${files.length === 1 ? '' : 's'}` : current.file}</span>
-      <select className="ide__select" value={language} onChange={(e) => onLanguageChange(e.target.value)} aria-label="Language">
-        {LANGUAGES.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
-      </select>
+      <span className="ide__file">{isWeb ? 'Web page' : files ? `${files.length} file${files.length === 1 ? '' : 's'}` : current.file}</span>
+      {isWeb ? <span className="ide__select ide__select--static">HTML · CSS · JS</span> : (
+        <select className="ide__select" value={language} onChange={(e) => onLanguageChange(e.target.value)} aria-label="Language">
+          {LANGUAGES.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
+        </select>
+      )}
       <div className="ide__spacer" />
       {view !== 'terminal' && <button type="button" className="ide__btn" onClick={onReset}>Reset</button>}
       {onCheck && (
@@ -108,7 +118,22 @@ export default function IdePanel({
     </div>
   );
 
-  const editor = (
+  const webTabs = isWeb && (
+    <div className="ide__files" role="tablist" aria-label="Files">
+      {WEB_FILES.map((name) => (
+        <span key={name} className={`ide__ftab ${name === webTab ? 'is-on' : ''}`}>
+          <button type="button" role="tab" aria-selected={name === webTab} onClick={() => setWebTab(name)}>{name}</button>
+        </span>
+      ))}
+    </div>
+  );
+
+  const editor = isWeb ? (
+    <div className="ide__editor">
+      {webTabs}
+      <CodeEditor key={webTab} code={web[keyOfFile(webTab)]} language={WEB_MODES[webTab]} onChange={editWeb} />
+    </div>
+  ) : (
     <div className="ide__editor">
       {tabs}
       <CodeEditor code={files ? shown.content : code} language={language} onChange={files ? editFile : onCodeChange} />
@@ -123,9 +148,11 @@ export default function IdePanel({
           Terminal
           <em className="terminal__mood">{statusText}</em>
         </span>
-        <button type="button" className="ide__btn" onClick={() => setShowInput((v) => !v)}>
-          {showInput ? 'Hide input' : 'Input'}
-        </button>
+        {!isWeb && (
+          <button type="button" className="ide__btn" onClick={() => setShowInput((v) => !v)}>
+            {showInput ? 'Hide input' : 'Input'}
+          </button>
+        )}
       </div>
       {showInput && (
         <textarea
@@ -137,7 +164,7 @@ export default function IdePanel({
           spellCheck={false}
         />
       )}
-      <pre className="terminal__out" aria-live="polite">{output || 'Press Run to see your output here.'}</pre>
+      <pre className="terminal__out" aria-live="polite">{output || (isWeb ? 'Press Run to see your page. console.log output shows up here.' : 'Press Run to see your output here.')}</pre>
     </div>
   );
 
