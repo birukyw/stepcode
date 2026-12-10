@@ -117,6 +117,10 @@ test('an endless loop reports the loop line, not the guard line', async () => {
   assert.equal(err.line, 3);
   assert.match(err.text, /^Loop stopped/);
 });
+test('a check whose text contains </script> still runs', async () => {
+  const r = (await runPage(page('<h1>x</h1>'), { checks: 'check("mentions </script>", () => "</script>".length === 9, "keep </script>")' })).find((m) => m.kind === 'checks');
+  assert.ok(r && r.results[0].ok);
+});
 test('localStorage works in the sandbox and reports changes', async () => {
   const msgs = await runPage(page('<p></p>', '', 'localStorage.setItem("n", "2"); document.querySelector("p").textContent = localStorage.getItem("seen");'), { seed: { seen: 'yes' }, checks: 'check("seed", () => $("p").textContent === "yes")' });
   assert.deepEqual(msgs.filter((m) => m.kind === 'storage').pop().data, { seen: 'yes', n: '2' });

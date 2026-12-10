@@ -102,6 +102,8 @@ export function runtimeFor({ seed = {} } = {}) {
  */
 export function checkScript(checks, code) {
   const files = JSON.stringify(parseWeb(code)).replace(/</g, '\\u003c');
+  // "</script" inside an inline script would end it early: "<\/script" means the same in JavaScript.
+  const safe = String(checks).replace(/<\/(script)/gi, '<\\/$1');
   return `(function(){
 var post = window.__ctPost || function(m){ try { parent.postMessage(m, '*'); } catch (e) {} };
 var files = ${files};
@@ -122,7 +124,7 @@ var wait = function(ms){ return new Promise(function(r){ setTimeout(r, ms || 0);
 function run(){
   setTimeout(function(){
     Promise.resolve().then(async function(){
-${checks}
+${safe}
     }).catch(function(e){ pending.push(Promise.resolve({ name: 'the checks finished', ok: false, hint: 'They stopped with ' + (e && e.message ? e.message : e) })); })
       .then(function(){ return Promise.all(pending); })
       .then(function(results){ post({ src: 'codetemar', kind: 'checks', results: results }); });

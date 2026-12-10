@@ -14,7 +14,7 @@ const SHORT = {
   'm1-1': 'Thinking in code', 'm1-2': 'Decisions', 'm1-3': 'Loops', 'm1-4': 'Lists & tuples', 'm1-5': 'Functions', 'm1-6': 'Dicts & sets', 'm1-7': 'Real-world Python',
   'm2-1': 'Big-O & two pointers', 'm2-2': 'Linked lists, stacks & queues', 'm2-3': 'Search, sort & hashing', 'm2-4': 'Trees & heaps', 'm2-5': 'Graphs', 'm2-6': 'Backtracking, greedy & DP',
 };
-const FILTERS = [['all', 'All'], ['1', 'Python basics'], ['2', 'Data structures'], ['todo', 'Not solved yet']];
+const FILTERS = [['all', 'All'], ['1', 'Python basics'], ['2', 'Data structures'], ['web', 'Web'], ['todo', 'Not solved yet']];
 
 export default function PuzzlesPage() {
   useTitle('Puzzles');
@@ -38,7 +38,7 @@ export default function PuzzlesPage() {
   }, [openId]);
 
   const close = () => { setOpenId(null); setSolved(readSolved()); };
-  const shown = items.filter((x) => (filter === 'all' ? true : filter === 'todo' ? !solved.has(x.id) : x.track === filter));
+  const shown = items.filter((x) => (filter === 'all' ? true : filter === 'todo' ? !solved.has(x.id) : filter === 'web' ? x.track.startsWith('w') : x.track === filter));
   const groups = [...new Set(shown.map((x) => x.moduleId))].map((m) => ({ m, list: shown.filter((x) => x.moduleId === m) }));
   const open = items.find((x) => x.id === openId);
   const lessonUrl = (x) => `/lesson/${x.lesson.moduleId}/${x.lesson.index}`;

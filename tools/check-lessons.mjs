@@ -67,8 +67,13 @@ for (const modDir of fs.readdirSync(root).filter((d) => wanted(d) && isWebDir(d)
       const next = bs[i + 1];
       const expected = next && next.lang === 'text' ? next.text : null;
       ran++;
-      const r = await runWebPage(pageForJs(b.text));
       const label = `${modDir}/${file} block ${i}`;
+      // Snippets that work on a page's elements need that page: without an output block, only check the syntax.
+      if (expected === null && b.flag !== 'error' && /\bdocument\./.test(b.text)) {
+        try { new Function(`return async () => {\n${b.text}\n}`); } catch (e) { failures++; console.log(`FAIL ${label}: ${e.message}`); }
+        continue;
+      }
+      const r = await runWebPage(pageForJs(b.text));
       if (b.flag === 'error') {
         if (!r.errors.length) { failures++; console.log(`FAIL ${label}: expected an error, ran fine`); }
         else if (expected && !expected.includes(r.errors[0].split(':')[0])) { failures++; console.log(`FAIL ${label}: error differs\n  want: ${expected}\n  got:  ${r.errors[0]}`); }
