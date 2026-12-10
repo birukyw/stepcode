@@ -2444,3 +2444,4 @@ a.cx-mini:hover { transform: translateY(-3px); box-shadow: 0 -2px 0 0 var(--acce
 .wordmark__am { font-family: 'Noto Sans Ethiopic', 'Abyssinica SIL', 'Nyala', sans-serif; font-size: 0.55em; font-weight: 700; margin-left: 0.35em; opacity: 0.75; vertical-align: middle; letter-spacing: 0; }
 .reward__gobez { margin: 4px 0 -4px; font-weight: 700; color: var(--accent, #ffd23f); font-size: 15px; }
 @media (max-width: 420px) { .wordmark__am { display: none; } }
+.account--menu summary { display: flex; align-items: center; gap: 8px; }

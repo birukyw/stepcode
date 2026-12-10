@@ -47,7 +47,7 @@ export default function LessonPage() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { progress, completeLesson } = useContext(AppContext);
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const admin = isAdmin(user);
 
   const mod = getModule(moduleId);
@@ -216,7 +216,7 @@ export default function LessonPage() {
 
   // Locked: an earlier step of this course is not done yet (admins and finished items are never locked).
   const trackOf = (m) => getModule(m)?.sectionId; // locks restart at each track
-  const blocker = at >= 0 && !admin ? blockerOf(seq, at, progress, trackOf) : null;
+  const blocker = at >= 0 && !admin && !authLoading ? blockerOf(seq, at, progress, trackOf) : null;
   if (blocker && mod) {
     return (
       <div className="lockscreen">

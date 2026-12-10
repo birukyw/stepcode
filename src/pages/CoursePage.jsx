@@ -49,7 +49,7 @@ function FinalPanel({ section, progress, user }) {
 
 export default function CoursePage({ slug = 'python' }) {
   const { progress } = useContext(AppContext);
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const course = getCourse(slug);
   useTitle(course?.title);
   const seq = useMemo(() => buildSequence(slug), [slug]);
@@ -61,7 +61,7 @@ export default function CoursePage({ slug = 'python' }) {
   const nextUp = seq.find((e) => !satisfied(e, progress)) || seq[0];
   // Steps unlock in order (data/locks.js); admins see everything open.
   const lockedBy = (url) => {
-    if (isAdmin(user)) return null;
+    if (isAdmin(user) || authLoading) return null;
     const i = seq.findIndex((e) => e.url === url);
     return i < 0 ? null : blockerOf(seq, i, progress, (m) => getModule(m)?.sectionId);
   };

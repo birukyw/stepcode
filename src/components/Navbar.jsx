@@ -9,6 +9,7 @@ import LevelRing from './LevelRing';
 import { Icon } from './art/Illustrations';
 import { SettingsButton } from './Settings';
 import { useAuth } from './AuthProvider';
+import { isAdmin } from '../data/plans';
 
 function AccountButton() {
   const { configured, user, loading, signOut } = useAuth();
@@ -25,9 +26,10 @@ function AccountButton() {
   const initial = (user.email || '?').slice(0, 1).toUpperCase();
   return (
     <details className="account account--menu">
-      <summary aria-label="Account menu"><span className="account__avatar">{initial}</span></summary>
+      <summary aria-label="Account menu">{isAdmin(user) && <span className="admin-chip" title="Admin: every course open, locks and checks skippable">admin</span>}<span className="account__avatar">{initial}</span></summary>
       <div className="account__pop">
         <p className="account__email">{user.email}</p>
+        {isAdmin(user) && <p className="account__sync">Admin: every course, lesson and project is open for you.</p>}
         <p className="account__sync">{syncError ? 'Could not save to your account. Retrying when you make progress.' : 'Progress saved to your account'}</p>
         <button type="button" className="account__out" onClick={signOut}>Log out</button>
       </div>
