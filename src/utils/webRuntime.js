@@ -32,6 +32,7 @@ function show(v, depth){
   } catch (e) { return String(v); }
 }
 function lineOf(err, fallback){
+  if (err && err.ctLine) return err.ctLine;
   var m = err && err.stack && String(err.stack).match(/script\\.js:(\\d+)/);
   if (m) return +m[1];
   if (fallback && JSLINE) return fallback - JSLINE + 1;
@@ -48,7 +49,7 @@ function lineOf(err, fallback){
 });
 window.addEventListener('error', function(e){
   var err = e.error;
-  var text = err ? (err.name + ': ' + err.message) : String(e.message || 'Error');
+  var text = err ? (err.ctPlain ? err.message : err.name + ': ' + err.message) : String(e.message || 'Error');
   send({ kind: 'error', text: text, line: lineOf(err, e.lineno) });
 });
 window.addEventListener('unhandledrejection', function(e){

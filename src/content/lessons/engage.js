@@ -3,6 +3,7 @@
 const Q = (q, options, answer, explain, code) => ({ q, options, answer, explain, ...(code ? { code } : {}) });
 
 export const ENGAGE = {
+  'w1.1.3': { hook: 'Two lines of text and a few angle brackets, and you have a real web page. Press Run and this lesson flips over to show it.', quiz: Q('What does the browser show for this line?', ['<p>Hi</p>', 'Hi', 'p Hi'], 1, 'Tags are labels for the browser. It shows only the text between them.', '<p>Hi</p>') },
   'j1.8.1': { hook: 'No more guessing array sizes or sliding items by hand. ArrayList grows as you add, and has insert, remove and search built in.', quiz: Q('How do you count the items in an ArrayList?', ['list.length', 'list.size()', 'list.length()'], 1, 'Lists use size(); arrays use .length; Strings use .length().') },
   'j1.8.2': { hook: 'Look things up by name instead of by position: phone books, word counts, prices. HashMap finds a key almost instantly.', quiz: Q('What does `map.get(key)` return for a missing key?', ['0', 'null', 'an exception'], 1, 'Use getOrDefault to avoid the null.') },
   'j1.8.3': { hook: 'Have I seen this before? A set answers instantly and never keeps duplicates. Plus: which collection to pick for which job.', quiz: Q('What does `set.add(x)` return if x is already in the set?', ['true', 'false', 'the set'], 1, 'add returns true only when the item was new.') },

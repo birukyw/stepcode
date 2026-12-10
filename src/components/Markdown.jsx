@@ -188,7 +188,7 @@ export default function Markdown({ source, onRunSnippet, renderTask, nested = fa
               try { return <QuizCard key={idx} data={JSON.parse(b.text)} />; } catch { return null; }
             }
             const isLocal = b.flag === 'local';
-            const runnable = (b.lang === 'python' || b.lang === 'java') && onRunSnippet && !isLocal;
+            const runnable = ['python', 'java', 'html', 'css', 'js'].includes(b.lang) && onRunSnippet && !isLocal;
             return (
               <figure className={`snippet ${b.lang === 'text' ? 'snippet--out' : ''}`} key={idx}>
                 <figcaption>

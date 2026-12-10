@@ -110,6 +110,13 @@ test('a script error reports its script.js line', async () => {
   assert.match(err.text, /nope/);
   assert.equal(err.line, 3);
 });
+test('an endless loop reports the loop line, not the guard line', async () => {
+  const msgs = await runPage(page('<h1>x</h1>', '', 'let n = 0;\n\nwhile (true) { n++; }'), { wait: 2500 });
+  const err = msgs.find((m) => m.kind === 'error');
+  assert.ok(err, 'no error message');
+  assert.equal(err.line, 3);
+  assert.match(err.text, /^Loop stopped/);
+});
 test('localStorage works in the sandbox and reports changes', async () => {
   const msgs = await runPage(page('<p></p>', '', 'localStorage.setItem("n", "2"); document.querySelector("p").textContent = localStorage.getItem("seen");'), { seed: { seen: 'yes' }, checks: 'check("seed", () => $("p").textContent === "yes")' });
   assert.deepEqual(msgs.filter((m) => m.kind === 'storage').pop().data, { seen: 'yes', n: '2' });

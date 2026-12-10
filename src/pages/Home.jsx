@@ -108,6 +108,7 @@ export default function Home() {
   const learnJava = getCourse('java');
   const speakJava = getCourse('java-further');
   const ai = getCourse('ai');
+  const web = getCourse('web');
   const stats = (c) => {
     const st = courseStats(c);
     if (!st.open) return null;
@@ -117,7 +118,7 @@ export default function Home() {
   const START = [
     card(learn, 'python', 'From your first print() to functions, lists, dictionaries and files. Nothing skipped.'),
     card(learnJava, 'java', 'Variables and loops first, then classes, objects and collections. Made for total beginners.'),
-    { id: 'web', art: 'web', title: 'Learn Web', text: 'HTML, CSS and JavaScript: build pages that anyone can open in a browser.', level: 'Beginner', meta: null, soon: true },
+    card(web, 'web', 'HTML, CSS and JavaScript: build pages that anyone can open in a browser.'),
     { id: 'sql', art: 'sql', title: 'Learn SQL', text: 'Ask a database questions: SELECT, WHERE, JOIN and GROUP BY, running right in your browser.', level: 'Beginner', meta: null, soon: true },
   ];
   const ADVANCE = [

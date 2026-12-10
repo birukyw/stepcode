@@ -48,6 +48,40 @@ function blocks(md) {
 }
 
 const norm = (s) => s.split('\n').map((l) => l.replace(/\s+$/, '')).join('\n').trim();
+const { runWebPage, pageForJs, programFrom } = await import(pathToFileURL(path.resolve('tools/webDom.mjs')).href);
+const isWebDir = (d) => /^(w\d|final-w)/.test(d);
+const { register } = await import('node:module');
+register(pathToFileURL(path.resolve('tools/rawLoader.mjs')).href);
+// A web module's lesson starters, so tasks can be checked against the untouched starter too.
+const webStarters = async (modDir) => {
+  try { return (await import(pathToFileURL(path.join(root, modDir, 'index.js')).href)).default?.lessons || {}; } catch (e) { console.log(`note: could not load ${modDir}/index.js (${e.message})`); return {}; }
+};
+
+// Web lessons: ```js snippets run in a page (jsdom); a following ```text block must match the console.
+for (const modDir of fs.readdirSync(root).filter((d) => wanted(d) && isWebDir(d) && fs.statSync(path.join(root, d)).isDirectory())) {
+  for (const file of fs.readdirSync(path.join(root, modDir)).filter((f) => f.endsWith('.md') && f !== 'project.md')) {
+    const bs = blocks(fs.readFileSync(path.join(root, modDir, file), 'utf8'));
+    for (let i = 0; i < bs.length; i++) {
+      const b = bs[i];
+      if (b.lang !== 'js' || b.flag === 'local') continue;
+      const next = bs[i + 1];
+      const expected = next && next.lang === 'text' ? next.text : null;
+      ran++;
+      const r = await runWebPage(pageForJs(b.text));
+      const label = `${modDir}/${file} block ${i}`;
+      if (b.flag === 'error') {
+        if (!r.errors.length) { failures++; console.log(`FAIL ${label}: expected an error, ran fine`); }
+        else if (expected && !expected.includes(r.errors[0].split(':')[0])) { failures++; console.log(`FAIL ${label}: error differs\n  want: ${expected}\n  got:  ${r.errors[0]}`); }
+        continue;
+      }
+      if (r.errors.length) { failures++; console.log(`FAIL ${label}: raised ${r.errors[0]}`); continue; }
+      if (expected !== null && norm(r.logs.join('\n')) !== norm(expected)) {
+        failures++;
+        console.log(`FAIL ${label}: output differs\n--- doc\n${norm(expected)}\n--- real\n${norm(r.logs.join('\n'))}`);
+      }
+    }
+  }
+}
 
 for (const modDir of fs.readdirSync(root).filter((d) => wanted(d) && fs.statSync(path.join(root, d)).isDirectory())) {
   for (const file of fs.readdirSync(path.join(root, modDir)).filter((f) => f.endsWith('.md'))) {
@@ -102,6 +136,26 @@ for (const modDir of fs.readdirSync(root).filter((d) => wanted(d) && fs.statSync
   if (!fs.existsSync(mdPath)) continue;
   const md = fs.readFileSync(mdPath, 'utf8');
   const tail = md.split('+++ Full solution')[1] || '';
+  if (isWebDir(modDir)) {
+    const raw = fs.readFileSync(path.join(root, modDir, 'index.js'), 'utf8');
+    const checks = (raw.match(/checks: `([\s\S]*?)`,\n  \},/) || [])[1];
+    const sol = programFrom(blocks(tail));
+    if (!checks || !/==> index\.html -->\n\S/.test(sol)) { failures++; console.log(`FAIL ${modDir}: could not find solution or checks`); continue; }
+    const cks = Function('return `' + checks + '`')();
+    const good = await runWebPage(sol, { checks: cks });
+    const passed = good.results && good.results.every((x) => x.ok);
+    console.log(`${passed ? 'ok  ' : 'FAIL'} ${modDir} project solution vs checks`);
+    if (!passed) { failures++; console.log((good.results || []).filter((x) => !x.ok).map((x) => `  FAIL ${x.name}`).join('\n') || '  checks did not run', good.errors.join('\n')); }
+    const { default: mod } = await import(pathToFileURL(path.join(root, modDir, 'index.js')).href).catch((e) => { console.log(`note: could not load ${modDir}/index.js (${e.message})`); return { default: null }; });
+    const starter = mod?.project?.starter?.web;
+    if (starter) {
+      const bad = await runWebPage(starter, { checks: cks });
+      const all = bad.results && bad.results.every((x) => x.ok);
+      console.log(`${all ? 'FAIL' : 'ok  '} ${modDir} starter does not pass checks`);
+      if (all) failures++;
+    }
+    continue;
+  }
   const isJava = /```java\n/.test(tail);
   const sol = (tail.match(isJava ? /```java\n([\s\S]*?)```/ : /```python\n([\s\S]*?)```/) || [])[1];
   const raw = fs.readFileSync(path.join(root, modDir, 'index.js'), 'utf8');
@@ -141,8 +195,33 @@ const { lessonTasks, parseTask } = await import(pathToFileURL(path.resolve('src/
 let taskCount = 0;
 for (const modDir of fs.readdirSync(root).filter((d) => wanted(d) && fs.statSync(path.join(root, d)).isDirectory())) {
   const isJava = modDir.startsWith('j') || modDir.startsWith('final-j');
+  const isWeb = isWebDir(modDir);
   for (const file of fs.readdirSync(path.join(root, modDir)).filter((f) => f.endsWith('.md') && f !== 'project.md')) {
-    lessonTasks(fs.readFileSync(path.join(root, modDir, file), 'utf8')).map(parseTask).forEach((t, n) => {
+    const list = lessonTasks(fs.readFileSync(path.join(root, modDir, file), 'utf8')).map(parseTask);
+    const starter = isWeb ? (await webStarters(modDir))[file.replace(/\.md$/, '')]?.starter?.web : null;
+    if (isWeb) {
+      for (const [n, t] of list.entries()) {
+        taskCount++;
+        const label = `${modDir}/${file} task ${n}`;
+        if (!t.prompt) { failures++; console.log(`FAIL ${label}: no instruction`); continue; }
+        if (t.choices) { if (!(t.answer >= 0 && t.answer < t.choices.length)) { failures++; console.log(`FAIL ${label}: answer out of range`); } continue; }
+        if (!t.checks || !t.solution) { failures++; console.log(`FAIL ${label}: needs ---check and ---solution`); continue; }
+        const good = await runWebPage(t.solution, { checks: t.checks });
+        if (!good.results || !good.results.every((x) => x.ok)) {
+          failures++;
+          console.log(`FAIL ${label}: solution does not pass\n${(good.results || []).filter((x) => !x.ok).map((x) => `  FAIL ${x.name}`).join('\n') || '  checks did not run'} ${good.errors.join(' ')}`);
+          continue;
+        }
+        const empty = await runWebPage('', { checks: t.checks });
+        if (empty.results && empty.results.every((x) => x.ok)) { failures++; console.log(`FAIL ${label}: an empty page passes`); }
+        if (starter) {
+          const st = await runWebPage(starter, { checks: t.checks });
+          if (st.results && st.results.every((x) => x.ok)) { failures++; console.log(`FAIL ${label}: the lesson's starter already passes`); }
+        }
+      }
+      continue;
+    }
+    list.forEach((t, n) => {
       taskCount++;
       const label = `${modDir}/${file} task ${n}`;
       if (!t.prompt) { failures++; console.log(`FAIL ${label}: no instruction`); return; }

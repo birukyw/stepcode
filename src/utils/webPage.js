@@ -5,7 +5,7 @@ import { parseWeb } from './webFiles.js';
 
 const GUARD = '__ctLoop';
 // Defined on the script's first line (no newline), so line numbers in errors stay the learner's.
-const GUARD_DEF = `var ${GUARD}=(function(){var s={};return function(n){var t=Date.now(),e=s[n];if(!e||t-e.last>100){e=s[n]={start:t,last:t};}e.last=t;if(t-e.start>1500){delete s[n];throw new Error('Loop stopped: it ran for too long (line '+n+'). Check that its condition can become false.');}return true;};})();`;
+const GUARD_DEF = `var ${GUARD}=(function(){var s={};return function(n){var t=Date.now(),e=s[n];if(!e||t-e.last>100){e=s[n]={start:t,last:t};}e.last=t;if(t-e.start>1500){delete s[n];var x=new Error('Loop stopped: it ran for too long (line '+n+'). Check that its condition can become false.');x.ctLine=n;x.ctPlain=true;throw x;}return true;};})();`;
 
 /**
  * Guard every while, do-while and for loop so an endless loop throws instead of freezing the tab.

@@ -738,14 +738,63 @@ const JAVA_FINALS = [
 ];
 JAVA_FINALS.forEach((f, i) => { JAVA_SECTIONS[i].final = f; });
 
-export const MODULES = [...SECTIONS, ...JAVA_SECTIONS].flatMap((s) => s.modules.map((m) => ({ ...m, sectionId: s.id })));
+// Learn Web: HTML, CSS and JavaScript, all running in the browser. Lesson ids look like "w1.1.3".
+const wmod = (id, title, lessons) => ({ id, title, lessons: lessons.map((t, i) => ({ id: `${id.replace('-', '.')}.${i + 1}`, title: t })) });
+const WEB_SECTIONS = [
+  {
+    id: 'phase-web-pages',
+    title: 'Pages',
+    level: 'Beginner',
+    subtitle: 'How the web works, then HTML: text, links, images, lists, tables, forms and pages everyone can use',
+    final: { id: 'web-track-1', title: 'Profile Page', tagline: 'A complete page about you: navigation, a photo, what you are learning, a projects table, a contact form and a FAQ.' },
+    modules: [
+      wmod('w1-1', 'How the Web Works — Browsers, Servers & Your First Page', ['What Happens When You Type a URL', 'Three Languages, Three Jobs', 'Your First Page', 'Files, Folders & Paths', 'How to Get Unstuck']),
+      wmod('w1-2', 'Elements & Text — The Building Blocks', ['Anatomy of an Element', 'The Boilerplate', 'Headings & Paragraphs', 'Text with Meaning', 'Characters, Entities & Emoji']),
+      wmod('w1-3', 'Links, Images, Lists & Tables', ['Links', 'Images', 'Lists', 'Tables', 'Audio, Video & Embeds']),
+      wmod('w1-4', 'Forms — Asking the Visitor', ['form, label & input', 'Input Types', 'select, textarea & Buttons', 'Validation in the Browser']),
+      wmod('w1-5', 'Semantic HTML & Accessibility — Pages for Everyone', ['Page Landmarks', 'article, section & Friends', 'Accessibility Basics', 'Checking Your HTML', 'The head: Titles, Meta Tags & Sharing']),
+    ],
+  },
+  {
+    id: 'phase-web-style',
+    title: 'Style',
+    level: 'Beginner',
+    subtitle: 'CSS: selectors and the cascade, colour and type, the box model, Flexbox, Grid, responsive layouts and motion',
+    final: { id: 'web-track-2', title: 'Styled Portfolio', tagline: 'Your profile page restyled: CSS variables, a Flexbox nav, Grid project cards, phone-ready and with hover effects.' },
+    modules: [
+      wmod('w2-1', 'Selectors & the Cascade — Choosing What to Style', ['Three Ways to Add CSS', 'Rules & Selectors', 'Pseudo-classes', 'The Cascade & Specificity', 'Inheritance']),
+      wmod('w2-2', 'Colour, Type & Units — Making It Look Good', ['Colours', 'Fonts', 'Text Layout', 'Units', 'Backgrounds', 'Borders, Rounded Corners & Shadows']),
+      wmod('w2-3', 'The Box Model — Everything Is a Box', ['Everything Is a Box', 'box-sizing', 'display', 'Centring & Margin Collapsing', 'Overflow & Images That Fit', 'Pseudo-elements']),
+      wmod('w2-4', 'Flexbox — Rows and Columns', ['Flex Containers & Items', 'justify-content & align-items', 'gap, wrap & direction', 'grow, shrink & basis', 'Flexbox Patterns', 'Styling Forms & Buttons']),
+      wmod('w2-5', 'Grid & Positioning — Whole-Page Layouts', ['Grid Basics', 'repeat, minmax & auto-fit', 'Grid Areas', 'position', 'Layers & z-index']),
+      wmod('w2-6', 'Responsive & Motion — Every Screen, a Little Life', ['Mobile First', 'Media Queries', 'Responsive Images & clamp()', 'Transitions & Transforms', 'Keyframe Animations', 'CSS Variables & Themes', 'Debugging CSS']),
+    ],
+  },
+  {
+    id: 'phase-web-behaviour',
+    title: 'Behaviour',
+    level: 'Beginner',
+    subtitle: 'JavaScript: values, decisions, loops, functions, arrays and objects, then the DOM, events, fetch and saving data',
+    final: { id: 'web-track-3', title: 'Study Planner', tagline: 'Add, tick, delete and filter tasks, saved in the browser, with a quote of the day that still works offline.' },
+    modules: [
+      wmod('w3-1', 'JavaScript Basics — Talking to the Console', ['Hello, Console', 'let & const', 'Data Types', 'Strings & Template Literals', 'Numbers & Math', 'Reading JavaScript Errors']),
+      wmod('w3-2', 'Decisions & Loops', ['Comparison & Logic', 'if, else if & else', 'switch & the Ternary', 'while & for', 'for...of & Breaking Out']),
+      wmod('w3-3', 'Functions — Naming Your Ideas', ['Declaring & Calling Functions', 'Arrow Functions', 'Scope', 'Callbacks', 'Default Parameters & Errors', 'Small, Testable Functions']),
+      wmod('w3-4', 'Arrays & Objects — Organising Data', ['Arrays', 'map, filter, find & reduce', 'Objects', 'Arrays of Objects', 'String Methods', 'Spread, Destructuring & Sorting', 'JSON', 'Dates']),
+      wmod('w3-5', 'The DOM & Events — Pages That Respond', ['The DOM Tree', 'Changing the Page', 'Creating Elements', 'Events', 'Forms in JavaScript', 'Event Delegation', 'Timers in the Page']),
+      wmod('w3-6', 'Data & Memory — Fetching and Saving', ['Asynchronous Code', 'fetch & async/await', 'Loading & Error States', 'localStorage', 'Debugging JavaScript', 'Putting It Together']),
+    ],
+  },
+];
+
+export const MODULES = [...SECTIONS, ...JAVA_SECTIONS, ...WEB_SECTIONS].flatMap((s) => s.modules.map((m) => ({ ...m, sectionId: s.id })));
 export const getModule = (id) => MODULES.find((m) => m.id === id);
 export const ALL_LESSONS = MODULES.flatMap((m) => m.lessons.map((l, i) => ({ ...l, moduleId: m.id, index: i })));
 // The number learners see ("2.2.4") comes from the lesson's position, so a lesson inserted later
 // (its id may be "2.2.6") still shows the right number. Ids stay fixed for progress and files.
 export const lessonNumber = (id) => {
   const l = ALL_LESSONS.find((x) => x.id === id);
-  return l ? `${l.moduleId.replace(/^[mj]/, (c) => (c === 'j' ? 'J' : '')).replace('-', '.')}.${l.index + 1}` : id;
+  return l ? `${l.moduleId.replace(/^[mjw]/, (c) => (c === 'm' ? '' : c.toUpperCase())).replace('-', '.')}.${l.index + 1}` : id;
 };
 
 // One hard capstone per track. Only the first has content so far.
@@ -767,8 +816,9 @@ const TRACK_META = [
 TRACK_META.forEach((m, i) => { SECTIONS[i].title = m.title; SECTIONS[i].level = m.level; });
 export const TRACKS = SECTIONS;
 export const JAVA_TRACKS = JAVA_SECTIONS;
+export const WEB_TRACKS = WEB_SECTIONS;
 // Colour and icon slot for a track: its position among its own language's tracks.
-export const trackIndex = (section) => { const i = SECTIONS.indexOf(section); return i >= 0 ? i : JAVA_SECTIONS.indexOf(section); };
+export const trackIndex = (section) => { const i = SECTIONS.indexOf(section); if (i >= 0) return i; const j = JAVA_SECTIONS.indexOf(section); return j >= 0 ? j : WEB_SECTIONS.indexOf(section); };
 
 export const COURSES = [
   {
@@ -830,6 +880,18 @@ export const COURSES = [
     level: 'Intermediate to advanced',
     language: 'java',
     sections: [JAVA_SECTIONS[1], JAVA_SECTIONS[2]],
+  },
+  {
+    id: 'learn-web',
+    slug: 'web',
+    path: '/web',
+    title: 'Learn Web',
+    short: 'Learn Web',
+    tagline: 'Build pages anyone can open: HTML, CSS and JavaScript',
+    description: 'No experience needed. Write HTML, style it with CSS and bring it to life with JavaScript. Press Run and the lesson flips over to show your page, right in the browser, on a computer or a phone.',
+    level: 'Beginner',
+    language: 'web',
+    sections: WEB_SECTIONS,
   },
 ];
 export const getCourse = (slug) => COURSES.find((c) => c.slug === slug);
