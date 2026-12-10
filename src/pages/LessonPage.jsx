@@ -27,11 +27,22 @@ import { useAuth } from '../components/AuthProvider';
 import { isAdmin } from '../data/plans';
 import { lessonTasks, parseTask, taskKey } from '../utils/tasks';
 import { blockerOf } from '../data/locks';
+import PreviewPane from '../components/PreviewPane';
+import { buildPage } from '../utils/webPage';
+import { runtimeFor } from '../utils/webRuntime';
+import { runWebChecks } from '../utils/webCheck';
+import { parseWeb, joinWeb } from '../utils/webFiles';
 
 const DEFAULT_STARTER = {
   python: '# Write your code here\nprint("Hello, world!")\n',
   java: 'public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello, world!");\n    }\n}\n',
+  web: joinWeb({
+    html: '<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <title>My page</title>\n  <link rel="stylesheet" href="style.css">\n</head>\n<body>\n  <h1>Hello, world!</h1>\n\n  <script src="script.js"></script>\n</body>\n</html>\n',
+    css: 'body {\n  font-family: sans-serif;\n}\n',
+    js: '',
+  }),
 };
+const LANG_NAME = { python: 'Python', java: 'Java', web: 'web' };
 
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
@@ -101,6 +112,11 @@ export default function LessonPage() {
   const [tab, setTab] = useState('lesson');
   const [reward, setReward] = useState(null);
   const [isMobile, setIsMobile] = useState(() => window.innerWidth <= 820);
+  // Web lessons: the article is the front of a flip card; the back is the learner's page (PreviewPane).
+  const isWebCourse = courseLang === 'web';
+  const [flipped, setFlipped] = useState(false);
+  const [previewDoc, setPreviewDoc] = useState(null);
+  const [runId, setRunId] = useState(0);
 
   useEffect(() => {
     const onResize = () => setIsMobile(window.innerWidth <= 820);
@@ -113,7 +129,9 @@ export default function LessonPage() {
   useEffect(() => {
     if (!entryId) return;
     const saved = {};
-    ['python', 'java'].forEach((l) => { saved[l] = store.get(`stepcode_code_${entryId}_${l}`); });
+    ['python', 'java', 'web'].forEach((l) => { saved[l] = store.get(`stepcode_code_${entryId}_${l}`); });
+    setFlipped(false);
+    setPreviewDoc(null);
     setCodes(saved);
     setStdin(content?.stdin || '');
     setOutput('');
@@ -129,6 +147,14 @@ export default function LessonPage() {
   useEffect(() => { setLanguage(store.get(`stepcode_lang_${courseLang}`) || courseLang); }, [courseLang]);
   const reset = () => { setCodes((c) => ({ ...c, [language]: '' })); store.set(`stepcode_code_${entryId}_${language}`, ''); setOutput(''); };
   const openSnippet = (text, lang) => {
+    if (isWebCourse) {
+      // A snippet replaces the file it belongs to; the other files stay as they are.
+      const key = { html: 'html', css: 'css', js: 'js', javascript: 'js' }[lang] || 'html';
+      setCodes((c) => ({ ...c, web: joinWeb({ ...parseWeb(c.web || starterFor('web')), [key]: text.endsWith('\n') ? text : `${text}\n` }) }));
+      setFlipped(false);
+      setTab('code');
+      return;
+    }
     const target = lang === 'java' ? 'java' : 'python';
     setLanguage(target);
     setCodes((c) => ({ ...c, [target]: target === 'java' ? wrapJava(text) : text }));
@@ -154,30 +180,55 @@ export default function LessonPage() {
     return text;
   };
   const stop = () => { cancelPython(); cancelJava(); };
-  const run = () => execute(code);
+
+  // Web: Run builds the page into the preview and flips the card; the page's console fills the terminal.
+  const webSeedKey = `stepcode_webstore_${entryId}`;
+  const webSeed = () => { try { return JSON.parse(store.get(webSeedKey) || '{}'); } catch { return {}; } };
+  const runWeb = () => {
+    const { doc, notes } = buildPage(code, { runtime: runtimeFor({ seed: webSeed() }) });
+    setPreviewDoc(doc);
+    setRunId((r) => r + 1);
+    setFlipped(true);
+    setOutput(notes.map((n) => `Note: ${n}`).join('\n'));
+    if (isMobile) setTab('lesson');
+  };
+  const onPreviewMessage = (m) => {
+    if (m.kind === 'storage') { store.set(webSeedKey, JSON.stringify(m.data)); return; }
+    const line = m.kind === 'error' ? `Error${m.line ? ` on line ${m.line} of script.js` : ''}: ${m.text}` : m.text;
+    setOutput((o) => (o ? `${o}\n${line}` : line));
+  };
+  // Checks for tasks and projects, in the course's language. Returns the terminal text.
+  const runChecks = async (checks, { interactive = false, timeoutMs = 30000, stay = true } = {}) => {
+    if (isWebCourse) {
+      if (isMobile && !stay) setTab('terminal');
+      setOutput('Checking your page…');
+      const text = await runWebChecks(code, checks, { seed: webSeed() });
+      setOutput(text);
+      return text;
+    }
+    const script = courseLang === 'java'
+      ? buildJavaCheckScript(code, checks, { interactive })
+      : buildCheckScript(code, checks, { interactive });
+    return execute(script, { timeoutMs, stay });
+  };
+  const run = () => (isWebCourse ? runWeb() : execute(code));
   const check = async () => {
     if (!project?.checks) return;
     // Checks are written in the course's language; they can only test code in that language.
     if (language !== courseLang) {
-      setOutput(`The checks for this project are written in ${courseLang === 'java' ? 'Java' : 'Python'}. Switch the editor to ${courseLang === 'java' ? 'Java' : 'Python'} to check your work.`);
+      setOutput(`The checks for this project are written in ${LANG_NAME[courseLang]}. Switch the editor to ${LANG_NAME[courseLang]} to check your work.`);
       return;
     }
-    const script = courseLang === 'java'
-      ? buildJavaCheckScript(code, project.checks, { interactive: !!project.interactive })
-      : buildCheckScript(code, project.checks, { interactive: !!project.interactive });
-    const text = await execute(script, { timeoutMs: 40000 });
+    const text = await runChecks(project.checks, { interactive: !!project.interactive, timeoutMs: 40000, stay: false });
     if (/ALL CHECKS PASSED/.test(text)) award();
   };
 
   // Submit for a code task: run the editor code with the task's checks, in the course language.
   const submitTask = async (n) => {
     const task = tasks[n];
-    if (language !== courseLang) return { ok: false, message: `This task is checked in ${courseLang === 'java' ? 'Java' : 'Python'}. Switch the editor back to ${courseLang === 'java' ? 'Java' : 'Python'}.` };
+    if (language !== courseLang) return { ok: false, message: `This task is checked in ${LANG_NAME[courseLang]}. Switch the editor back to ${LANG_NAME[courseLang]}.` };
     if (!code.trim()) return { ok: false, message: 'The editor is empty. Write your answer in the editor first.' };
-    const script = courseLang === 'java'
-      ? buildJavaCheckScript(code, task.checks, { interactive: task.interactive })
-      : buildCheckScript(code, task.checks, { interactive: task.interactive });
-    const text = await execute(script, { timeoutMs: 30000, stay: true });
+    const text = await runChecks(task.checks, { interactive: task.interactive });
     if (/ALL CHECKS PASSED/.test(text)) return { ok: true, message: 'Passed. Nice work.' };
     if (/checks did not run|Exception in thread|error:/i.test(text) && !/FAIL {2}/.test(text)) return { ok: false, message: 'Your code stopped with an error. The terminal shows where.' };
     const fail = ((text.match(/^FAIL {2}(.*)$/m) || [])[1] || '').replace(/ {2}\(.*\)$/, ''); // check name only: the hint stays behind the Hint button
@@ -239,10 +290,11 @@ export default function LessonPage() {
     );
   }
 
-  const article = (
+  const articleBody = (
     <div className="lesson-article">
       <div className="lesson-article__head">
         <span className="lesson-article__kind">{finalDef ? 'Final project' : isProject ? 'Project' : 'Lesson'}</span>
+        {isWebCourse && <button type="button" className="flipbtn" onClick={() => setFlipped(true)}><Icon name="play" size={12} /> Preview</button>}
         {pages.length > 1 && (
           <span className="lesson-article__dots" aria-label={`Part ${page + 1} of ${pages.length}`}>
             {pages.map((_, i) => <button key={i} type="button" disabled={firstBlocked >= 0 && i > firstBlocked} className={i === page ? 'is-on' : i < page ? 'is-past' : ''} onClick={() => setPage(i)} aria-label={`Go to part ${i + 1}`} />)}
@@ -264,6 +316,21 @@ export default function LessonPage() {
     </div>
   );
 
+  const article = !isWebCourse ? articleBody : (
+    <div className={`flipcard ${flipped ? 'is-flipped' : ''}`}>
+      <div className="flipcard__inner">
+        <div className="flipcard__face flipcard__front" inert={flipped}>{articleBody}</div>
+        <div className="flipcard__face flipcard__back" inert={!flipped}>
+          <div className="preview__bar">
+            <span className="lesson-article__kind">Your page</span>
+            <button type="button" className="flipbtn" onClick={() => setFlipped(false)}><Icon name="book" size={12} /> Back to the lesson</button>
+          </div>
+          <PreviewPane doc={previewDoc} runId={runId} onMessage={onPreviewMessage} />
+        </div>
+      </div>
+    </div>
+  );
+
   const ide = (
     <IdePanel
       language={language}
@@ -278,7 +345,7 @@ export default function LessonPage() {
       stdin={stdin}
       onStdinChange={setStdin}
       onCheck={isProject ? check : undefined}
-      canCheck={language === 'python'}
+      canCheck={language === 'python' || language === 'web'}
       view={isMobile ? (tab === 'terminal' ? 'terminal' : 'code') : 'both'}
     />
   );

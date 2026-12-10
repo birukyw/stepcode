@@ -2445,3 +2445,21 @@ a.cx-mini:hover { transform: translateY(-3px); box-shadow: 0 -2px 0 0 var(--acce
 .reward__gobez { margin: 4px 0 -4px; font-weight: 700; color: var(--accent, #ffd23f); font-size: 15px; }
 @media (max-width: 420px) { .wordmark__am { display: none; } }
 .account--menu summary { display: flex; align-items: center; gap: 8px; }
+
+/* ═══ Web lessons: the article flips to show the learner's page ═══ */
+.flipcard { position: relative; height: 100%; min-height: 0; perspective: 1600px; }
+.flipcard__inner { position: absolute; inset: 0; transition: transform 0.5s ease; transform-style: preserve-3d; }
+.flipcard.is-flipped .flipcard__inner { transform: rotateY(180deg); }
+.flipcard__face { position: absolute; inset: 0; display: flex; flex-direction: column; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; background: var(--bg); }
+.flipcard__front > .lesson-article { flex: 1; min-height: 0; }
+.flipcard__back { transform: rotateY(180deg); }
+.preview__bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; border-bottom: 1.5px solid var(--edge); }
+.flipbtn { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-pixel); font-size: 13px; padding: 4px 10px; background: var(--surface-2); color: var(--text); border: 0; cursor: pointer; box-shadow: 0 -1.5px 0 0 var(--edge), 0 1.5px 0 0 var(--edge), -1.5px 0 0 0 var(--edge), 1.5px 0 0 0 var(--edge); }
+.flipbtn:hover { background: var(--surface-3); }
+.flipbtn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.preview { flex: 1; min-height: 0; display: flex; background: #fff; }
+.preview iframe { flex: 1; width: 100%; height: 100%; border: 0; background: #fff; }
+.preview--empty { flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: var(--surface-1, var(--bg)); color: var(--muted, var(--text)); text-align: center; padding: 24px; }
+.preview--empty p { font-family: var(--font-pixel); font-size: 20px; margin: 0; color: var(--text); }
+.ide__select--static { cursor: default; }
+@media (prefers-reduced-motion: reduce) { .flipcard__inner { transition: none; } }
