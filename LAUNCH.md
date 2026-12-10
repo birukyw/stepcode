@@ -36,7 +36,7 @@ export const PRO = {
   telebirrName: 'Your Name',      // the name telebirr shows for that number
   contact: '@yourhandle',         // where they send the receipt (Telegram handle, phone or email)
   contactUrl: 'https://t.me/yourhandle', // optional: makes the contact clickable
-  freeModules: { python: 3, java: 3, further: 0, 'java-further': 0 },
+  freePerTrack: 2,
 };
 ```
 
@@ -44,8 +44,8 @@ The paywall only switches on when `enabled` is true **and** the price, number an
 so a half-filled file keeps everything free instead of showing a broken page. Commit and push; Vercel
 deploys it.
 
-`freeModules` says how many modules at the start of each course are free (`further` is Speak Python,
-`java-further` is Speak Java). Track finals always need Pro.
+`freePerTrack` says how many modules at the start of every track are free. Later modules show a Pro tag
+and track finals always need Pro. Admins and Pro accounts are never asked to pay.
 
 ### 2. When someone pays
 

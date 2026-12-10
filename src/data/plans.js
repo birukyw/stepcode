@@ -17,8 +17,8 @@ export const PRO = {
   telebirrName: '', // the name Telebirr shows for that number, so payers can double-check
   contact: '', // where to send the receipt: a Telegram @handle, a phone number or an email
   contactUrl: '', // optional link for the contact, e.g. 'https://t.me/yourhandle'
-  // How many modules at the start of each course are free. A course not listed here is fully free.
-  freeModules: { python: 3, java: 3, further: 0, 'java-further': 0, ai: 0 },
+  // Freemium: the first modules of every track are free; later modules and every track final need Pro.
+  freePerTrack: 2,
 };
 
 export const paywallActive = () => PRO.enabled && !!PRO.priceBirr && !!PRO.telebirrNumber && !!PRO.contact;
@@ -43,26 +43,24 @@ export function proUntil(user) {
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
-// Position of a module within its course (0 = the course's first module).
-function moduleIndexInCourse(moduleId) {
+// Position of a module within its track (0 = the track's first module).
+function moduleIndexInTrack(moduleId) {
   const course = courseOfModule(moduleId);
-  if (!course) return { course: null, index: -1 };
-  const ids = course.sections.flatMap((s) => s.modules.map((m) => m.id));
-  return { course, index: ids.indexOf(moduleId) };
+  const section = course?.sections.find((s) => s.modules.some((m) => m.id === moduleId));
+  return section ? section.modules.findIndex((m) => m.id === moduleId) : -1;
 }
 
-// Does this piece of content need Pro? Track finals always do; modules do once past the free ones.
-export function needsPro(moduleId, { isFinal = false } = {}) {
-  if (!paywallActive()) return false;
+// Is this module part of the paid tier (shown with a Pro tag)? Track finals always are.
+export function isProContent(moduleId, { isFinal = false } = {}) {
   if (isFinal) return true;
-  const { course, index } = moduleIndexInCourse(moduleId);
-  if (!course || index < 0) return false;
-  const free = PRO.freeModules[course.slug];
-  if (free === undefined) return false;
-  return index >= free;
+  const index = moduleIndexInTrack(moduleId);
+  return index >= PRO.freePerTrack;
 }
+
+// Does this piece of content need Pro right now? Only while the paywall is switched on.
+export const needsPro = (moduleId, opts) => paywallActive() && isProContent(moduleId, opts);
 
 export const lockedFor = (user, moduleId, opts) => needsPro(moduleId, opts) && !isProUser(user);
 
 // Courses that have any paid content, for the pricing page.
-export const paidCourses = () => COURSES.filter((c) => PRO.freeModules[c.slug] !== undefined);
+export const paidCourses = () => COURSES.filter((c) => c.sections.some((sec) => sec.modules.length > PRO.freePerTrack || sec.final));

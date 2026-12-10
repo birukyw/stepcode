@@ -146,7 +146,7 @@ export default function ProPage({ lockedTitle = null, backTo = null }) {
           <h2>Questions</h2>
           <details>
             <summary>What stays free?</summary>
-            <p>The first {PRO.freeModules.python} modules of Learn Python and the first {PRO.freeModules.java} of Learn Java, with their lessons, quizzes and projects. They stay free even after you pay.</p>
+            <p>The first {PRO.freePerTrack} modules of every track in every course, with their lessons, quizzes and projects. They stay free even after you pay.</p>
           </details>
           <details>
             <summary>How long does the pass last?</summary>

@@ -215,8 +215,8 @@ export default function LessonPage() {
   const goNext = () => { if (blocked) return; if (!lastPage) setPage(page + 1); else finish(); };
 
   // Locked: an earlier step of this course is not done yet (admins and finished items are never locked).
-  const courseOf = (m) => courseOfModule(m)?.id;
-  const blocker = at >= 0 && !admin ? blockerOf(seq, at, progress, courseOf) : null;
+  const trackOf = (m) => getModule(m)?.sectionId; // locks restart at each track
+  const blocker = at >= 0 && !admin ? blockerOf(seq, at, progress, trackOf) : null;
   if (blocker && mod) {
     return (
       <div className="lockscreen">

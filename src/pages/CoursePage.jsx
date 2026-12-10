@@ -1,7 +1,7 @@
 import { lessonKey } from '../data/progressKeys';
 import { useContext, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { getCourse, COURSES, trackIndex } from '../data/curriculum';
+import { getCourse, getModule, COURSES, trackIndex } from '../data/curriculum';
 import { lessonWritten, moduleInfo, finalInfo } from '../content/lessons';
 import { courseStats, moduleReady } from '../data/availability';
 import { lockedFor } from '../data/plans';
@@ -63,7 +63,7 @@ export default function CoursePage({ slug = 'python' }) {
   const lockedBy = (url) => {
     if (isAdmin(user)) return null;
     const i = seq.findIndex((e) => e.url === url);
-    return i < 0 ? null : blockerOf(seq, i, progress, () => course.id);
+    return i < 0 ? null : blockerOf(seq, i, progress, (m) => getModule(m)?.sectionId);
   };
   const [open, setOpen] = useState(() => new Set(nextUp ? [nextUp.moduleId] : []));
   const toggle = (id) => setOpen((prev) => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n; });

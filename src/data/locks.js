@@ -3,8 +3,8 @@
 // - admins open everything;
 // - anything already completed stays open;
 // - module quizzes are always open (passing one tests out of the module);
-// - the first item of each course is open;
-// - otherwise the previous item of the same course must be satisfied.
+// - the first item of each track is open;
+// - otherwise the previous item of the same track must be satisfied.
 // Testing out ('testout:<moduleId>') satisfies the module's lessons, quiz and project without completing them.
 
 export const testoutKey = (moduleId) => `testout:${moduleId}`;
@@ -15,7 +15,7 @@ export function satisfied(item, progress) {
   return ['lesson', 'quiz', 'project'].includes(item.kind) && !!progress[testoutKey(item.moduleId)];
 }
 
-// courseOf(moduleId) -> course id; items of different courses never block each other.
+// courseOf(moduleId) -> track (section) id; items of different tracks never block each other.
 export function blockerOf(seq, i, progress, courseOf) {
   const item = seq[i];
   if (!item || progress[item.key] || item.kind === 'quiz') return null;
