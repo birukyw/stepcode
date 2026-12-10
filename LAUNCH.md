@@ -86,6 +86,19 @@ where email = 'classmate@example.com';
 Keep your own list of payments too (a simple spreadsheet: date, name, email, amount, telebirr
 transaction number, pass end date). It is your record if anyone asks.
 
+### Make yourself admin (do this once, before the lesson locks go live)
+
+Lessons unlock in order and every lesson part ends with a task. Admins see everything open, get an
+"admin" chip in the lesson bar and a "Skip check" button on every task. Run with your own email:
+
+```sql
+update auth.users
+set raw_app_meta_data = raw_app_meta_data || '{"admin": true}'::jsonb
+where email = 'you@example.com';
+```
+
+Then log out and back in. Admin also counts as Pro.
+
 ### Why this is safe enough, and its limit
 
 Pro lives in `app_metadata`, which only the Supabase dashboard and SQL can change. A learner cannot give

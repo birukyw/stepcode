@@ -10,7 +10,9 @@ const KEY = 'stepcode_puzzles_solved';
 const readSolved = () => { try { return new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch { return new Set(); } };
 const markSolved = (id) => {
   try { const s = readSolved(); s.add(id); localStorage.setItem(KEY, JSON.stringify([...s])); } catch { /* ignore */ }
+  window.dispatchEvent(new CustomEvent('stepcode:puzzle-solved', { detail: id }));
 };
+export const isPuzzleSolved = (id) => readSolved().has(id);
 
 export default function Puzzle({ id }) {
   const p = PUZZLES[id];

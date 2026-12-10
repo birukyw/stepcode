@@ -136,5 +136,32 @@ for (const modDir of fs.readdirSync(root).filter((d) => wanted(d) && fs.statSync
   }
 }
 
+// YOUR TASK boxes: each model solution passes its checks; an empty program does not.
+const { lessonTasks, parseTask } = await import(pathToFileURL(path.resolve('src/utils/tasks.js')).href);
+let taskCount = 0;
+for (const modDir of fs.readdirSync(root).filter((d) => wanted(d) && fs.statSync(path.join(root, d)).isDirectory())) {
+  const isJava = modDir.startsWith('j') || modDir.startsWith('final-j');
+  for (const file of fs.readdirSync(path.join(root, modDir)).filter((f) => f.endsWith('.md') && f !== 'project.md')) {
+    lessonTasks(fs.readFileSync(path.join(root, modDir, file), 'utf8')).map(parseTask).forEach((t, n) => {
+      taskCount++;
+      const label = `${modDir}/${file} task ${n}`;
+      if (!t.prompt) { failures++; console.log(`FAIL ${label}: no instruction`); return; }
+      if (t.choices) {
+        if (!(t.answer >= 0 && t.answer < t.choices.length)) { failures++; console.log(`FAIL ${label}: answer out of range`); }
+        return;
+      }
+      if (!t.checks || !t.solution) { failures++; console.log(`FAIL ${label}: needs ---check and ---solution`); return; }
+      const exec = (src) => {
+        const r = isJava ? runJava(buildJavaCheckScript(src, t.checks, { interactive: t.interactive })) : run(buildCheckScript(src, t.checks, { interactive: t.interactive }));
+        return /ALL CHECKS PASSED/.test(r.stdout) ? 'pass' : (r.stdout + r.stderr);
+      };
+      const good = exec(t.solution);
+      if (good !== 'pass') { failures++; console.log(`FAIL ${label}: solution does not pass\n${good.trim().split('\n').slice(-6).join('\n')}`); return; }
+      if (exec(isJava ? 'public class Main {\n    public static void main(String[] args) {\n    }\n}\n' : '') === 'pass') { failures++; console.log(`FAIL ${label}: an empty program passes`); }
+    });
+  }
+}
+if (taskCount) console.log(`checked ${taskCount} tasks`);
+
 console.log(`\nran ${ran} snippets, ${failures} problem(s)`);
 process.exit(failures ? 1 : 0);

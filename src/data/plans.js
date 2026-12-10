@@ -26,11 +26,15 @@ export const paywallActive = () => PRO.enabled && !!PRO.priceBirr && !!PRO.teleb
 // Pro is { pro: true } in app_metadata, optionally with pro_until (an ISO date) for a semester pass.
 export function isProUser(user) {
   const meta = user?.app_metadata;
+  if (meta?.admin === true) return true;
   if (!meta?.pro) return false;
   if (!meta.pro_until) return true;
   const until = new Date(meta.pro_until);
   return Number.isNaN(until.getTime()) || until.getTime() >= Date.now();
 }
+
+// Admin (the site owner): { admin: true } in app_metadata, set by hand in Supabase. Opens every lock and skips task checks.
+export const isAdmin = (user) => user?.app_metadata?.admin === true;
 
 export function proUntil(user) {
   const raw = user?.app_metadata?.pro_until;

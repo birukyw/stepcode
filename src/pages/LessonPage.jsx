@@ -21,6 +21,12 @@ import { buildJavaCheckScript } from '../utils/javaCheckHarness';
 import { splitPages } from '../utils/pages';
 import { wrapJava } from '../utils/javaSnippet';
 import useTitle from '../utils/useTitle';
+import TaskBox from '../components/TaskBox';
+import { isPuzzleSolved } from '../components/interactive/Puzzle';
+import { useAuth } from '../components/AuthProvider';
+import { isAdmin } from '../data/plans';
+import { lessonTasks, parseTask, taskKey } from '../utils/tasks';
+import { blockerOf } from '../data/locks';
 
 const DEFAULT_STARTER = {
   python: '# Write your code here\nprint("Hello, world!")\n',
@@ -41,6 +47,8 @@ export default function LessonPage() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const { progress, completeLesson } = useContext(AppContext);
+  const { user } = useAuth();
+  const admin = isAdmin(user);
 
   const mod = getModule(moduleId);
   const idx = parseInt(lessonIndex, 10);
@@ -65,6 +73,24 @@ export default function LessonPage() {
 
   const pages = useMemo(() => (content ? splitPages(content.body) : []), [content]);
   const [page, setPage] = useState(0);
+
+  // YOUR TASK boxes: numbered through the whole lesson; each page knows where its tasks start.
+  const tasks = useMemo(() => (content && !isProject ? lessonTasks(content.body).map(parseTask) : []), [content, isProject]);
+  const taskStart = useMemo(() => { let n = 0; return pages.map((pg) => { const s = n; n += lessonTasks(pg).length; return s; }); }, [pages]);
+  const [, setSolvedTick] = useState(0);
+  useEffect(() => {
+    const on = () => setSolvedTick((t) => t + 1);
+    window.addEventListener('stepcode:puzzle-solved', on);
+    return () => window.removeEventListener('stepcode:puzzle-solved', on);
+  }, []);
+  const taskPassed = (n) => !!progress[taskKey(lesson?.id, n)];
+  const pageOpenTasks = (i) => {
+    const count = lessonTasks(pages[i] || '').length;
+    return Array.from({ length: count }, (_, k) => taskStart[i] + k).filter((n) => !taskPassed(n));
+  };
+  const pagePuzzle = (i) => ((pages[i] || '').match(/```puzzle\n\s*(\S+)/) || [])[1];
+  const pageBlocked = (i) => !admin && !isProject && (pageOpenTasks(i).length > 0 || (pagePuzzle(i) && !isPuzzleSolved(pagePuzzle(i))));
+  const firstBlocked = pages.findIndex((_, i) => pageBlocked(i));
 
   // Each course opens in its own language; a learner's switch is remembered per course language.
   const [language, setLanguage] = useState(() => store.get(`stepcode_lang_${courseLang}`) || courseLang);
@@ -114,8 +140,8 @@ export default function LessonPage() {
   // Java runs on a server that may be asleep. Wake it as soon as Java is chosen.
   useEffect(() => { if (language === 'java') warmJava(); }, [language]);
 
-  const execute = async (source, opts) => {
-    if (isMobile) setTab('terminal');
+  const execute = async (source, opts = {}) => {
+    if (isMobile && !opts.stay) setTab('terminal');
     setIsRunning(true);
     setOutput(language === 'python' ? (!isPythonReady() ? 'Loading Python (first run only)…' : 'Running…') : 'Compiling and running…');
     const onStatus = (status) => {
@@ -143,6 +169,27 @@ export default function LessonPage() {
     if (/ALL CHECKS PASSED/.test(text)) award();
   };
 
+  // Submit for a code task: run the editor code with the task's checks, in the course language.
+  const submitTask = async (n) => {
+    const task = tasks[n];
+    if (language !== courseLang) return { ok: false, message: `This task is checked in ${courseLang === 'java' ? 'Java' : 'Python'}. Switch the editor back to ${courseLang === 'java' ? 'Java' : 'Python'}.` };
+    if (!code.trim()) return { ok: false, message: 'The editor is empty. Write your answer in the editor first.' };
+    const script = courseLang === 'java'
+      ? buildJavaCheckScript(code, task.checks, { interactive: task.interactive })
+      : buildCheckScript(code, task.checks, { interactive: task.interactive });
+    const text = await execute(script, { timeoutMs: 30000, stay: true });
+    if (/ALL CHECKS PASSED/.test(text)) return { ok: true, message: 'Passed. Nice work.' };
+    if (/checks did not run|Exception in thread|error:/i.test(text) && !/FAIL {2}/.test(text)) return { ok: false, message: 'Your code stopped with an error. The terminal shows where.' };
+    const fail = ((text.match(/^FAIL {2}(.*)$/m) || [])[1] || '').replace(/ {2}\(.*\)$/, ''); // check name only: the hint stays behind the Hint button
+    return { ok: false, message: fail ? `Not yet: ${fail}` : 'Not yet. Check the terminal for details.' };
+  };
+  const renderTask = (base) => (k) => {
+    const n = base + k;
+    const task = tasks[n];
+    if (!task) return null;
+    return <TaskBox key={`${lesson?.id}-${n}`} task={task} passed={taskPassed(n)} admin={admin} onSubmit={() => submitTask(n)} onPass={() => completeLesson(taskKey(lesson.id, n))} />;
+  };
+
   const isDone = !!progress[progressKey];
   const xp = xpSummary(progress, seq);
   const lastPage = page >= pages.length - 1;
@@ -163,7 +210,24 @@ export default function LessonPage() {
   const home = courseHome(moduleId);
   const leave = () => navigate(afterUrl(next, moduleId));
   const finish = () => { if (isDone) leave(); else award(); };
-  const goNext = () => { if (!lastPage) setPage(page + 1); else finish(); };
+  const blocked = pageBlocked(page);
+  const gateReason = !blocked ? '' : pageOpenTasks(page).length ? 'Finish YOUR TASK to continue' : 'Solve the TRY THIS to continue';
+  const goNext = () => { if (blocked) return; if (!lastPage) setPage(page + 1); else finish(); };
+
+  // Locked: an earlier step of this course is not done yet (admins and finished items are never locked).
+  const courseOf = (m) => courseOfModule(m)?.id;
+  const blocker = at >= 0 && !admin ? blockerOf(seq, at, progress, courseOf) : null;
+  if (blocker && mod) {
+    return (
+      <div className="lockscreen">
+        <Bit mood="think" size={84} />
+        <h1>Locked for now</h1>
+        <p>Finish <b>{blocker.title}</b> first. Each step unlocks the next one.</p>
+        <Link to={blocker.url} className="cx-btn cx-btn--blue">Go to {blocker.kind === 'lesson' ? 'that lesson' : blocker.kind === 'quiz' ? 'the quiz' : 'that project'}</Link>
+        {' '}<Link to={home} className="cx-btn cx-btn--ghost">Course outline</Link>
+      </div>
+    );
+  }
   const goBack = () => { if (page > 0) setPage(page - 1); else if (prev) navigate(prev.url); else navigate(home); };
 
   if (!mod || (!lesson && !project)) {
@@ -181,13 +245,13 @@ export default function LessonPage() {
         <span className="lesson-article__kind">{finalDef ? 'Final project' : isProject ? 'Project' : 'Lesson'}</span>
         {pages.length > 1 && (
           <span className="lesson-article__dots" aria-label={`Part ${page + 1} of ${pages.length}`}>
-            {pages.map((_, i) => <button key={i} type="button" className={i === page ? 'is-on' : i < page ? 'is-past' : ''} onClick={() => setPage(i)} aria-label={`Go to part ${i + 1}`} />)}
+            {pages.map((_, i) => <button key={i} type="button" disabled={firstBlocked >= 0 && i > firstBlocked} className={i === page ? 'is-on' : i < page ? 'is-past' : ''} onClick={() => setPage(i)} aria-label={`Go to part ${i + 1}`} />)}
           </span>
         )}
       </div>
       <div className="lesson-article__inner">
         {content ? (
-          <Markdown source={pages[page] || ''} onRunSnippet={openSnippet} />
+          <Markdown source={pages[page] || ''} onRunSnippet={openSnippet} renderTask={renderTask(taskStart[page] || 0)} />
         ) : loadingContent ? (
           <div className="article lesson-loading" aria-busy="true"><h1>{title}</h1><p>Loading the lesson…</p></div>
         ) : (
@@ -258,12 +322,14 @@ export default function LessonPage() {
           <span>
             {finalDef ? 'Final project' : isProject ? 'Project' : `Lesson ${idx + 1} of ${mod.lessons.length}`}
             {pages.length > 1 && <> · Part {page + 1} of {pages.length}</>}
+            {blocked && <em className="workspace__gate"> · {gateReason}</em>}
             <em className="workspace__xpgain">{isDone ? 'Completed' : `+${kindXp} XP`}</em>
           </span>
         </div>
         <div className="workspace__nav">
           <button type="button" className="cx-btn cx-btn--ghost cx-btn--sm" onClick={goBack}>Back</button>
-          <button type="button" className="cx-btn cx-btn--sm cx-btn--blue" onClick={goNext}>
+          {admin && <span className="admin-chip" title="Admin: locks and checks are skippable">admin</span>}
+          <button type="button" className="cx-btn cx-btn--sm cx-btn--blue" onClick={goNext} disabled={blocked} title={blocked ? gateReason : undefined}>
             {!lastPage ? 'Next' : isDone ? (next ? 'Next lesson' : 'Back to course') : next ? 'Complete lesson' : 'Finish course'}
           </button>
         </div>

@@ -10,6 +10,7 @@ import Reward from '../components/Reward';
 import { xpSummary, XP, XP_PER_LEVEL } from '../data/xp';
 import { getStreak } from '../utils/activity';
 import useTitle from '../utils/useTitle';
+import { testoutKey } from '../data/locks';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
 
@@ -51,6 +52,8 @@ export default function QuizPage() {
     if (step + 1 >= total) {
       setFinished(true);
       const final = nextAnswers.filter((a, i) => a === quiz.questions[i].answer).length;
+      // Passing before finishing the module's lessons tests out of the module: the rest of it unlocks.
+      if (final >= passMark && seq.some((e) => e.kind === 'lesson' && e.moduleId === moduleId && !progress[e.key])) completeLesson(testoutKey(moduleId));
       if (final >= passMark && !progress[`${moduleId}-quiz`]) {
         const before = xpSummary(progress, seq);
         const earned = before.earned + XP.quiz;
@@ -71,6 +74,7 @@ export default function QuizPage() {
           <p className="quiz__crumb">{mod.title} · Quiz</p>
           <div className="quiz__badge"><Bit mood={passed ? 'cheer' : 'sad'} size={92} float /></div>
           <h1>{passed ? 'Quiz passed' : 'Not quite yet'}</h1>
+          {passed && progress[testoutKey(moduleId)] && <p className="quiz__score">You tested out of this module. Everything after it is unlocked.</p>}
           <p className="quiz__score"><strong>{score}</strong> of {total} correct <span>· {passMark} needed to pass</span></p>
           <ol className="quiz__review">
             {quiz.questions.map((qq, i) => {
@@ -104,6 +108,7 @@ export default function QuizPage() {
         <Link to={courseHome(moduleId)} className="quiz__back"><Icon name="arrow" size={16} className="flip" /> Course</Link>
         {prev && <Link to={prev.url} className="quiz__back">Previous: {prev.title}</Link>}
         {progress[`${moduleId}-quiz`] && <span className="quiz__passed">Passed earlier</span>}
+        {!progress[`${moduleId}-quiz`] && seq.some((e) => e.kind === 'lesson' && e.moduleId === moduleId && !progress[e.key]) && <span className="quiz__passed">Already know this? Pass to test out of the module.</span>}
       </div>
       <div className="quiz__card">
         <p className="quiz__crumb">{mod.title} · Quiz · Question {step + 1} of {total}</p>

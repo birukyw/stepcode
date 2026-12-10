@@ -8,6 +8,7 @@ import Puzzle from './interactive/Puzzle';
 //   ```python ... ```   runnable snippet ("Open in editor"); ```python error  = raises on purpose
 //   ```python local     code that needs real threads or processes: shows "Copy" instead of "Open in editor"
 //   ```text ... ```     plain output, not runnable
+//   ```task ... ```     YOUR TASK box (utils/tasks.js); rendered through renderTask(n)
 //   +++ Title ... +++   collapsible block (used for solutions)
 //   **bold**  *italic*  `inline code`
 
@@ -138,7 +139,8 @@ function CopyButton({ text }) {
   return <button type="button" onClick={copy}>{done ? 'Copied' : 'Copy code'}</button>;
 }
 
-export default function Markdown({ source, onRunSnippet, nested = false }) {
+export default function Markdown({ source, onRunSnippet, renderTask, nested = false }) {
+  let taskN = 0; // task fences are numbered in page order; the page's owner maps them to lesson tasks
   return (
     <div className={nested ? 'article article--nested' : 'article'}>
       {parse(source).map((b, idx) => {
@@ -181,6 +183,7 @@ export default function Markdown({ source, onRunSnippet, nested = false }) {
             );
           case 'code': {
             if (b.lang === 'puzzle') return <Puzzle key={idx} id={b.text.trim()} />;
+            if (b.lang === 'task') { const n = taskN++; return renderTask ? <Fragment key={idx}>{renderTask(n)}</Fragment> : null; }
             if (b.lang === 'quiz') {
               try { return <QuizCard key={idx} data={JSON.parse(b.text)} />; } catch { return null; }
             }

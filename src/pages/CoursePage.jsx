@@ -7,6 +7,8 @@ import { courseStats, moduleReady } from '../data/availability';
 import { lockedFor } from '../data/plans';
 import { useAuth } from '../components/AuthProvider';
 import { buildSequence } from '../data/flow';
+import { blockerOf, satisfied } from '../data/locks';
+import { isAdmin } from '../data/plans';
 import { xpSummary, XP, XP_PER_LEVEL } from '../data/xp';
 import { getStreak } from '../utils/activity';
 import { AppContext } from '../App';
@@ -56,7 +58,13 @@ export default function CoursePage({ slug = 'python' }) {
   const stats = courseStats(course);
   const other = COURSES.find((c) => c.id !== course.id && c.language === course.language);
   const streak = getStreak();
-  const nextUp = seq.find((e) => !progress[e.key]) || seq[0];
+  const nextUp = seq.find((e) => !satisfied(e, progress)) || seq[0];
+  // Steps unlock in order (data/locks.js); admins see everything open.
+  const lockedBy = (url) => {
+    if (isAdmin(user)) return null;
+    const i = seq.findIndex((e) => e.url === url);
+    return i < 0 ? null : blockerOf(seq, i, progress, () => course.id);
+  };
   const [open, setOpen] = useState(() => new Set(nextUp ? [nextUp.moduleId] : []));
   const toggle = (id) => setOpen((prev) => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n; });
 
@@ -142,6 +150,8 @@ export default function CoursePage({ slug = 'python' }) {
                                   {it.ready ? (
                                     pro ? (
                                       <Link to={it.url} className="cx-rowbtn is-pro" aria-label={`${it.title}: part of StepCode Pro`}><Icon name="lock" size={13} /> Pro</Link>
+                                    ) : lockedBy(it.url) ? (
+                                      <Link to={it.url} className="cx-rowbtn is-locked" title={`Finish ${lockedBy(it.url).title} first`} aria-label={`${it.title}: locked. Finish ${lockedBy(it.url).title} first`}><Icon name="lock" size={13} /> Locked</Link>
                                     ) : (
                                       <Link to={it.url} className={`cx-rowbtn ${it.done ? 'is-done' : nextUp && it.url === nextUp.url ? 'is-start' : ''}`}>{it.done ? 'Review' : nextUp && it.url === nextUp.url ? (xp.earned === 0 ? 'Start' : 'Continue') : 'Open'}</Link>
                                     )
