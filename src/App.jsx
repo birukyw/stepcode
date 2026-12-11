@@ -107,6 +107,7 @@ export default function App() {
           <Route path="/further" element={<CoursePage slug="further" />} />
           <Route path="/java" element={<CoursePage slug="java" />} />
           <Route path="/java-further" element={<CoursePage slug="java-further" />} />
+          <Route path="/web-further" element={<CoursePage slug="web-further" />} />
           <Route path="/ai" element={<CoursePage slug="ai" />} />
           <Route path="/web" element={<CoursePage slug="web" />} />
           <Route path="/lesson/:moduleId/:lessonIndex" element={<ProGate kind="lesson"><LessonPage /></ProGate>} />

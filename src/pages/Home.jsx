@@ -109,6 +109,7 @@ export default function Home() {
   const speakJava = getCourse('java-further');
   const ai = getCourse('ai');
   const web = getCourse('web');
+  const speakWeb = getCourse('web-further');
   const stats = (c) => {
     const st = courseStats(c);
     if (!st.open) return null;
@@ -124,6 +125,7 @@ export default function Home() {
   const ADVANCE = [
     card(speak, 'python-dsa', 'Big-O, linked lists, stacks, trees, heaps, graphs and dynamic programming, step by step.'),
     card(speakJava, 'java-dsa', 'Data structures and algorithms in Java, then real web backends with Spring Boot.'),
+    card(speakWeb, 'web-further', 'Modern JavaScript and TypeScript, React, then servers with Node, Express and a database.'),
   ];
   // Extras: courses beyond the two main paths.
   const EXTRAS = [
@@ -214,7 +216,7 @@ export default function Home() {
           <div className="cx-paths__col">
             <p className="cx-paths__kicker">while not mastered: level_up()</p>
             <h3 className="cx-paths__title">Level Up</h3>
-            <p className="cx-paths__lede">Basics feel easy? Data structures and algorithms come next.</p>
+            <p className="cx-paths__lede">Basics feel easy? Data structures, algorithms and real apps come next.</p>
             <div className="cx-paths__cards">{ADVANCE.map(renderCard)}</div>
           </div>
         </div>

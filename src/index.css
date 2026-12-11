@@ -2318,6 +2318,7 @@ a.cx-mini:hover { transform: translateY(-3px); box-shadow: 0 -2px 0 0 var(--acce
 .cx-mini__art--java { background-image: url('/images/banner-java.png?v=20261207b'); }
 .cx-mini__art--java-dsa { background-image: url('/images/banner-java-dsa.png?v=20261207b'); }
 .cx-mini__art--web { background-image: url('/images/banner-web.png?v=20261211'); }
+.cx-mini__art--web-further { background-image: url('/images/banner-web-further.png?v=20261211'); }
 .cx-mini__body { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; min-width: 0; }
 .cx-mini__body h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; font-family: var(--font-pixel); font-size: 17px; letter-spacing: 0; }
 .cx-mini__body p { margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--text-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -2374,6 +2375,8 @@ a.cx-mini:hover { transform: translateY(-3px); box-shadow: 0 -2px 0 0 var(--acce
 .cx-course-hero--java-further .cx-course-hero__art { background: rgb(59, 42, 92); }
 .cx-course-hero--web .cx-course-hero__art::before { background-image: url('/images/banner-web-wide.png?v=20261211'); }
 .cx-course-hero--web .cx-course-hero__art { background: rgb(124, 106, 244); }
+.cx-course-hero--web-further .cx-course-hero__art::before { background-image: url('/images/banner-web-further-wide.png?v=20261211'); }
+.cx-course-hero--web-further .cx-course-hero__art { background: rgb(26, 22, 64); }
 .cx-course-hero__art .amb { display: none; }
 .cx-course-hero__art::before { background-size: auto 78% !important; background-position: right 4% center !important; }
 .cx-course-hero::before { background: linear-gradient(90deg, rgba(4, 8, 20, 0.9) 0%, rgba(4, 8, 20, 0.7) 38%, rgba(4, 8, 20, 0) 58%) !important; }

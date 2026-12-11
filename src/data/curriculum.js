@@ -785,6 +785,48 @@ const WEB_SECTIONS = [
       wmod('w3-6', 'Data & Memory — Fetching and Saving', ['Asynchronous Code', 'fetch & async/await', 'Loading & Error States', 'localStorage', 'Debugging JavaScript', 'Putting It Together']),
     ],
   },
+  {
+    id: 'phase-web-modern',
+    title: 'Modern JavaScript',
+    level: 'Intermediate',
+    subtitle: 'The tools and the deeper language: modules and npm, closures and classes, the event loop, browser APIs, tests and TypeScript',
+    final: { id: 'web-track-4', title: 'Weather Dashboard', tagline: 'Search a city, fetch its forecast, cache it, test the helpers and type it all with TypeScript.' },
+    modules: [
+      wmod('w4-1', 'Modules & Tooling — Working Like a Developer', ['ES Modules', 'npm & package.json', 'Vite & Dev Servers', 'Git for Web Projects', 'Linting & Formatting']),
+      wmod('w4-2', 'Deeper JavaScript — How the Language Really Works', ['Closures', 'this & Classes', 'Prototypes', 'Iterators & Generators', 'Custom Errors']),
+      wmod('w4-3', 'Async in Depth — Promises and the Event Loop', ['The Event Loop', 'Promises in Depth', 'Promise.all & Friends', 'Cancelling with AbortController', 'Web Workers']),
+      wmod('w4-4', 'Browser APIs — What the Browser Gives You', ['URL & History', 'Intersection Observer', 'Canvas Basics', 'Drag & Drop', 'Clipboard & Notifications']),
+      wmod('w4-5', 'Tests & TypeScript — Code You Can Trust', ['Unit Tests', 'Testing the DOM', 'TypeScript Basics', 'Typing Functions & Objects', 'Generics']),
+    ],
+  },
+  {
+    id: 'phase-web-react',
+    title: 'React',
+    level: 'Intermediate',
+    subtitle: 'Build interfaces from components: JSX, props and state, effects and data, routing, context and shipping a real app',
+    final: { id: 'web-track-5', title: 'Kanban Board', tagline: 'Columns and cards you drag between, saved and routed, with tests, deployed for anyone to use.' },
+    modules: [
+      wmod('w5-1', 'Components & JSX — Thinking in React', ['Why React', 'JSX', 'Components & Props', 'Rendering Lists', 'Conditional Rendering']),
+      wmod('w5-2', 'State & Events — Interfaces That Change', ['useState', 'Handling Events', 'Forms in React', 'Lifting State Up', 'Updating Arrays & Objects']),
+      wmod('w5-3', 'Effects & Data — Talking to the Outside World', ['useEffect', 'Fetching Data', 'Loading & Error States', 'useRef', 'Custom Hooks']),
+      wmod('w5-4', 'Bigger Apps — Routing and Shared State', ['Routing', 'Context', 'useReducer', 'Styling Components', 'Performance & memo']),
+      wmod('w5-5', 'Shipping React — Tested, Accessible, Online', ['Testing Components', 'Accessibility in React', 'Building for Production', 'Deploying']),
+    ],
+  },
+  {
+    id: 'phase-web-servers',
+    title: 'Servers',
+    level: 'Advanced',
+    subtitle: 'The other side of the web: Node.js, REST APIs with Express, databases, users and security, then a full stack app online',
+    final: { id: 'web-track-6', title: 'Campus Notes', tagline: 'A full stack notes app: React front end, Express API, SQLite database, sign-in, deployed.' },
+    modules: [
+      wmod('w6-1', 'Node.js — JavaScript on the Server', ['What Node Is', 'Files & Paths', 'npm Scripts', 'Environment Variables', 'A Tiny HTTP Server']),
+      wmod('w6-2', 'REST APIs with Express', ['Routes & Methods', 'JSON In and Out', 'Middleware', 'Validation & Errors', 'Designing a REST API']),
+      wmod('w6-3', 'Databases — Data That Stays', ['SQL in Five Minutes', 'SQLite from Node', 'Queries & Parameters', 'Relations', 'Migrations']),
+      wmod('w6-4', 'Users & Security — Who Can Do What', ['Passwords & Hashing', 'Sessions & Cookies', 'Tokens (JWT)', 'Authorization', 'XSS, CSRF & SQL Injection']),
+      wmod('w6-5', 'Full Stack — Putting It Online', ['Connecting React to Your API', 'CORS', 'Testing an API', 'Deploying a Full Stack App', 'Where to Go Next']),
+    ],
+  },
 ];
 
 export const MODULES = [...SECTIONS, ...JAVA_SECTIONS, ...WEB_SECTIONS].flatMap((s) => s.modules.map((m) => ({ ...m, sectionId: s.id })));
@@ -891,7 +933,19 @@ export const COURSES = [
     description: 'No experience needed. Write HTML, style it with CSS and bring it to life with JavaScript. Press Run and the lesson flips over to show your page, right in the browser, on a computer or a phone.',
     level: 'Beginner',
     language: 'web',
-    sections: WEB_SECTIONS,
+    sections: WEB_SECTIONS.slice(0, 3),
+  },
+  {
+    id: 'speak-web',
+    slug: 'web-further',
+    path: '/web-further',
+    title: 'Speak Web',
+    short: 'Speak Web',
+    tagline: 'Modern JavaScript, React and servers: build real web apps',
+    description: 'For when HTML, CSS and JavaScript feel comfortable. The tools developers use every day, deeper JavaScript and TypeScript, then React for interfaces and Node.js with Express and a database for the server side, ending with a full stack app online.',
+    level: 'Intermediate to advanced',
+    language: 'web',
+    sections: WEB_SECTIONS.slice(3),
   },
 ];
 export const getCourse = (slug) => COURSES.find((c) => c.slug === slug);

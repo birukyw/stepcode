@@ -8,6 +8,7 @@ Drawn on a 48 x 27 grid, scaled up 26x with nearest-neighbour so every pixel sta
   Learn Java     a giant coffee mug used as a hot tub, with people bathing in it
   Speak Java     a stack of mugs (a stack!) with someone diving into the top one
   Learn Web      a spider (web!) lowering the last piece of a page into a browser window
+  Speak Web      the spider at the centre of a web that joins a laptop, a phone and a server
 """
 import math
 from PIL import Image, ImageDraw
@@ -345,6 +346,62 @@ def learn_web():
     return img
 
 
+def speak_web():
+    """The spider grown up: its web now joins a laptop, a phone and a server, with data running along the silk."""
+    stars = [(3, 2), (8, 22), (19, 1), (24, 24), (45, 13), (2, 15)]
+    img = sky([(20, 18, 52), (26, 22, 64), (32, 26, 76)], stars, star=(200, 190, 255))
+    d = ImageDraw.Draw(img)
+    silk = (74, 66, 140)
+    cx, cy = 28, 12
+    ends = [(11, 11), (16, 0), (30, 0), (44, 0), (47, 10), (44, 26), (28, 26), (14, 26)]
+    for e in ends:
+        d.line([(cx, cy), e], fill=silk)
+    for r in (0.6,):
+        ring = [(round(cx + (x - cx) * r), round(cy + (y - cy) * r)) for x, y in ends]
+        d.line(ring + [ring[0]], fill=silk)
+    for x, y in ((18, 11), (35, 19), (36, 5), (20, 20), (22, 5)):
+        d.point((x, y), fill=(255, 216, 77))                       # data travelling along the threads
+
+    def laptop(dd):                                                # a laptop on the left
+        dd.rectangle([4, 7, 14, 13], fill=(70, 80, 120))
+        dd.rectangle([3, 14, 15, 15], fill=(120, 130, 170))
+    stamp(img, laptop)
+    d.rectangle([5, 8, 13, 12], fill=(124, 106, 244))
+    d.line([(6, 9), (10, 9)], fill=WHITE)
+    d.line([(6, 11), (8, 11)], fill=(255, 216, 77))
+
+    def phone(dd):                                                 # a phone at the top right
+        dd.rectangle([38, 2, 42, 9], fill=(70, 80, 120))
+    stamp(img, phone)
+    d.rectangle([39, 3, 41, 7], fill=(90, 210, 120))
+    d.point((40, 8), fill=(120, 130, 170))
+
+    def server(dd):                                                # a server at the bottom right
+        dd.rectangle([36, 16, 43, 25], fill=(70, 80, 120))
+    stamp(img, server)
+    for y in (17, 20, 23):
+        d.line([(37, y), (42, y)], fill=(40, 46, 80))
+        d.line([(37, y + 1), (42, y + 1)], fill=(40, 46, 80))
+        d.point((41, y), fill=(90, 210, 120))
+        d.point((39, y + 1), fill=(255, 216, 77))
+
+    def spider(dd):                                                # the spider, in the middle of it all
+        dd.rectangle([26, 10, 30, 13], fill=(124, 106, 244))
+        for p in ((26, 10), (30, 10), (26, 13), (30, 13)):
+            dd.point(p, fill=(0, 0, 0, 0))
+    stamp(img, spider)
+    legs = [[(24, 10), (23, 9), (22, 9), (21, 10)], [(24, 12), (23, 12), (22, 12), (21, 13)],
+            [(25, 15), (24, 16), (23, 16)], [(26, 15), (26, 16), (25, 17)]]
+    for leg in legs:
+        for x, y in leg:
+            img.putpixel((x, y), (190, 178, 255, 255))             # legs drawn light so they show at night
+            img.putpixel((56 - x, y), (190, 178, 255, 255))
+    for x in (27, 29):
+        img.putpixel((x, 11), WHITE + (255,))
+        img.putpixel((x, 12), INK + (255,))
+    return img
+
+
 # ------------------------------------------------------------------ AI & ML
 BIT_ROWS = ['.....yy.....', '.....dd.....', '..dddddddd..', '.dppppppppd.', '.dpeeppeepd.', '.dpkkppkkpd.',
             '.dpkkppkkpd.', '.dppkkkkppd.', '.dppppppppd.', '..dddddddd..', '...dd..dd...', '..ddd..ddd..']
@@ -519,6 +576,7 @@ save_both(speak_python(), 'banner-python-dsa')
 save_both(learn_java(), 'banner-java')
 save_both(speak_java(), 'banner-java-dsa')
 save_both(learn_web(), 'banner-web')
+save_both(speak_web(), 'banner-web-further')
 save_both(learn_ai(), 'banner-ai')
 save_both(learn_sql(), 'banner-sql')
 save_both(learn_cpp(), 'banner-cpp')

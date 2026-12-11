@@ -193,6 +193,20 @@ export default function CoursePage({ slug = 'python' }) {
               <Link to={other.path} className="cx-btn cx-btn--sm cx-btn--ghost">Open {other.title}</Link>
             </aside>
           )}
+          {slug === 'web' && other && (
+            <aside className="cx-next">
+              <h3>Finished the basics?</h3>
+              <p>{other.title} continues from here with modern JavaScript, React and servers.</p>
+              <Link to={other.path} className="cx-btn cx-btn--sm">Go to {other.title}</Link>
+            </aside>
+          )}
+          {slug === 'web-further' && (
+            <aside className="cx-next">
+              <h3>New to the web?</h3>
+              <p>These tracks assume you can write HTML, style it with CSS and use JavaScript with the DOM. If not, start with {other.title}.</p>
+              <Link to={other.path} className="cx-btn cx-btn--sm cx-btn--ghost">Open {other.title}</Link>
+            </aside>
+          )}
           {slug === 'ai' && (
             <aside className="cx-next">
               <h3>Before you start</h3>
