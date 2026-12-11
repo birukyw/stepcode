@@ -18,14 +18,14 @@ for (const dir of fs.readdirSync(root)) {
   const file = path.join(root, dir, 'index.js');
   if (!fs.existsSync(file)) continue;
   const src = fs.readFileSync(file, 'utf8');
-  const title = (src.match(/\n  project: \{\s*\n\s*title: ['"`](.+?)['"`]/) || [])[1] || null;
+  const title = (src.match(/\n  project: \{\s*\n\s*title: (['"`])(.+?)\1/) || [])[2] || null;
   if (dir.startsWith('final')) {
     for (const [, key, name] of finalMap.matchAll(/'([\w-]+)': '([\w-]+)'/g)) {
       if (name === dir) finals[key] = { title, moduleId: (src.match(/moduleId: ['"]([\w-]+)['"]/) || [])[1] || null };
     }
     continue;
   }
-  const ids = [...src.matchAll(/\n    '([\w.]+)': \{\s*\n\s*body:/g)].map((m) => m[1]);
+  const ids = [...src.matchAll(/\n    '([\w.]+)': \{\s*body:/g)].map((m) => m[1]);
   lessons.push(...ids);
   modules[dir] = { quiz: /\n  quiz: /.test(src), project: title };
 }

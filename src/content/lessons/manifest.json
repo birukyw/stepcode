@@ -150,7 +150,26 @@
   "w1.1.2",
   "w1.1.3",
   "w1.1.4",
-  "w1.1.5"
+  "w1.1.5",
+  "w1.2.1",
+  "w1.2.2",
+  "w1.2.3",
+  "w1.2.4",
+  "w1.2.5",
+  "w1.3.1",
+  "w1.3.2",
+  "w1.3.3",
+  "w1.3.4",
+  "w1.3.5",
+  "w1.4.1",
+  "w1.4.2",
+  "w1.4.3",
+  "w1.4.4",
+  "w1.5.1",
+  "w1.5.2",
+  "w1.5.3",
+  "w1.5.4",
+  "w1.5.5"
  ],
  "modules": {
   "j1-1": {
@@ -259,7 +278,7 @@
   },
   "w1-1": {
    "quiz": true,
-   "project": "Buna Corner"
+   "project": "Buna Corner's First Page"
   },
   "w1-2": {
    "quiz": true,
@@ -267,7 +286,7 @@
   },
   "w1-3": {
    "quiz": true,
-   "project": "Buna Corner"
+   "project": "Buna Corner's Menu Page"
   },
   "w1-4": {
    "quiz": true,
