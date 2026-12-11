@@ -7,7 +7,7 @@ Drawn on a 48 x 27 grid, scaled up 26x with nearest-neighbour so every pixel sta
   Speak Python   the same two pythons climbing a glowing binary tree at night
   Learn Java     a giant coffee mug used as a hot tub, with people bathing in it
   Speak Java     a stack of mugs (a stack!) with someone diving into the top one
-  Learn Web      a browser window with </> and a cursor
+  Learn Web      a spider (web!) lowering the last piece of a page into a browser window
 """
 import math
 from PIL import Image, ImageDraw
@@ -286,21 +286,62 @@ def speak_java():
 
 # ------------------------------------------------------------------ web
 def learn_web():
-    img = sky([(116, 98, 240), (108, 92, 231), (98, 82, 216)])
+    """A little spider (it builds webs!) lowering the last piece of a page into a browser window."""
+    img = sky([(124, 106, 244), (114, 96, 234), (104, 86, 222)], [(3, 3), (9, 1), (2, 20), (17, 4), (44, 24)], star=(220, 212, 255))
     d = ImageDraw.Draw(img)
+    silk = (214, 206, 255)
+    # a cobweb in the top-right corner: spokes from the corner and two rings across them
+    spokes = [(47, 11), (44, 8), (42, 4), (40, 0)]
+    for sx, sy in spokes:
+        d.line([(47, 0), (sx, sy)], fill=silk)
+    for r in (0.45, 0.9):
+        d.line([(round(47 + (sx - 47) * r), round(sy * r)) for sx, sy in spokes], fill=silk)
 
+    # the browser window, with its page laid out inside
     def window(dd):
-        dd.rectangle([10, 4, 37, 21], fill=(250, 248, 255))
-        dd.rectangle([10, 4, 37, 6], fill=(29, 35, 80))
+        dd.rectangle([4, 15, 37, 25], fill=(250, 248, 255))
+        dd.rectangle([4, 15, 37, 15], fill=(29, 35, 80))
     stamp(img, window)
-    for x, c in ((12, (255, 96, 96)), (14, (255, 216, 77)), (16, (90, 210, 120))):
-        d.point((x, 5), fill=c)
-    glyph = {'<': [(2, 0), (1, 1), (0, 2), (1, 3), (2, 4)], '/': [(2, 0), (2, 1), (1, 2), (0, 3), (0, 4)], '>': [(0, 0), (1, 1), (2, 2), (1, 3), (0, 4)]}
-    for gx, ch, col in ((17, '<', (29, 35, 80)), (22, '/', (124, 108, 255)), (27, '>', (29, 35, 80))):
-        for dx, dy in glyph[ch]:
-            d.point((gx + dx, 10 + dy), fill=col)
-    # a pixel cursor
-    stamp(img, lambda dd: dd.polygon([(31, 15), (31, 21), (33, 19), (35, 21), (35, 20), (34, 18), (36, 18)], fill=WHITE))
+    navy, grey, violet = (29, 35, 80), (190, 186, 214), (124, 108, 255)
+    for x, c in ((6, (255, 96, 96)), (8, (255, 216, 77)), (10, (90, 210, 120))):
+        d.point((x, 15), fill=c)
+    d.rectangle([7, 17, 14, 21], fill=(150, 210, 255))            # a picture: sky, sun and a hill
+    d.rectangle([7, 20, 14, 21], fill=(90, 190, 110))
+    d.rectangle([8, 19, 10, 19], fill=(90, 190, 110))
+    d.point((13, 18), fill=(255, 216, 77))
+    d.rectangle([17, 17, 23, 18], fill=navy)                       # a heading
+    d.line([(17, 20), (23, 20)], fill=grey)                        # a paragraph line
+    d.rectangle([7, 23, 12, 24], fill=violet)                      # a button
+    d.line([(15, 23), (34, 23)], fill=grey)
+    for x in range(26, 35, 2):                                     # the empty slot, dashed
+        d.point((x, 17), fill=violet)
+        d.point((x, 21), fill=violet)
+    d.point((26, 19), fill=violet)
+    d.point((34, 19), fill=violet)
+
+    # the spider hangs from a silk thread and holds the missing piece on another
+    def piece(dd):
+        dd.rectangle([26, 9, 34, 11], fill=(255, 216, 77))
+    stamp(img, piece)
+    for x in (28, 30, 32):
+        d.point((x, 10), fill=(150, 104, 10))                      # a little text on it
+    d.point((30, 0), fill=silk)
+    d.point((30, 7), fill=silk)
+
+    def spider(dd):
+        dd.rectangle([28, 2, 32, 5], fill=(78, 58, 132))
+        for p in ((28, 2), (32, 2), (28, 5), (32, 5)):
+            dd.point(p, fill=(0, 0, 0, 0))                         # rounded body
+    stamp(img, spider)
+    legs = [[(26, 2), (25, 1), (24, 1), (23, 2)], [(26, 3), (25, 3), (24, 3), (23, 4)],
+            [(26, 4), (25, 5), (24, 5), (23, 6)], [(26, 5), (26, 6), (25, 7)]]
+    for leg in legs:                                               # eight thin legs, four a side
+        for x, y in leg:
+            img.putpixel((x, y), INK + (255,))
+            img.putpixel((60 - x, y), INK + (255,))
+    for x in (29, 31):
+        img.putpixel((x, 3), WHITE + (255,))                       # two eyes, looking down at the piece
+        img.putpixel((x, 4), INK + (255,))
     return img
 
 
