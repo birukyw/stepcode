@@ -218,6 +218,14 @@ export default function Home() {
             <h3 className="cx-paths__title">Level Up</h3>
             <p className="cx-paths__lede">Basics feel easy? Data structures, algorithms and real apps come next.</p>
             <div className="cx-paths__cards">{ADVANCE.map(renderCard)}</div>
+            <div className="cx-paths__next">
+              <p className="cx-paths__kicker">// after a Hello World course</p>
+              <ul>
+                <li><span>Learn Python</span><b>Speak Python</b></li>
+                <li><span>Learn Java</span><b>Speak Java</b></li>
+                <li><span>Learn Web</span><b>Speak Web</b></li>
+              </ul>
+            </div>
           </div>
         </div>
         <div className="cx-paths__col cx-paths__extras">

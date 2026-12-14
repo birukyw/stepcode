@@ -2468,5 +2468,29 @@ a.cx-mini:hover { transform: translateY(-3px); box-shadow: 0 -2px 0 0 var(--acce
 .preview--empty p { font-family: var(--font-pixel); font-size: 20px; margin: 0; color: var(--text); }
 .ide__select--static { cursor: default; }
 @media (prefers-reduced-motion: reduce) { .flipcard__inner { transition: none; } }
+/* Pick your path: the two columns are the same height, and Extras is a row of picture-on-top tiles */
+.cx-paths__split { align-items: stretch; }
+.cx-paths__col { display: flex; flex-direction: column; }
+.cx-paths__split .cx-mini { min-height: 124px; }
+.cx-paths__next { margin-top: auto; padding-top: 18px; }
+.cx-paths__next ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.cx-paths__next li { display: flex; align-items: center; gap: 10px; padding: 9px 12px; font-size: 14px; color: var(--text-2); background: var(--surface-2); box-shadow: 0 -2px 0 0 var(--edge-2), 0 2px 0 0 var(--edge-2), -2px 0 0 0 var(--edge-2), 2px 0 0 0 var(--edge-2); }
+.cx-paths__next li span { min-width: 112px; }
+.cx-paths__next li span::after { content: '->'; float: right; color: var(--dim); font-family: var(--font-mono, monospace); }
+.cx-paths__next li b { font-family: var(--font-pixel); font-weight: 400; color: var(--text); }
+@media (max-width: 860px) { .cx-paths__next { display: none; } }
 .cx-paths__extras { margin-top: 28px; }
-.cx-paths__extras .cx-paths__cards { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.cx-paths__extras .cx-paths__cards { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.cx-paths__extras .cx-mini { grid-template-columns: 1fr; grid-template-rows: 138px 1fr; min-height: 0; }
+.cx-paths__extras .cx-mini__art { border-right: 0; border-bottom: 2px solid var(--edge-2); }
+.cx-paths__extras .cx-mini__body { padding: 12px 14px 14px; }
+.cx-paths__extras .cx-mini__body h3 { font-size: 16px; }
+@media (max-width: 1000px) { .cx-paths__extras .cx-paths__cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 460px) {
+  .cx-paths__extras .cx-paths__cards { gap: 12px; }
+  .cx-paths__extras .cx-mini { grid-template-rows: 96px 1fr; }
+  .cx-paths__extras .cx-mini__art { height: auto; }
+  .cx-paths__extras .cx-mini__body { padding: 10px; }
+  .cx-paths__extras .cx-mini__body h3 { font-size: 14px; }
+  .cx-paths__extras .cx-mini__body p { -webkit-line-clamp: 3; font-size: 12.5px; }
+}
