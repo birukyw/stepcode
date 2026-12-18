@@ -3,9 +3,9 @@
 Read this instead of re-exploring. Copy the shape of the last finished module (`src/content/lessons/w2-2/`).
 
 ## Status (update at the end of each module)
-- Done: w1-1..w1-5 + final-w1 (Track Pages), w2-1 Selectors & the Cascade, w2-2 Colour, Type & Units, w2-3 The Box Model.
-- Next: w2-4 Flexbox, w2-5 Grid & Positioning, w2-6 Responsive & Motion, final web-track-2 Styled Portfolio (`final-w2`), then Track Behaviour w3-1..w3-6 + final. Titles are in `curriculum.js` (`wmod(...)`).
-- Ledger: `.superpowers/sdd/2026-12-10-web-course/progress.md` gets one line per module ("Task N: complete ...": w2-3 is Task 14, w2-4 Task 15 ...).
+- Done: w1-1..w1-5 + final-w1 (Track Pages), w2-1 Selectors & the Cascade, w2-2 Colour, Type & Units, w2-3 The Box Model, w2-4 Flexbox.
+- Next: w2-5 Grid & Positioning, w2-6 Responsive & Motion, final web-track-2 Styled Portfolio (`final-w2`), then Track Behaviour w3-1..w3-6 + final. Titles are in `curriculum.js` (`wmod(...)`).
+- Ledger: `.superpowers/sdd/2026-12-10-web-course/progress.md` gets one line per module ("Task N: complete ...": w2-3 is Task 15, w2-5 Task 16 ...).
 
 ## Files per module
 1. `src/content/lessons/<mod>/<id>.md` per lesson: `# Title`, `## From zero: ...`, sections, one TRY THIS ("Think of it this way:" + ```puzzle fence with the id) mid-text, 2-3 ```task fences, `## Check your understanding` (+++ Answers fold), `## Common mistakes`, `## Practice ladder` (+++ Answers), `## Recap`. Running example: the Buna Corner café.
