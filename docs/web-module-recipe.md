@@ -3,8 +3,8 @@
 Read this instead of re-exploring. Copy the shape of the last finished module (`src/content/lessons/w2-2/`).
 
 ## Status (update at the end of each module)
-- Done: w1-1..w1-5 + final-w1 (Track Pages), w2-1 Selectors & the Cascade, w2-2 Colour, Type & Units, w2-3 The Box Model, w2-4 Flexbox, w2-5 Grid & Positioning, w2-6 Responsive & Motion, final-w2 Styled Portfolio (Track 2 complete), w3-1 JavaScript Basics.
-- Next: Track Behaviour w3-2..w3-6 + final (start with w3-2). Titles are in `curriculum.js` (`wmod(...)`).
+- Done: w1-1..w1-5 + final-w1 (Track Pages), w2-1 Selectors & the Cascade, w2-2 Colour, Type & Units, w2-3 The Box Model, w2-4 Flexbox, w2-5 Grid & Positioning, w2-6 Responsive & Motion, final-w2 Styled Portfolio (Track 2 complete), w3-1 JavaScript Basics, w3-2 Decisions & Loops.
+- Next: Track Behaviour w3-3..w3-6 + final (start with w3-3). Titles are in `curriculum.js` (`wmod(...)`).
 - Sessions: one parent per track named "<Course> Module <track>" (e.g. "Learn Web Module 2") starts one child per module titled with course initials + module, e.g. "lw2-6"; the final is "lw2-final".
 - Ledger: `.superpowers/sdd/2026-12-10-web-course/progress.md` gets one line per module ("Task N: complete ...": w2-5 is Task 16, w2-6 Task 17 ...).
 

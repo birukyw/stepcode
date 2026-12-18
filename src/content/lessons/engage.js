@@ -214,6 +214,11 @@ export const ENGAGE = {
   'w3.1.4': { hook: 'A receipt line that says "Order: 2 x Buna" is just a sentence with gaps. Template literals fill them for you.', quiz: Q('Which quotes make a template literal?', ['Backticks', 'Double quotes'], 0, 'Only backticks allow ${ } gaps.') },
   'w3.1.5': { hook: 'A till is mostly arithmetic, and the one trap is that 0.1 + 0.2 is not 0.3. Here is how to stay safe.', quiz: Q('What does 10 % 4 give?', ['2', '2.5'], 0, '% is the remainder.') },
   'w3.1.6': { hook: 'Errors feel like failure and are really directions. Learn to read three messages and most bugs fix themselves.', quiz: Q('What does a ReferenceError usually mean?', ['A name does not exist', 'A bracket is missing'], 0, 'The name was misspelt or never declared.') },
+  'w3.2.1': { hook: 'Every decision a program makes starts as a yes-or-no question. Learn to ask them, and to join two questions into one.', quiz: Q('When is a && b true?', ['Only when both are true', 'When one is true'], 0, '&& needs both sides.') },
+  'w3.2.2': { hook: 'Ten cups get 20% off, five get 10%, fewer get nothing. One if chain and the till decides for you.', quiz: Q('In an if / else if chain, how many blocks run?', ['At most one', 'Every true one'], 0, 'The first true condition wins.') },
+  'w3.2.3': { hook: 'Seven days, seven specials: a switch reads better than seven else ifs, as long as you remember the break.', quiz: Q('What does break do in a switch?', ['Leaves the switch', 'Restarts it'], 0, 'Without it the next case runs too.') },
+  'w3.2.4': { hook: 'Print a hundred receipts with three lines of code. Loops do the boring repeating so you do not have to.', quiz: Q('How many rounds does for (let i = 1; i <= 4; i++) run?', ['4', '3'], 0, 'i is 1, 2, 3 and 4.') },
+  'w3.2.5': { hook: 'Walk through the whole menu one item at a time, skip the sold-out ones, and stop when you find what you need.', quiz: Q('What does continue do?', ['Skips to the next round', 'Ends the loop'], 0, 'break ends the loop; continue only skips one round.') },
 };
 
 
