@@ -376,6 +376,10 @@
   "web-track-1": {
    "title": "Your Profile Page",
    "moduleId": "w1-5"
+  },
+  "web-track-2": {
+   "title": "Your Styled Portfolio",
+   "moduleId": "w2-6"
   }
  }
 }
