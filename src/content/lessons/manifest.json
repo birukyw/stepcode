@@ -197,7 +197,14 @@
   "w2.5.2",
   "w2.5.3",
   "w2.5.4",
-  "w2.5.5"
+  "w2.5.5",
+  "w2.6.1",
+  "w2.6.2",
+  "w2.6.3",
+  "w2.6.4",
+  "w2.6.5",
+  "w2.6.6",
+  "w2.6.7"
  ],
  "modules": {
   "j1-1": {
@@ -343,6 +350,10 @@
   "w2-5": {
    "quiz": true,
    "project": "The Buna Corner Home Page"
+  },
+  "w2-6": {
+   "quiz": true,
+   "project": "The Buna Corner Specials Page, on Every Screen"
   }
  },
  "finals": {
