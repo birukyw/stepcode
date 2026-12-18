@@ -41,6 +41,7 @@ const MODULES = {
   'w2-2': () => import('./w2-2/index.js'),
   'w2-3': () => import('./w2-3/index.js'),
   'w2-4': () => import('./w2-4/index.js'),
+  'w2-5': () => import('./w2-5/index.js'),
 };
 
 // Track final projects, by the folder that holds them. Tracks without one appear locked.
