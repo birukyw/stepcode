@@ -1,5 +1,5 @@
 import { lessonKey } from '../data/progressKeys';
-import { useState, useContext, useEffect, useMemo, useCallback } from 'react';
+import { useState, useContext, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useParams, useNavigate, useLocation, useMatch, Link } from 'react-router-dom';
 import Split from 'react-split';
 import { AppContext } from '../App';
@@ -115,6 +115,8 @@ export default function LessonPage() {
   // Web lessons: the article is the front of a flip card; the back is the learner's page (PreviewPane).
   const isWebCourse = courseLang === 'web';
   const [flipped, setFlipped] = useState(false);
+  const flipSeen = useRef(false); // animate only after the first flip, never on page load
+  if (flipped) flipSeen.current = true;
   const [previewDoc, setPreviewDoc] = useState(null);
   const [runId, setRunId] = useState(0);
 
@@ -317,7 +319,7 @@ export default function LessonPage() {
   );
 
   const article = !isWebCourse ? articleBody : (
-    <div className={`flipcard ${flipped ? 'is-flipped' : ''}`}>
+    <div className={`flipcard ${flipped ? 'is-flipped' : flipSeen.current ? 'is-unflipped' : ''}`}>
       <div className="flipcard__inner">
         <div className="flipcard__face flipcard__front" inert={flipped}>{articleBody}</div>
         <div className="flipcard__face flipcard__back" inert={!flipped}>
