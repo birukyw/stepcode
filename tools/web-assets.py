@@ -116,5 +116,7 @@ if __name__ == '__main__':
     draw(BEANS, 16, (255, 255, 255), 'beans.png')
     draw(LOGO, 12, (255, 255, 255), 'logo.png')
     draw(CAFE, 16, PAL['l'], 'cafe.jpg')
+    from PIL import Image
+    Image.open(OUT / 'images' / 'cafe.jpg').resize((400, 225), Image.NEAREST).save(OUT / 'images' / 'cafe-small.jpg', quality=90)
     bell(OUT / 'sounds' / 'bell.wav')
     print('web assets written to', OUT)
