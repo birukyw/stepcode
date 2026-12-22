@@ -4,6 +4,7 @@ Learn-to-code site: courses Python, Java, Web (HTML/CSS/JS). Live on Vercel (ste
 
 ## Working lean (the user's weekly usage is tight)
 - One module per session. Read only the files a task needs.
+- Sessions: follow `docs/session-workflow.md` (nested parent/child sessions per track and module).
 - Writing a web module: follow `docs/web-module-recipe.md` (read it first, it has the current status).
 - Verify with the command-line checkers below. One browser run per module at most; screenshots only when layout matters.
 
