@@ -50,5 +50,5 @@ Vercel (site, `vercel.json`), Render (Java runner, `render.yaml`, `server/Docker
 ## Status
 - Python (`/python`): Tracks 1-3 complete (finals The Lost Terminal, Atlas, Taskforge). AI & ML (`/ai`, Track 4, module m4-6 PyTorch with local/Colab snippets): not started.
 - Java: Learn Java (`/java`, j1-1..j1-8 + final The Pocket Bank) complete. Do not start Speak Java (J2/J3) until the user says so.
-- Web: Learn Web (`/web`): Tracks 1-2 complete, Track 3 in progress (w3-1, w3-2 done), see `docs/web-module-recipe.md`. Speak Web (`/web-further`, w4-w6) is an outline only.
+- Web: Learn Web (`/web`): Tracks 1-2 complete, Track 3 in progress (w3-1..w3-3 done), see `docs/web-module-recipe.md`. Speak Web (`/web-further`, w4-w6) is an outline only.
 - `for_web_curriculum/` is source material: never commit it.

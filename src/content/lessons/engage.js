@@ -219,6 +219,12 @@ export const ENGAGE = {
   'w3.2.3': { hook: 'Seven days, seven specials: a switch reads better than seven else ifs, as long as you remember the break.', quiz: Q('What does break do in a switch?', ['Leaves the switch', 'Restarts it'], 0, 'Without it the next case runs too.') },
   'w3.2.4': { hook: 'Print a hundred receipts with three lines of code. Loops do the boring repeating so you do not have to.', quiz: Q('How many rounds does for (let i = 1; i <= 4; i++) run?', ['4', '3'], 0, 'i is 1, 2, 3 and 4.') },
   'w3.2.5': { hook: 'Walk through the whole menu one item at a time, skip the sold-out ones, and stop when you find what you need.', quiz: Q('What does continue do?', ['Skips to the next round', 'Ends the loop'], 0, 'break ends the loop; continue only skips one round.') },
+  'w3.3.1': { hook: 'Write it once, run it a hundred times. Functions give your ideas a name.', quiz: Q('What does return do?', ['Hands a value back', 'Prints a value'], 0, 'console.log prints; return gives the value to the caller.') },
+  'w3.3.2': { hook: 'One line, one arrow, one answer. This is how modern JavaScript writes small helpers.', quiz: Q('When can an arrow skip return?', ['When it has no braces', 'Never'], 0, 'A single expression is returned for you.') },
+  'w3.3.3': { hook: 'Why does a name work on one line and vanish on the next? Learn who can see what.', quiz: Q('Who can see a const declared inside a function?', ['Only that function', 'The whole file'], 0, 'It is local.') },
+  'w3.3.4': { hook: 'Hand a function to another function and let it decide when to run. The browser is built on this.', quiz: Q('What is passed in run(save)?', ['The function save', 'The result of save'], 0, 'No brackets: the function itself.') },
+  'w3.3.5': { hook: 'What if nobody says how many cups, or asks for minus three? Give one a default and refuse the other.', quiz: Q('When is a default used?', ['When the argument is missing', 'Every call'], 0, 'A given argument replaces it.') },
+  'w3.3.6': { hook: 'When the total is wrong, small functions tell you exactly where. Learn to test your own work.', quiz: Q('How many jobs should one function do?', ['One', 'As many as fit'], 0, 'One job is easy to name and test.') },
 };
 
 
